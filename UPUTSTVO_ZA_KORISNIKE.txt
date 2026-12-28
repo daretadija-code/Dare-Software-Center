@@ -1,0 +1,85 @@
+﻿======================================================================
+DARE SOFTWARE CENTER 2.1 — UPUTSTVO ZA KORISNIKE
+Autor: Darko Tadić
+Licenca: GNU GPL-3.0-only
+GitHub: https://github.com/daretadija-code/Dare-Software-Center
+======================================================================
+
+1. ŠTA JE DARE SOFTWARE CENTER?
+----------------------------------------------------------------------
+Dare Software Center je besplatan Windows program za pronalaženje,
+instaliranje, ažuriranje i deinstaliranje aplikacija iz zvaničnih
+izvora. Program je od samog početka projektovan tako da bude potpuno
+pristupačan slepim i slabovidim korisnicima i kompatibilan sa NVDA
+čitačem ekrana.
+
+U program je već ugrađen katalog sa preko 17.700 stvarnih Windows
+programa organizovanih u 11 jasnih kategorija.
+
+
+2. INSTALACIONA I PRENOSIVA (PORTABLE) VERZIJA
+----------------------------------------------------------------------
+A) Instalaciona verzija (Dare Software Center Setup.exe):
+   - Pokrenite Setup.exe i pratite korake čarobnjaka za instalaciju.
+   - Program se instalira u sistem sa prečicama u Start meniju i
+     (opciono) na radnoj površini.
+   - Podešavanja i dnevnici čuvaju se u:
+     %LOCALAPPDATA%\Dare Software Center
+
+B) Prenosiva verzija (Dare Software Center Portable.zip):
+   - Raspakujte ZIP arhivu u željenu fasciklu (npr. na disk ili USB).
+   - Pokrenite DareSoftwareCenter.exe bez ikakve instalacije.
+   - Zahvaljujući datoteci portable.flag, sva podešavanja, preuzeti
+     instaleri i dnevnici čuvaju se u podfascikli UserData pored
+     samog programa.
+
+Obe verzije su potpuno samostalne (self-contained x64) i ne zahtevaju
+posebnu instalaciju .NET Runtime okruženja.
+
+
+3. AUTOMATSKO AŽURIRANJE, RUČNO PREUZIMANJE I STATISTIKA PREUZIMANJA
+----------------------------------------------------------------------
+- Automatsko ažuriranje: program automatski proverava da li je na
+  zvaničnom GitHub repozitorijumu objavljena nova verzija (opcija se
+  može uključiti ili isključiti na stranici Podešavanja).
+- Na Početnoj stranici i u Podešavanjima nalaze se dugmad:
+  * "Ažuriranje programa" — proverava novu verziju, preuzima odgovarajući
+    paket (Setup EXE ili Portable ZIP), proverava SHA-256 i automatski
+    instalira ažuriranje.
+  * "Ručno preuzimanje (GitHub)" — otvara zvaničnu GitHub stranicu
+    najnovijeg izdanja u pregledaču za ručno preuzimanje.
+  * "Statistika preuzimanja" — prikazuje ukupan broj preuzimanja
+    programa sa GitHub-a (Setup EXE, Portable ZIP i istorija po
+    verzijama), potpuno pristupačno za NVDA.
+
+
+4. NAVIGACIJA TASTATUROM I PREČICE ZA NVDA
+----------------------------------------------------------------------
+Program se može u potpunosti koristiti samo pomoću tastature:
+
+  Alt + 1      : Početna stranica (statistika, brza pretraga, preporučeni)
+  Alt + 2      : Katalog (pretraga svih 17.700+ programa)
+  Alt + 3      : Kategorije (pregled programa po oblastima)
+  Alt + 4      : Instalirani programi (WinGet + Windows Registry bez duplikata)
+  Alt + 5      : Ažuriranja (pregled i ažuriranje zastarelih programa)
+  Alt + 6      : Zadaci i dnevnik rada (tok instalacija i izvoz loga)
+  Alt + 7      : Podešavanja (jezik, veličina fonta, ažuriranja, statistika)
+
+  Ctrl + F     : Prebacuje fokus direktno u polje za pretragu
+  Ctrl + I     : Pokreće instalaciju izabranog programa
+  Ctrl + U     : Pokreće ažuriranje izabranog programa (na stranici Ažuriranja)
+  Enter        : Otvara dijalog sa detaljima izabranog programa
+  Delete       : Pokreće deinstalaciju izabranog instaliranog programa
+  F5           : Osvežava podatke na trenutnoj stranici ili u dijalogu
+  F1           : Otvara pregled prečica na tastaturi
+  Esc          : Briše tekst u polju za pretragu ili zatvara dijalog
+  Tab/Shift+Tab: Kretanje između elemenata na stranici
+  Strelice     : Kretanje kroz liste programa i kategorija
+
+
+5. BEZBEDNOST I LICENCA
+----------------------------------------------------------------------
+Verzija: 2.1
+Autor:   Darko Tadić
+Licenca: GNU GPL-3.0-only (pun tekst nalazi se u fajlu LICENSE)
+======================================================================

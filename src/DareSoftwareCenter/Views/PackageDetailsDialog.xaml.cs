@@ -1,0 +1,202 @@
+using System.Diagnostics;
+using System.Text;
+using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Input;
+using DareSoftwareCenter.Localization;
+using DareSoftwareCenter.Models;
+using DareSoftwareCenter.ViewModels;
+
+namespace DareSoftwareCenter.Views;
+
+public partial class PackageDetailsDialog : Window
+{
+    private readonly MainViewModel _vm;
+    private readonly AppPackage _package;
+    private PackageDetails _details;
+    private readonly CancellationTokenSource _cts = new();
+
+    public PackageDetailsDialog(MainViewModel vm, AppPackage package)
+    {
+        InitializeComponent();
+        _vm = vm;
+        _package = package;
+        var loc = LocalizationService.Instance;
+
+        Title = loc.Format("Details.WindowTitle", package.Name);
+        TitleText.Text = package.Name;
+        SubtitleText.Text = $"{package.Publisher}  •  ID: {package.Id}  •  {package.StatusText}";
+
+        InstallBtn.Content = loc["Action.Install"];
+        InstallInteractiveBtn.Content = loc["Action.InstallInteractive"];
+        UninstallBtn.Content = loc["Action.Uninstall"];
+        WebsiteBtn.Content = loc["Action.OpenWebsite"];
+        CopyIdBtn.Content = loc["Action.CopyId"];
+        CloseBtn.Content = loc["Common.Close"];
+
+        UninstallBtn.Visibility = package.IsInstalled ? Visibility.Visible : Visibility.Collapsed;
+
+        _details = new PackageDetails
+        {
+            Id = package.Id,
+            Name = package.Name,
+            Version = package.LatestVersion,
+            Publisher = package.Publisher,
+            Description = package.Summary,
+            Tags = package.Tags,
+            SourceNote = "Lokalni katalog (zvanični WinGet indeks)"
+        };
+
+        RenderDetails(_details);
+        WebsiteBtn.IsEnabled = false;
+
+        Loaded += async (_, _) =>
+        {
+            DetailsReadBox.Focus();
+            await LoadLiveDetailsAsync();
+        };
+        Closed += (_, _) => _cts.Cancel();
+    }
+
+    private async Task LoadLiveDetailsAsync()
+    {
+        var loc = LocalizationService.Instance;
+        LiveStatusText.Text = loc["Details.LoadingLive"];
+        RaiseLiveAnnouncement();
+
+        PackageDetails? live = null;
+        try
+        {
+            if (_vm.IsWinGetAvailable)
+                live = await _vm.WinGet.ShowPackageDetailsAsync(_package.Id, _cts.Token);
+
+            if (live == null)
+                live = await _vm.FallbackService.FetchOfficialManifestDetailsAsync(_package.Id, _package.LatestVersion, _cts.Token);
+        }
+        catch
+        {
+            // Keep local catalog details
+        }
+
+        if (_cts.IsCancellationRequested) return;
+
+        if (live != null)
+        {
+            if (string.IsNullOrWhiteSpace(live.Name)) live.Name = _package.Name;
+            if (string.IsNullOrWhiteSpace(live.Version)) live.Version = _package.LatestVersion;
+            if (string.IsNullOrWhiteSpace(live.Publisher)) live.Publisher = _package.Publisher;
+            if (string.IsNullOrWhiteSpace(live.Tags)) live.Tags = _package.Tags;
+            if (string.IsNullOrWhiteSpace(live.Description)) live.Description = _package.Summary;
+
+            _details = live;
+            RenderDetails(_details);
+            WebsiteBtn.IsEnabled = !string.IsNullOrWhiteSpace(_details.Homepage);
+            LiveStatusText.Text = $"Učitano sa zvaničnog izvora ({_details.SourceNote}).";
+        }
+        else
+        {
+            LiveStatusText.Text = "Prikazani su podaci iz ugrađenog zvaničnog kataloga.";
+        }
+
+        RaiseLiveAnnouncement();
+    }
+
+    private void RenderDetails(PackageDetails d)
+    {
+        var loc = LocalizationService.Instance;
+        var sb = new StringBuilder();
+        sb.AppendLine($"{loc["Col.Name"]}: {d.Name}");
+        sb.AppendLine($"{loc["Details.Id"]} {d.Id}");
+        sb.AppendLine($"{loc["Details.Version"]} {d.Version}");
+        if (_package.IsInstalled)
+            sb.AppendLine($"Instalirana verzija: {_package.InstalledVersion}");
+        sb.AppendLine($"{loc["Details.Publisher"]} {d.Publisher}");
+        sb.AppendLine($"{loc["Details.Category"]} {_package.CategoryName}");
+        sb.AppendLine($"{loc["Col.Status"]}: {_package.StatusText}");
+        if (!string.IsNullOrWhiteSpace(d.License))
+            sb.AppendLine($"{loc["Details.License"]} {d.License}");
+        if (!string.IsNullOrWhiteSpace(d.Homepage))
+            sb.AppendLine($"{loc["Details.Homepage"]} {d.Homepage}");
+        if (!string.IsNullOrWhiteSpace(d.InstallerType))
+            sb.AppendLine($"{loc["Details.InstallerType"]} {d.InstallerType}");
+        if (!string.IsNullOrWhiteSpace(d.InstallerUrl))
+            sb.AppendLine($"{loc["Details.InstallerUrl"]} {d.InstallerUrl}");
+        if (!string.IsNullOrWhiteSpace(d.Tags))
+            sb.AppendLine($"{loc["Details.Tags"]} {d.Tags}");
+        sb.AppendLine($"{loc["Details.Source"]} {d.SourceNote}");
+        sb.AppendLine();
+        sb.AppendLine(loc["Details.Description"]);
+        sb.AppendLine(string.IsNullOrWhiteSpace(d.Description) ? _package.Summary : d.Description);
+
+        DetailsReadBox.Text = sb.ToString();
+    }
+
+    private void InstallBtn_Click(object sender, RoutedEventArgs e)
+    {
+        _vm.EnqueueInstall(_package, interactive: false);
+        _vm.ActivePage = AppPage.Tasks;
+        Close();
+    }
+
+    private void InstallInteractiveBtn_Click(object sender, RoutedEventArgs e)
+    {
+        _vm.EnqueueInstall(_package, interactive: true);
+        _vm.ActivePage = AppPage.Tasks;
+        Close();
+    }
+
+    private void UninstallBtn_Click(object sender, RoutedEventArgs e)
+    {
+        var loc = LocalizationService.Instance;
+        var res = MessageBox.Show(this, loc.Format("Msg.ConfirmUninstall", _package.Name), loc["Msg.ConfirmTitle"],
+            MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (res == MessageBoxResult.Yes)
+        {
+            _vm.EnqueueUninstallByPackage(_package);
+            _vm.ActivePage = AppPage.Tasks;
+            Close();
+        }
+    }
+
+    private void WebsiteBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_details.Homepage)) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo(_details.Homepage) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void CopyIdBtn_Click(object sender, RoutedEventArgs e)
+    {
+        Clipboard.SetText(_package.Id);
+        LiveStatusText.Text = LocalizationService.Instance.Format("Msg.CopiedId", _package.Id);
+        RaiseLiveAnnouncement();
+    }
+
+    private void CloseBtn_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Window_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            Close();
+        }
+    }
+
+    private void RaiseLiveAnnouncement()
+    {
+        try
+        {
+            var peer = UIElementAutomationPeer.FromElement(LiveStatusText)
+                       ?? UIElementAutomationPeer.CreatePeerForElement(LiveStatusText);
+            peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        }
+        catch { }
+    }
+}

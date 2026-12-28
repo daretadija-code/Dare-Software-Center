@@ -1,0 +1,48 @@
+namespace DareSoftwareCenter.Models;
+
+public sealed class InstalledApp
+{
+    public string Name { get; set; } = string.Empty;
+    public string Version { get; set; } = string.Empty;
+    public string Publisher { get; set; } = string.Empty;
+    public string WingetId { get; set; } = string.Empty;
+    public string AvailableVersion { get; set; } = string.Empty;
+    public string Source { get; set; } = string.Empty;
+    public string UninstallString { get; set; } = string.Empty;
+    public string QuietUninstallString { get; set; } = string.Empty;
+    public string ProductCode { get; set; } = string.Empty;
+    public string InstallLocation { get; set; } = string.Empty;
+    public bool FromWinGet { get; set; }
+    public bool FromRegistry { get; set; }
+
+    public bool HasUpdate => !string.IsNullOrWhiteSpace(AvailableVersion)
+                             && !string.Equals(AvailableVersion.Trim(), Version.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    public bool CanUninstall => !string.IsNullOrWhiteSpace(WingetId)
+                                || !string.IsNullOrWhiteSpace(QuietUninstallString)
+                                || !string.IsNullOrWhiteSpace(UninstallString);
+
+    public string DetectionSourceLabel
+    {
+        get
+        {
+            var loc = Localization.LocalizationService.Instance;
+            if (FromWinGet && FromRegistry) return loc["Source.WinGetAndRegistry"];
+            if (FromWinGet) return "WinGet";
+            return loc["Source.Registry"];
+        }
+    }
+
+    public string DisplayId => !string.IsNullOrWhiteSpace(WingetId) ? WingetId : (!string.IsNullOrWhiteSpace(ProductCode) ? ProductCode : "-");
+
+    public string AccessibleSummary
+    {
+        get
+        {
+            var loc = Localization.LocalizationService.Instance;
+            var pub = string.IsNullOrWhiteSpace(Publisher) ? loc["Common.Unknown"] : Publisher;
+            var ver = string.IsNullOrWhiteSpace(Version) ? loc["Common.Unknown"] : Version;
+            return $"{Name}, {loc["Col.Version"]} {ver}, {loc["Col.Publisher"]} {pub}, {loc["Col.Source"]} {DetectionSourceLabel}";
+        }
+    }
+}

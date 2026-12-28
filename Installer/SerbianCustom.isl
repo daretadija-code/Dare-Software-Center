@@ -1,0 +1,60 @@
+﻿[LangOptions]
+LanguageName=Srpski (latinica)
+LanguageID=$241A
+LanguageCodePage=0
+
+[Messages]
+SetupWindowTitle=Instalacija — %1
+UninstallAppTitle=Deinstalacija
+UninstallAppFullTitle=Deinstalacija programa %1
+ButtonBack=< &Nazad
+ButtonNext=&Dalje >
+ButtonInstall=&Instaliraj
+ButtonOK=U redu
+ButtonCancel=Otkaži
+ButtonYes=&Da
+ButtonYesToAll=Da za &sve
+ButtonNo=&Ne
+ButtonNoToAll=N&e za sve
+ButtonFinish=&Završi
+ButtonBrowse=&Pregledaj...
+ButtonWizardBrowse=P&regledaj...
+ButtonNewFolder=&Nova fascikla
+WelcomeLabel1=Dobrodošli u instalaciju programa [name]
+WelcomeLabel2=Ovaj čarobnjak će instalirati [name/ver] na vaš računar.%n%nPreporučuje se da zatvorite sve ostale programe pre nastavka.
+ClickNext=Kliknite na Dalje za nastavak ili na Otkaži za izlaz iz instalacije.
+WizardLicense=Ugovor o licenci (GNU GPL-3.0-only)
+LicenseLabel=Molimo pročitajte sledeće važne informacije pre nastavka.
+LicenseLabel3=Molimo pročitajte sledeći ugovor o licenci. Morate prihvatiti uslove ove licence pre nastavka instalacije.
+LicenseAccepted=&Prihvatam uslove ugovora o licenci
+LicenseNotAccepted=&Ne prihvatam uslove ugovora o licenci
+WizardSelectDir=Izaberite odredišnu lokaciju
+SelectDirDesc=Gde želite da se instalira [name]?
+SelectDirLabel3=Instalacija će smestiti [name] u sledeću fasciklu.
+SelectDirBrowseLabel=Za nastavak kliknite na Dalje. Ako želite drugu fasciklu, kliknite na Pregledaj.
+WizardSelectProgramGroup=Izaberite fasciklu u Start meniju
+WizardSelectTasks=Izaberite dodatne zadatke
+SelectTasksDesc=Koje dodatne zadatke želite da instalacija izvrši?
+SelectTasksLabel2=Izaberite dodatne zadatke koje želite da izvršite tokom instalacije programa [name], a zatim kliknite na Dalje.
+WizardReady=Spremno za instalaciju
+ReadyLabel1=Čarobnjak je spreman da započne instalaciju programa [name] na vaš računar.
+ReadyLabel2a=Kliknite na Instaliraj da biste nastavili sa instalacijom ili na Nazad ako želite da pregledate ili promenite podešavanja.
+WizardInstalling=Instaliranje
+InstallingLabel=Sačekajte dok čarobnjak instalira [name] na vaš računar.
+WizardInfoAfter=Korisničko uputstvo
+InfoAfterLabel=Molimo pročitajte sledeće važne informacije pre završetka.
+FinishedHeadingLabel=Završetak instalacije programa [name]
+FinishedLabelNoIcons=Instalacija programa [name] na vaš računar je uspešno završena.
+FinishedLabel=Instalacija programa [name] na vaš računar je uspešno završena. Program možete pokrenuti putem kreiranih prečica.
+ClickFinish=Kliknite na Završi da biste zatvorili čarobnjak za instalaciju.
+ConfirmUninstall=Da li ste sigurni da želite da potpuno uklonite %1 i sve njegove komponente?
+UninstalledAll=Program %1 je uspešno uklonjen sa vašeg računara.
+ExitSetupTitle=Izlaz iz instalacije
+ExitSetupMessage=Instalacija nije završena. Ako sada izađete, program neće biti instaliran.%n%nŽelite li da izađete iz instalacije?
+
+[CustomMessages]
+AdditionalIcons=Dodatne prečice:
+CreateDesktopIcon=Kreiraj prečicu na radnoj &površini
+LaunchProgram=Pokreni %1
+OpenUserGuide=Otvori uputstvo za korisnike (UPUTSTVO_ZA_KORISNIKE.txt)
+RemoveUserDataPrompt=Da li želite da uklonite i korisnička podešavanja i dnevnike programa Dare Software Center (%LOCALAPPDATA%\Dare Software Center)?

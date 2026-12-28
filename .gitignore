@@ -1,0 +1,16 @@
+# Build outputs
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Generated release / staging artifacts (distributed via GitHub Releases)
+Installer/Payload/
+Portable/
+Release/
+
+# Local logs & user data
+UserData/
+Logs/
+*.log
