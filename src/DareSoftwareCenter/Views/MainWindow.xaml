@@ -11,7 +11,7 @@
         FontSize="14"
         Icon="/Assets/app.ico"
         PreviewKeyDown="Window_PreviewKeyDown"
-        AutomationProperties.Name="Dare Software Center 2.1 — Glavni prozor">
+        AutomationProperties.Name="Dare Software Center 2.2 — Glavni prozor">
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="245" />
@@ -29,7 +29,7 @@
                     <TextBlock Text="Dare Software Center"
                                Foreground="{DynamicResource SidebarForegroundBrush}"
                                FontSize="18" FontWeight="Bold" TextWrapping="Wrap" />
-                    <TextBlock Text="Verzija 2.1  •  GPL-3.0"
+                    <TextBlock Text="Verzija 2.2  •  GPL-3.0"
                                Foreground="{DynamicResource SidebarForegroundBrush}"
                                Opacity="0.8" FontSize="12" Margin="0,3,0,0" />
                 </StackPanel>
@@ -45,37 +45,44 @@
                             Content="{Binding Loc[Nav.Home]}"
                             Click="NavHomeBtn_Click"
                             AutomationProperties.Name="{Binding Loc[Nav.Home]}"
+                            AutomationProperties.AcceleratorKey="Alt+1"
                             AutomationProperties.HelpText="Otvara početnu stranicu sa pregledom i preporučenim programima." />
                     <Button x:Name="NavCatalogBtn" Style="{StaticResource NavButtonStyle}"
                             Content="{Binding Loc[Nav.Catalog]}"
                             Click="NavCatalogBtn_Click"
                             AutomationProperties.Name="{Binding Loc[Nav.Catalog]}"
+                            AutomationProperties.AcceleratorKey="Alt+2"
                             AutomationProperties.HelpText="Pretraživanje kompletnog kataloga od preko 17.000 programa." />
                     <Button x:Name="NavCategoriesBtn" Style="{StaticResource NavButtonStyle}"
                             Content="{Binding Loc[Nav.Categories]}"
                             Click="NavCategoriesBtn_Click"
                             AutomationProperties.Name="{Binding Loc[Nav.Categories]}"
+                            AutomationProperties.AcceleratorKey="Alt+3"
                             AutomationProperties.HelpText="Pregled programa raspoređenih po kategorijama." />
                     <Button x:Name="NavInstalledBtn" Style="{StaticResource NavButtonStyle}"
                             Content="{Binding Loc[Nav.Installed]}"
                             Click="NavInstalledBtn_Click"
                             AutomationProperties.Name="{Binding Loc[Nav.Installed]}"
+                            AutomationProperties.AcceleratorKey="Alt+4"
                             AutomationProperties.HelpText="Spisak svih instaliranih programa na računaru bez dupliranja." />
                     <Button x:Name="NavUpdatesBtn" Style="{StaticResource NavButtonStyle}"
                             Content="{Binding Loc[Nav.Updates]}"
                             Click="NavUpdatesBtn_Click"
                             AutomationProperties.Name="{Binding Loc[Nav.Updates]}"
-                            AutomationProperties.HelpText="Provera i ažuriranje zastarelih programa." />
+                            AutomationProperties.AcceleratorKey="Alt+5"
+                            AutomationProperties.HelpText="Provera, ručno osvežavanje liste i ažuriranje zastarelih programa." />
                     <Button x:Name="NavTasksBtn" Style="{StaticResource NavButtonStyle}"
                             Content="{Binding Loc[Nav.Tasks]}"
                             Click="NavTasksBtn_Click"
                             AutomationProperties.Name="{Binding Loc[Nav.Tasks]}"
+                            AutomationProperties.AcceleratorKey="Alt+6"
                             AutomationProperties.HelpText="Praćenje instalacija, ažuriranja, deinstalacija i dnevnika." />
                     <Button x:Name="NavSettingsBtn" Style="{StaticResource NavButtonStyle}"
                             Content="{Binding Loc[Nav.Settings]}"
                             Click="NavSettingsBtn_Click"
                             AutomationProperties.Name="{Binding Loc[Nav.Settings]}"
-                            AutomationProperties.HelpText="Podešavanja jezika, pristupačnosti, WinGet-a i informacije o programu." />
+                            AutomationProperties.AcceleratorKey="Alt+7"
+                            AutomationProperties.HelpText="Podešavanja jezika, pristupačnosti za NVDA i JAWS, WinGet-a i informacije o programu." />
                 </StackPanel>
 
                 <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
@@ -83,7 +90,8 @@
                             Content="{Binding Loc[Common.Help]}"
                             Click="HelpBtn_Click"
                             AutomationProperties.Name="{Binding Loc[Common.Help]}"
-                            AutomationProperties.HelpText="Prikazuje sve prečice na tastaturi za rad sa NVDA čitačem ekrana." />
+                            AutomationProperties.AcceleratorKey="F1"
+                            AutomationProperties.HelpText="Prikazuje sve prečice na tastaturi za rad sa čitačima ekrana NVDA i JAWS." />
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -109,29 +117,37 @@
                                Margin="0,4,0,0" TextWrapping="Wrap" />
                 </StackPanel>
 
-                <!-- Statistics Cards -->
+                <!-- Statistics Cards (keyboard-focusable for NVDA and JAWS) -->
                 <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,6">
-                    <Border Style="{StaticResource StatCardStyle}">
+                    <Border Style="{StaticResource StatCardStyle}" Focusable="True"
+                            FocusVisualStyle="{StaticResource AccessibleFocusVisual}"
+                            AutomationProperties.Name="{Binding HomeCatalogCardAccessibleName}">
                         <StackPanel>
                             <TextBlock Text="{Binding Loc[Home.StatCatalog]}" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12" />
                             <TextBlock Text="{Binding TotalCatalogCount, StringFormat={}{0:N0}}" FontSize="24" FontWeight="Bold"
                                        Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource StatCardStyle}">
+                    <Border Style="{StaticResource StatCardStyle}" Focusable="True"
+                            FocusVisualStyle="{StaticResource AccessibleFocusVisual}"
+                            AutomationProperties.Name="{Binding HomeInstalledCardAccessibleName}">
                         <StackPanel>
                             <TextBlock Text="{Binding Loc[Home.StatInstalled]}" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12" />
                             <TextBlock Text="{Binding InstalledCount, StringFormat={}{0:N0}}" FontSize="24" FontWeight="Bold" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource StatCardStyle}">
+                    <Border Style="{StaticResource StatCardStyle}" Focusable="True"
+                            FocusVisualStyle="{StaticResource AccessibleFocusVisual}"
+                            AutomationProperties.Name="{Binding HomeUpdatesCardAccessibleName}">
                         <StackPanel>
                             <TextBlock Text="{Binding Loc[Home.StatUpdates]}" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12" />
                             <TextBlock Text="{Binding UpdatesCount, StringFormat={}{0:N0}}" FontSize="24" FontWeight="Bold"
                                        Foreground="{DynamicResource SuccessBrush}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource StatCardStyle}" Margin="0,0,0,10">
+                    <Border Style="{StaticResource StatCardStyle}" Margin="0,0,0,10" Focusable="True"
+                            FocusVisualStyle="{StaticResource AccessibleFocusVisual}"
+                            AutomationProperties.Name="{Binding HomeWinGetCardAccessibleName}">
                         <StackPanel>
                             <TextBlock Text="{Binding Loc[Home.StatWinGet]}" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12" />
                             <TextBlock Text="{Binding WinGetStatusText}" FontSize="13" FontWeight="SemiBold"
@@ -563,15 +579,23 @@
                 </Border>
 
                 <WrapPanel Grid.Row="2" Margin="0,0,0,8">
+                    <Button x:Name="RefreshUpdatesListBtn" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,4"
+                            Content="{Binding Loc[Updates.BtnRefreshList]}" Click="RefreshUpdatesListBtn_Click"
+                            IsEnabled="{Binding IsNotLoading}"
+                            AutomationProperties.Name="{Binding Loc[Updates.BtnRefreshList]}"
+                            AutomationProperties.AcceleratorKey="F5"
+                            AutomationProperties.HelpText="{Binding Loc[Updates.BtnRefreshListHelp]}" />
                     <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4"
                             Content="{Binding Loc[Updates.BtnCheck]}" Click="RefreshInstalledBtn_Click"
-                            AutomationProperties.Name="Proveri dostupna ažuriranja sada" />
+                            IsEnabled="{Binding IsNotLoading}"
+                            AutomationProperties.Name="{Binding Loc[Updates.BtnCheck]}" />
                     <Button Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,4"
                             Content="{Binding Loc[Updates.BtnUpdateSelected]}" Click="UpdateSelectedBtn_Click"
-                            AutomationProperties.Name="Ažuriraj izabrani program" />
+                            AutomationProperties.Name="{Binding Loc[Updates.BtnUpdateSelected]}"
+                            AutomationProperties.AcceleratorKey="Ctrl+U" />
                     <Button Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,4"
                             Content="{Binding Loc[Updates.BtnUpdateAll]}" Click="UpdateAllBtn_Click"
-                            AutomationProperties.Name="Ažuriraj sve zastarele programe" />
+                            AutomationProperties.Name="{Binding Loc[Updates.BtnUpdateAll]}" />
                 </WrapPanel>
 
                 <ListView x:Name="UpdatesListView" Grid.Row="3"
@@ -579,27 +603,32 @@
                           SelectedItem="{Binding SelectedUpdatableApp}"
                           ItemContainerStyle="{StaticResource AccessibleListViewItemStyle}"
                           KeyDown="UpdatesList_KeyDown"
-                          AutomationProperties.Name="Lista dostupnih ažuriranja"
-                          AutomationProperties.HelpText="Izaberite program i pritisnite Ctrl+U ili dugme Ažuriraj izabrani.">
+                          AutomationProperties.Name="{Binding Loc[Updates.Title]}"
+                          AutomationProperties.HelpText="Lista prepoznatih programa sa dostupnim ažuriranjima. Pritisnite Ctrl+U ili Enter za potvrdu i ažuriranje, ili F5 za osvežavanje liste.">
                     <ListView.ContextMenu>
                         <ContextMenu>
+                            <MenuItem Header="{Binding Loc[Updates.BtnRefreshList]}" Click="RefreshUpdatesListBtn_Click" />
+                            <Separator />
                             <MenuItem Header="{Binding Loc[Updates.BtnUpdateSelected]}" Click="UpdateSelectedBtn_Click" />
                             <MenuItem Header="{Binding Loc[Updates.BtnUpdateAll]}" Click="UpdateAllBtn_Click" />
                         </ContextMenu>
                     </ListView.ContextMenu>
                     <ListView.View>
                         <GridView>
-                            <GridViewColumn Header="{Binding Loc[Col.Name]}" Width="250" DisplayMemberBinding="{Binding Name}" />
-                            <GridViewColumn Header="{Binding Loc[Col.Id]}" Width="230" DisplayMemberBinding="{Binding Id}" />
-                            <GridViewColumn Header="{Binding Loc[Col.CurrentVersion]}" Width="145" DisplayMemberBinding="{Binding CurrentVersion}" />
-                            <GridViewColumn Header="{Binding Loc[Col.AvailableVersion]}" Width="145" DisplayMemberBinding="{Binding AvailableVersion}" />
-                            <GridViewColumn Header="{Binding Loc[Col.Source]}" Width="110" DisplayMemberBinding="{Binding Source}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Name]}" Width="225" DisplayMemberBinding="{Binding Name}" />
+                            <GridViewColumn Header="{Binding Loc[Col.CurrentVersion]}" Width="125" DisplayMemberBinding="{Binding CurrentVersion}" />
+                            <GridViewColumn Header="{Binding Loc[Col.AvailableVersion]}" Width="125" DisplayMemberBinding="{Binding AvailableVersion}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Status]}" Width="140" DisplayMemberBinding="{Binding StatusText}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Source]}" Width="120" DisplayMemberBinding="{Binding Source}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Id]}" Width="190" DisplayMemberBinding="{Binding Id}" />
                         </GridView>
                     </ListView.View>
                 </ListView>
 
                 <TextBlock Grid.Row="4" Margin="0,8,0,0" Foreground="{DynamicResource SecondaryTextBrush}"
-                           Text="{Binding Loc[Updates.NoneAvailable]}" />
+                           FontWeight="SemiBold" TextWrapping="Wrap"
+                           Text="{Binding UpdatesSummaryText}"
+                           AutomationProperties.LiveSetting="Polite" />
             </Grid>
 
             <!-- ==================== PAGE 6: TASKS & LOG ==================== -->
@@ -803,11 +832,11 @@
                              VerticalAlignment="Center" Margin="12,0,0,0"
                              AutomationProperties.Name="Indikator učitavanja" />
 
-                <!-- Dedicated NVDA LiveRegion elements -->
-                <TextBlock x:Name="PoliteLiveRegion" Width="0" Height="0" Opacity="0"
+                <!-- Dedicated NVDA & JAWS LiveRegion elements (non-zero 1x1 size for JAWS UIA reliability) -->
+                <TextBlock x:Name="PoliteLiveRegion" Width="1" Height="1" Opacity="0.01" ClipToBounds="True"
                            AutomationProperties.LiveSetting="Polite"
                            AutomationProperties.Name="Obaveštenje čitaču ekrana" />
-                <TextBlock x:Name="AssertiveLiveRegion" Width="0" Height="0" Opacity="0"
+                <TextBlock x:Name="AssertiveLiveRegion" Width="1" Height="1" Opacity="0.01" ClipToBounds="True"
                            AutomationProperties.LiveSetting="Assertive"
                            AutomationProperties.Name="Hitno obaveštenje čitaču ekrana" />
 

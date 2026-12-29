@@ -6,7 +6,11 @@ namespace DareSoftwareCenter.Services;
 public sealed class InstalledAppsAggregator
 {
     private static readonly Regex NoiseWordsRegex = new(
-        @"\b(x64|x86|64-bit|32-bit|64bit|32bit|win64|win32|for windows|edition|version|v?\d+(\.\d+){1,3})\b",
+        @"\b(x64|x86|arm64|64-bit|32-bit|64bit|32bit|win64|win32|for windows|edition|version|v?\d+(\.\d+){1,3})\b",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex LocaleParensRegex = new(
+        @"\([^)]*\b(?:x64|x86|arm64|sr|sr-latn|sr-rs|en-us|en-gb|de|fr|es|it|ru|hr|bs|sl|mk|pl|cs|hu|nl|pt|tr)\b[^)]*\)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private static readonly Regex NonAlnumRegex = new(@"[^a-z0-9]+", RegexOptions.Compiled);
@@ -185,6 +189,7 @@ public sealed class InstalledAppsAggregator
     {
         if (string.IsNullOrWhiteSpace(name)) return string.Empty;
         var clean = name.Replace("…", "").Trim().ToLowerInvariant();
+        clean = LocaleParensRegex.Replace(clean, " ");
         clean = NoiseWordsRegex.Replace(clean, " ");
         clean = NonAlnumRegex.Replace(clean, "");
         return clean;

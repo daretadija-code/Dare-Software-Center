@@ -23,7 +23,7 @@ public sealed class DirectManifestFallbackService
         _paths = paths;
         _logger = logger;
         _http = new HttpClient { Timeout = TimeSpan.FromSeconds(45) };
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("DareSoftwareCenter/1.0.0");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd($"DareSoftwareCenter/{AppUpdateService.AppVersion}");
     }
 
     public async Task<PackageDetails?> FetchOfficialManifestDetailsAsync(
@@ -108,8 +108,13 @@ public sealed class DirectManifestFallbackService
             return (false, "Nije pronađena direktna zvanična adresa instalera u Microsoft WinGet repozitorijumu. Preporučujemo da instalirate WinGet iz dijaloga Podešavanja.");
         }
 
-        onOutput($"Pronađen zvanični instaler: {details.InstallerUrl}");
-        var uri = new Uri(details.InstallerUrl);
+        if (!Uri.TryCreate(details.InstallerUrl, UriKind.Absolute, out var uri)
+            || !uri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+        {
+            return (false, "Bezbednosna provera nije uspela: adresa instalera nije bezbedan HTTPS zvanični izvor.");
+        }
+
+        onOutput($"Pronađen zvanični HTTPS instaler: {details.InstallerUrl}");
         var fileName = Path.GetFileName(uri.LocalPath);
         if (string.IsNullOrWhiteSpace(fileName) || fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
             fileName = $"{package.Id.Replace('.', '_')}_setup.exe";
@@ -119,7 +124,7 @@ public sealed class DirectManifestFallbackService
 
         using (var downloadHttp = new HttpClient { Timeout = TimeSpan.FromMinutes(10) })
         {
-            downloadHttp.DefaultRequestHeaders.UserAgent.ParseAdd("DareSoftwareCenter/1.0.0");
+            downloadHttp.DefaultRequestHeaders.UserAgent.ParseAdd($"DareSoftwareCenter/{AppUpdateService.AppVersion}");
             using var resp = await downloadHttp.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct);
             resp.EnsureSuccessStatusCode();
             await using var input = await resp.Content.ReadAsStreamAsync(ct);

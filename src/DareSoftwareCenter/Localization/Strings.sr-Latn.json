@@ -1,11 +1,12 @@
 {
   "Language.DisplayName": "Srpski (latinica)",
-  "App.Title": "Dare Software Center 2.1",
+  "App.Title": "Dare Software Center 2.2",
   "App.Subtitle": "Pristupačan Windows centar za instalaciju i održavanje programa",
   "App.Author": "Darko Tadić",
   "App.License": "GNU GPL-3.0-only",
 
   "Nav.Heading": "Glavni meni",
+  "Nav.ActivePageStatus": "Aktivna stranica",
   "Nav.Home": "Početna (Alt+1)",
   "Nav.HomeShort": "Početna",
   "Nav.Catalog": "Katalog (Alt+2)",
@@ -92,8 +93,8 @@
   "Cat.other": "Ostali programi",
   "Cat.other.Desc": "Specijalizovani i dodatni verifikovani Windows programi iz zvaničnog kataloga.",
 
-  "Home.Title": "Dobrodošli u Dare Software Center 2.1",
-  "Home.Description": "Pronađite, instalirajte, ažurirajte i deinstalirajte Windows programe iz zvaničnih izvora — potpuno prilagođeno za rad tastaturom i NVDA čitačem ekrana.",
+  "Home.Title": "Dobrodošli u Dare Software Center 2.2",
+  "Home.Description": "Pronađite, instalirajte, ažurirajte i deinstalirajte Windows programe iz zvaničnih izvora — potpuno prilagođeno za rad tastaturom i čitače ekrana NVDA i JAWS.",
   "Home.StatCatalog": "Programa u katalogu",
   "Home.StatInstalled": "Instalirano na računaru",
   "Home.StatUpdates": "Dostupna ažuriranja",
@@ -132,13 +133,19 @@
   "Installed.BtnExport": "Izvezi listu (JSON)",
 
   "Updates.Title": "Dostupna ažuriranja",
-  "Updates.Subtitle": "Proverite i ažurirajte instalirane programe na najnovije zvanične verzije.",
+  "Updates.Subtitle": "Proverite i ažurirajte instalirane programe na najnovije zvanične verzije (WinGet + proširena baza programa i zvanični katalog).",
   "Updates.Count": "Dostupno ažuriranja: {0:N0}",
-  "Updates.NoneAvailable": "Svi prepoznati programi su ažurni ili WinGet nije dostupan.",
+  "Updates.NoneAvailable": "Svi prepoznati programi su ažurni.",
+  "Updates.SummaryFound": "Pronađeno {0:N0} dostupnih ažuriranja (skenirano {1:N0} instaliranih programa, poslednje osvežavanje: {2}).",
+  "Updates.SummaryUpToDate": "Svi prepoznati programi su ažurni (skenirano {0:N0} instaliranih programa, poslednje osvežavanje: {1}).",
+  "Updates.BtnRefreshList": "Osveži listu",
+  "Updates.BtnRefreshListHelp": "Ponovo skenira sve instalirane programe na računaru i osvežava listu dostupnih ažuriranja bez ponovnog pokretanja aplikacije.",
+  "Updates.RefreshingAnnounce": "Ponovno skeniranje instaliranih programa i provera dostupnih ažuriranja...",
+  "Updates.AlreadyRefreshing": "Osvežavanje liste je već u toku. Molimo sačekajte.",
   "Updates.BtnCheck": "Proveri ažuriranja sada",
   "Updates.BtnUpdateSelected": "Ažuriraj izabrani (Ctrl+U)",
   "Updates.BtnUpdateAll": "Ažuriraj sve",
-  "Updates.WinGetRequiredNotice": "Automatska provera ažuriranja zahteva WinGet. Kliknite na 'Proveri / instaliraj WinGet' da biste ga instalirali jednim klikom.",
+  "Updates.WinGetRequiredNotice": "Provera ažuriranja koristi zvanični WinGet i prošireni lokalni katalog. Za najbrže automatske nadogradnje možete instalirati WinGet jednim klikom.",
 
   "Tasks.Title": "Zadaci i dnevnik aktivnosti",
   "Tasks.Subtitle": "Pratite instalacije, ažuriranja i deinstalacije u realnom vremenu.",
@@ -159,7 +166,7 @@
   "Settings.ScopeDefault": "Podrazumevano (prema paketu)",
   "Settings.ScopeUser": "Samo trenutni korisnik",
   "Settings.ScopeMachine": "Svi korisnici (računar)",
-  "Settings.AnnounceProgress": "Najavljuj promene i status čitaču ekrana (NVDA Live Region)",
+  "Settings.AnnounceProgress": "Najavljuj promene i status čitačima ekrana (NVDA i JAWS)",
   "Settings.AutoCheckUpdates": "Automatski proveri instalirane programe i ažuriranja pri pokretanju",
   "Settings.AutoCheckAppUpdates": "Automatski proveravaj nove verzije programa Dare Software Center pri pokretanju",
   "Settings.UseSystemLangForApps": "Automatski primeni jezik Windows sistema prilikom instalacije programa (sa rezervnim podrazumevanim jezikom)",
@@ -171,7 +178,7 @@
   "Settings.DataDirLabel": "Fascikla za podatke i dnevnike:",
   "Settings.CatalogInfo": "Katalog sadrži {0:N0} stvarnih programa. Poslednje ažuriranje baze: {1}",
   "Settings.AboutHeading": "O programu",
-  "Settings.AboutText": "Dare Software Center 2.1\nAutor: Darko Tadić\nLicenca: GNU GPL-3.0-only\nBesplatan i pristupačan Windows centar za softver povezan sa zvaničnim Microsoft WinGet izvorima, rezervnim režimom bez WinGet-a, automatskim ažuriranjem i praćenjem statistike preuzimanja sa GitHub-a.\nGitHub: https://github.com/daretadija-code/Dare-Software-Center",
+  "Settings.AboutText": "Dare Software Center 2.2\nAutor: Darko Tadić\nLicenca: GNU GPL-3.0-only\nBesplatan i pristupačan (NVDA i JAWS) Windows centar za softver povezan sa zvaničnim Microsoft WinGet izvorima, proširenom bazom programa za ažuriranje, rezervnim režimom bez WinGet-a, automatskim ažuriranjem i praćenjem statistike preuzimanja sa GitHub-a.\nGitHub: https://github.com/daretadija-code/Dare-Software-Center",
 
   "Action.Install": "Instaliraj (Ctrl+I)",
   "Action.InstallInteractive": "Instaliraj interaktivno",
@@ -236,7 +243,8 @@
 
   "Msg.ConfirmInstall": "Da li želite da instalirate program '{0}' ({1})?",
   "Msg.ConfirmUninstall": "Da li ste sigurni da želite da deinstalirate program '{0}'?",
-  "Msg.ConfirmUpdateAll": "Da li želite da pokrenete ažuriranje svih {0} zastarelih programa?",
+  "Msg.ConfirmUpdateSingle": "Da li želite da ažurirate program '{0}'?\n\nTrenutna verzija: {1}\nDostupna verzija: {2}\nZvanični izvor: {3} ({4})\n\nAžuriranje se preuzima isključivo sa zvaničnog izvora.",
+  "Msg.ConfirmUpdateAll": "Da li želite da pokrenete ažuriranje svih {0} zastarelih programa sa zvaničnih izvora?",
   "Msg.ConfirmTitle": "Potvrda radnje",
   "Msg.CopiedId": "ID paketa '{0}' je kopiran u privremenu memoriju.",
   "Msg.ExportSuccess": "Lista od {0} instaliranih programa je sačuvana u: {1}",
@@ -246,6 +254,6 @@
   "Msg.TaskFinishedFail": "Zadatak nije uspeo: {0} — {1}. Proverite dnevnik za detalje.",
   "Msg.PageChanged": "Otvorena stranica: {0}.",
   "Msg.SearchResultAnnounce": "Pronađeno {0:N0} programa.",
-  "Msg.ShortcutsTitle": "Prečice na tastaturi i pristupačnost (NVDA)",
-  "Msg.ShortcutsBody": "Glavna navigacija:\n• Alt+1: Početna\n• Alt+2: Katalog programa\n• Alt+3: Kategorije\n• Alt+4: Instalirani programi\n• Alt+5: Dostupna ažuriranja\n• Alt+6: Zadaci i dnevnik\n• Alt+7: Podešavanja\n\nRad sa programima:\n• Ctrl+F: Fokus na polje za pretragu\n• Enter: Otvori detalje izabranog programa\n• Ctrl+I: Instaliraj izabrani program\n• Ctrl+U: Ažuriraj izabrani program\n• Delete: Deinstaliraj izabrani program\n• Shift+F10 ili taster Meni: Kontekstni meni sa svim akcijama\n• F5: Osveži trenutni prikaz\n• Escape: Očisti pretragu ili zatvori dijalog\n• F1: Ova pomoć\n\nSve promene statusa, rezultati pretrage i napredak zadataka automatski se objavljuju NVDA čitaču ekrana."
+  "Msg.ShortcutsTitle": "Prečice na tastaturi i pristupačnost (NVDA i JAWS)",
+  "Msg.ShortcutsBody": "Glavna navigacija:\n• Alt+1: Početna\n• Alt+2: Katalog programa\n• Alt+3: Kategorije\n• Alt+4: Instalirani programi\n• Alt+5: Dostupna ažuriranja\n• Alt+6: Zadaci i dnevnik\n• Alt+7: Podešavanja\n\nRad sa programima:\n• Ctrl+F: Fokus na polje za pretragu\n• Enter: Otvori detalje ili pokreni potvrdu ažuriranja\n• Ctrl+I: Instaliraj izabrani program\n• Ctrl+U: Ažuriraj izabrani program (uz potvrdu)\n• Delete: Deinstaliraj izabrani program\n• Shift+F10 ili taster Meni: Kontekstni meni sa svim akcijama\n• F5 ili Ctrl+R: Osveži listu / trenutni prikaz bez ponovnog pokretanja\n• Escape: Očisti pretragu ili zatvori dijalog\n• F1: Ova pomoć\n\nSve promene statusa, rezultati pretrage, osvežavanje liste i napredak zadataka automatski se objavljuju čitačima ekrana NVDA i JAWS."
 }

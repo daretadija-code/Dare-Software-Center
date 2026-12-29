@@ -49,13 +49,7 @@ public partial class WinGetSetupDialog : Window
             : "Aktivan je rezervni režim: kompletan katalog od preko 17.000 programa, Windows Registry lista instaliranih programa i direktno preuzimanje zvaničnih instalera rade normalno. Za najbrže instalacije i automatska ažuriranja kliknite na dugme za instalaciju WinGet-a.");
 
         StatusBox.Text = sb.ToString();
-
-        try
-        {
-            var peer = UIElementAutomationPeer.FromElement(StatusBox) ?? UIElementAutomationPeer.CreatePeerForElement(StatusBox);
-            peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
-        }
-        catch { }
+        Services.ScreenReaderAnnouncer.AnnounceOnElement(StatusBox, status.DiagnosticMessage);
     }
 
     private void InstallBtn_Click(object sender, RoutedEventArgs e)

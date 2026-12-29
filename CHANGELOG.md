@@ -1,5 +1,23 @@
 # Istorija izmena (Changelog) — Dare Software Center
 
+## [2.2] — 2026-12-29
+
+### Novo i unapređeno u verziji 2.2
+- **Značajno proširena baza programa za proveru i ažuriranje**:
+  - Uvedena proširena ugrađena baza od **210+ poznatih Windows programa** (uključujući **Mozilla Thunderbird**, Thunderbird ESR, Firefox, Chrome, Edge, Brave, VLC, foobar2000, Audacity, OBS Studio, 7-Zip, WinRAR, PeaZip, LibreOffice, SumatraPDF, Adobe Reader, GIMP, Inkscape, Blender, Paint.NET, Notepad++, VS Code, Git, GitHub CLI, Python, Node.js, .NET SDK, NVDA, JAWS, eSpeak NG, Total Commander, Everything, WizTree, CrystalDiskInfo, HWiNFO, KeePassXC, Bitwarden, Telegram, Discord, Zoom, WhatsApp, Viber, Steam i mnoge druge) i **305 istaknutih programa** u ugrađenom katalogu.
+  - Novi `UpdateDetectionService` kombinuje uživo `winget upgrade`, proširenu bazu prepoznavanja i kompletan zvanični katalog od **17.708 programa**, pa pouzdano pronalazi ažuriranja i za lokalizovane ili starije Windows Registry instalacije (kao što je `Mozilla Thunderbird 78.14.0 (x86 sr)`).
+  - Novi bezbedni `VersionComparer` za precizno poređenje verzija bez lažnih pozitivnih rezultata.
+- **Novo dugme „Osveži listu“ u odeljku za ažuriranja**:
+  - Ručno ponovno skeniranje instaliranih programa i provera dostupnih ažuriranja bez ponovnog pokretanja aplikacije (dugme **Osveži listu**, kao i prečice `F5` / `Ctrl+R`).
+  - Dinamički prikaz rezultata poslednjeg osvežavanja (broj pronađenih ažuriranja, broj skeniranih programa i tačno vreme osvežavanja) uz zaštitu od duplog pokretanja.
+- **Unapređen i bezbedniji sistem za ažuriranje**:
+  - Svaki prepoznati program u listi ažuriranja jasno prikazuje: **Naziv programa**, **Trenutna verzija**, **Dostupna verzija**, **Status**, **Izvor** i **ID paketa**.
+  - **Obavezna potvrda korisnika** pre svakog pojedinačnog ili grupnog ažuriranja (dugme, `Ctrl+U`, `Enter`, kontekstni meni).
+  - Automatsko bezbedno ažuriranje i za programe koji nisu praćeni direktno kroz `winget upgrade` (zvanični WinGet `--exact` ili direktno preuzimanje zvaničnog manifesta uz strogi **HTTPS** i **SHA-256** verifikaciju).
+- **Potpuna pristupačnost za NVDA i JAWS**:
+  - Unapređen `ScreenReaderAnnouncer` koji istovremeno šalje UIA `LiveRegionChanged` i Windows UIA `NotificationEvent` u glavnom prozoru i svim dijalozima za vrhunsku kompatibilnost sa **NVDA** i **JAWS** čitačima ekrana.
+  - Tastaturno fokusabilne statističke kartice, `AutomationProperties.AcceleratorKey`, `AutomationProperties.ItemStatus` za aktivnu stranicu menija, automatsko fokusiranje i selektovanje listi i osvežena dokumentacija prečica.
+
 ## [2.1] — 2026-12-28
 
 ### Novo u verziji 2.1
@@ -18,7 +36,7 @@
 ## [1.0.0] — 2026-12-28
 
 ### Početna osnova
-- Veliki ugrađeni katalog sa **17.708 stvarnih Windows programa** iz zvaničnog Microsoft WinGet indeksa (`source2.msix`) u brzoj SQLite + FTS5 bazi.
+- Veliki ugrađeni katalog sa **17.708 stvarnih Windows programa** iz zvaničnog Microsoft WinGet indeksa (`source2.msix`) u brzoj SQLite bazi.
 - 11 kategorija sa stvarnim programima + 71 istaknut popularan i pristupačan program.
 - Rad sa WinGet-om i kompletan rezervni režim bez WinGet-a (Windows Uninstall Registry + direktno preuzimanje zvaničnih instalera sa SHA-256 proverom).
 - Deduplikacija instaliranih programa (WinGet + sve 4 grane Windows Uninstall Registry-ja).

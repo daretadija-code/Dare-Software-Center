@@ -274,6 +274,51 @@ public sealed class CatalogDatabaseService
         return map;
     }
 
+    public (Dictionary<string, CatalogVersionRecord> ById, Dictionary<string, List<CatalogVersionRecord>> ByNormName) LoadCatalogVersionIndex()
+    {
+        var byId = new Dictionary<string, CatalogVersionRecord>(StringComparer.OrdinalIgnoreCase);
+        var byNormName = new Dictionary<string, List<CatalogVersionRecord>>(StringComparer.Ordinal);
+        if (!HasDatabase) return (byId, byNormName);
+
+        try
+        {
+            using var conn = OpenReadOnly();
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT id, name, publisher, latest_version FROM packages WHERE latest_version != '';";
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                var rec = new CatalogVersionRecord
+                {
+                    Id = r.GetString(0),
+                    Name = r.GetString(1),
+                    Publisher = r.GetString(2),
+                    LatestVersion = r.GetString(3)
+                };
+
+                if (!byId.ContainsKey(rec.Id))
+                    byId[rec.Id] = rec;
+
+                var norm = SoftwareUpdateDatabase.NormalizeForMatch(rec.Name);
+                if (!string.IsNullOrWhiteSpace(norm))
+                {
+                    if (!byNormName.TryGetValue(norm, out var list))
+                    {
+                        list = new List<CatalogVersionRecord>(2);
+                        byNormName[norm] = list;
+                    }
+                    list.Add(rec);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Warn($"Nije moguće učitati indeks verzija kataloga: {ex.Message}");
+        }
+
+        return (byId, byNormName);
+    }
+
     private SqliteConnection OpenReadOnly()
     {
         var conn = new SqliteConnection($"Data Source={ActiveDatabasePath};Mode=ReadOnly;Cache=Shared");

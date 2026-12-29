@@ -59,7 +59,7 @@ public sealed class AppUpdateInstallResult
 /// </summary>
 public sealed class AppUpdateService : IDisposable
 {
-    public const string AppVersion = "2.1";
+    public const string AppVersion = "2.2";
     public const string RepoOwner = "daretadija-code";
     public const string RepoName = "Dare-Software-Center";
     public const string OfficialRepoUrl = "https://github.com/daretadija-code/Dare-Software-Center";

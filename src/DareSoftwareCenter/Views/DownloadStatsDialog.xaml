@@ -61,7 +61,7 @@
         <ListView x:Name="ReleasesListView" Grid.Row="4"
                   ItemContainerStyle="{StaticResource AccessibleListViewItemStyle}"
                   AutomationProperties.Name="Lista verzija i broja preuzimanja sa GitHub-a"
-                  AutomationProperties.HelpText="Koristite strelice nagore i nadole za čitanje statistike svake verzije sa NVDA čitačem ekrana.">
+                  AutomationProperties.HelpText="Koristite strelice nagore i nadole za čitanje statistike svake verzije sa čitačima ekrana NVDA i JAWS.">
             <ListView.View>
                 <GridView>
                     <GridViewColumn x:Name="ColVersion" Header="Verzija" Width="110" DisplayMemberBinding="{Binding Version}" />

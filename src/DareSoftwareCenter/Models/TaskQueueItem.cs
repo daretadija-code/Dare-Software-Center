@@ -35,6 +35,7 @@ public sealed class TaskQueueItem : INotifyPropertyChanged
     public string TargetName { get; set; } = string.Empty;
     public string? FallbackUninstallCommand { get; set; }
     public bool UseInteractiveInstaller { get; set; }
+    public bool IsTrackedByWinGet { get; set; } = true;
     public DateTime CreatedAt { get; } = DateTime.Now;
 
     public OperationState State

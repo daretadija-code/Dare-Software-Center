@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -65,26 +66,56 @@ public partial class MainWindow : Window
         {
             switch (page)
             {
-                case AppPage.Home: HomeSearchBox.Focus(); break;
-                case AppPage.Catalog: CatalogSearchBox.Focus(); break;
-                case AppPage.Categories: CategoriesListView.Focus(); break;
-                case AppPage.Installed: InstalledFilterBox.Focus(); break;
-                case AppPage.Updates: UpdatesListView.Focus(); break;
-                case AppPage.Tasks: TasksListView.Focus(); break;
-                case AppPage.Settings: LanguageCombo.Focus(); break;
+                case AppPage.Home:
+                    HomeSearchBox.Focus();
+                    break;
+                case AppPage.Catalog:
+                    CatalogSearchBox.Focus();
+                    break;
+                case AppPage.Categories:
+                    if (CategoriesListView.Items.Count > 0 && CategoriesListView.SelectedIndex < 0)
+                        CategoriesListView.SelectedIndex = 0;
+                    CategoriesListView.Focus();
+                    break;
+                case AppPage.Installed:
+                    InstalledFilterBox.Focus();
+                    break;
+                case AppPage.Updates:
+                    if (UpdatesListView.Items.Count > 0 && UpdatesListView.SelectedIndex < 0)
+                        UpdatesListView.SelectedIndex = 0;
+                    if (UpdatesListView.Items.Count > 0)
+                        UpdatesListView.Focus();
+                    else
+                        RefreshUpdatesListBtn.Focus();
+                    break;
+                case AppPage.Tasks:
+                    if (TasksListView.Items.Count > 0 && TasksListView.SelectedIndex < 0)
+                        TasksListView.SelectedIndex = 0;
+                    TasksListView.Focus();
+                    break;
+                case AppPage.Settings:
+                    LanguageCombo.Focus();
+                    break;
             }
         }));
     }
 
     private void UpdateNavButtonHighlights(AppPage page)
     {
-        NavHomeBtn.Tag = page == AppPage.Home ? "Active" : null;
-        NavCatalogBtn.Tag = page == AppPage.Catalog ? "Active" : null;
-        NavCategoriesBtn.Tag = page == AppPage.Categories ? "Active" : null;
-        NavInstalledBtn.Tag = page == AppPage.Installed ? "Active" : null;
-        NavUpdatesBtn.Tag = page == AppPage.Updates ? "Active" : null;
-        NavTasksBtn.Tag = page == AppPage.Tasks ? "Active" : null;
-        NavSettingsBtn.Tag = page == AppPage.Settings ? "Active" : null;
+        var activeStatus = _vm.Loc["Nav.ActivePageStatus"];
+        void SetState(Button btn, bool active)
+        {
+            btn.Tag = active ? "Active" : null;
+            AutomationProperties.SetItemStatus(btn, active ? activeStatus : string.Empty);
+        }
+
+        SetState(NavHomeBtn, page == AppPage.Home);
+        SetState(NavCatalogBtn, page == AppPage.Catalog);
+        SetState(NavCategoriesBtn, page == AppPage.Categories);
+        SetState(NavInstalledBtn, page == AppPage.Installed);
+        SetState(NavUpdatesBtn, page == AppPage.Updates);
+        SetState(NavTasksBtn, page == AppPage.Tasks);
+        SetState(NavSettingsBtn, page == AppPage.Settings);
     }
 
     // ==================== GLOBAL KEYBOARD ACCESSIBILITY ====================
@@ -116,7 +147,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (mods == ModifierKeys.None && e.Key == Key.F5)
+        if ((mods == ModifierKeys.None && e.Key == Key.F5) || (mods == ModifierKeys.Control && e.Key == Key.R))
         {
             e.Handled = true;
             _ = RefreshActivePageAsync();
@@ -146,8 +177,7 @@ public partial class MainWindow : Window
             if (_vm.ActivePage == AppPage.Updates && _vm.SelectedUpdatableApp != null)
             {
                 e.Handled = true;
-                _vm.EnqueueUpgrade(_vm.SelectedUpdatableApp.Id, _vm.SelectedUpdatableApp.Name);
-                _vm.ActivePage = AppPage.Tasks;
+                ConfirmAndUpdateSelected();
             }
             return;
         }
@@ -498,21 +528,44 @@ public partial class MainWindow : Window
 
     // ==================== UPDATES PAGE ACTIONS ====================
 
+    private async void RefreshUpdatesListBtn_Click(object sender, RoutedEventArgs e)
+    {
+        await _vm.RefreshInstalledAndUpdatesAsync(announce: true);
+        if (_vm.UpdatableApps.Count > 0 && UpdatesListView.SelectedIndex < 0)
+            UpdatesListView.SelectedIndex = 0;
+    }
+
     private void UpdatesList_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter && _vm.SelectedUpdatableApp != null)
         {
             e.Handled = true;
-            UpdateSelectedBtn_Click(sender, e);
+            ConfirmAndUpdateSelected();
         }
     }
 
     private void UpdateSelectedBtn_Click(object sender, RoutedEventArgs e)
     {
+        ConfirmAndUpdateSelected();
+    }
+
+    private void ConfirmAndUpdateSelected()
+    {
         var app = _vm.SelectedUpdatableApp;
         if (app == null) { AnnounceNoSelection(); return; }
-        _vm.EnqueueUpgrade(app.Id, app.Name);
-        _vm.ActivePage = AppPage.Tasks;
+
+        var res = MessageBox.Show(
+            this,
+            _vm.Loc.Format("Msg.ConfirmUpdateSingle", app.Name, app.CurrentVersion, app.AvailableVersion, app.Source, app.Id),
+            _vm.Loc["Msg.ConfirmTitle"],
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (res == MessageBoxResult.Yes)
+        {
+            _vm.EnqueueUpgrade(app);
+            _vm.ActivePage = AppPage.Tasks;
+        }
     }
 
     private void UpdateAllBtn_Click(object sender, RoutedEventArgs e)

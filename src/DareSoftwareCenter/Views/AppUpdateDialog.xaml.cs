@@ -201,8 +201,6 @@ public partial class AppUpdateDialog : Window
 
     private void Announce(string text)
     {
-        LiveStatusText.Text = text;
-        var peer = UIElementAutomationPeer.FromElement(LiveStatusText) ?? UIElementAutomationPeer.CreatePeerForElement(LiveStatusText);
-        peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        ScreenReaderAnnouncer.AnnounceOnElement(LiveStatusText, text);
     }
 }

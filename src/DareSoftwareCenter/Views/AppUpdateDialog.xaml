@@ -42,7 +42,7 @@
                  Foreground="{DynamicResource PrimaryTextBrush}"
                  BorderBrush="{DynamicResource CardBorderBrush}"
                  AutomationProperties.Name="Informacije o izdanju i izmenama"
-                 AutomationProperties.HelpText="Koristite strelice nagore i nadole da čitate detalje verzije sa NVDA čitačem ekrana." />
+                 AutomationProperties.HelpText="Koristite strelice nagore i nadole da čitate detalje verzije sa čitačima ekrana NVDA i JAWS." />
 
         <ProgressBar x:Name="DownloadProgressBar" Grid.Row="4"
                      Height="16" Minimum="0" Maximum="100" Value="0"

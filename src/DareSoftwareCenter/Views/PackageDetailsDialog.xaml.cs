@@ -191,12 +191,6 @@ public partial class PackageDetailsDialog : Window
 
     private void RaiseLiveAnnouncement()
     {
-        try
-        {
-            var peer = UIElementAutomationPeer.FromElement(LiveStatusText)
-                       ?? UIElementAutomationPeer.CreatePeerForElement(LiveStatusText);
-            peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
-        }
-        catch { }
+        Services.ScreenReaderAnnouncer.AnnounceOnElement(LiveStatusText, LiveStatusText.Text);
     }
 }

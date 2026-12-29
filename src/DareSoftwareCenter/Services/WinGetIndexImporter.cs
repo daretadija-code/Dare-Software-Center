@@ -22,7 +22,7 @@ public sealed class WinGetIndexImporter
             progressCallback?.Invoke("Preuzimanje zvaničnog Microsoft WinGet indeksa (source2.msix)...");
 
             using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("DareSoftwareCenter/1.0.0");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd($"DareSoftwareCenter/{AppUpdateService.AppVersion}");
 
             using (var resp = await http.GetAsync(OfficialSource2Url, HttpCompletionOption.ResponseHeadersRead, ct))
             {

@@ -29,6 +29,7 @@ public sealed class MainViewModel : ViewModelBase
     public WinGetService WinGet { get; }
     public RegistryInstalledAppsService RegistryApps { get; }
     public InstalledAppsAggregator Aggregator { get; }
+    public UpdateDetectionService UpdateDetector { get; }
     public DirectManifestFallbackService FallbackService { get; }
     public OperationQueueService Queue { get; }
     public AppUpdateService AppUpdater { get; }
@@ -72,6 +73,8 @@ public sealed class MainViewModel : ViewModelBase
 
     // Updates
     private UpdatableApp? _selectedUpdatableApp;
+    private string _updatesSummaryText = string.Empty;
+    private readonly SemaphoreSlim _refreshLock = new(1, 1);
 
     // Tasks / Log
     private string _logOutputText = string.Empty;
@@ -116,6 +119,7 @@ public sealed class MainViewModel : ViewModelBase
         WinGet = new WinGetService(Paths, Logger);
         RegistryApps = new RegistryInstalledAppsService();
         Aggregator = new InstalledAppsAggregator();
+        UpdateDetector = new UpdateDetectionService();
         FallbackService = new DirectManifestFallbackService(Paths, Logger);
         var importer = new WinGetIndexImporter();
         Queue = new OperationQueueService(WinGet, FallbackService, CatalogDb, importer, Paths, SettingsService, Logger);
@@ -155,6 +159,7 @@ public sealed class MainViewModel : ViewModelBase
         };
 
         StatusBarText = Loc["Common.Ready"];
+        UpdatesSummaryText = Loc["Updates.NoneAvailable"];
         Logger.Info($"Dare Software Center {AppUpdateService.AppVersion} pokrenut (Režim: {(Paths.IsPortable ? "Portable" : "Instalirano")}, Podaci: {Paths.DataDirectory})");
         LogOutputText = Logger.GetSessionLog();
     }
@@ -191,12 +196,58 @@ public sealed class MainViewModel : ViewModelBase
     public Visibility IsSettingsVisible => ActivePage == AppPage.Settings ? Visibility.Visible : Visibility.Collapsed;
 
     public string StatusBarText { get => _statusBarText; set => SetProperty(ref _statusBarText, value); }
-    public bool IsLoading { get => _isLoading; set => SetProperty(ref _isLoading, value); }
-    public int TotalCatalogCount { get => _totalCatalogCount; set => SetProperty(ref _totalCatalogCount, value); }
-    public int InstalledCount { get => _installedCount; set => SetProperty(ref _installedCount, value); }
-    public int UpdatesCount { get => _updatesCount; set => SetProperty(ref _updatesCount, value); }
-    public string WinGetStatusText { get => _winGetStatusText; set => SetProperty(ref _winGetStatusText, value); }
+    public bool IsLoading
+    {
+        get => _isLoading;
+        set
+        {
+            if (SetProperty(ref _isLoading, value))
+                OnPropertyChanged(nameof(IsNotLoading));
+        }
+    }
+    public bool IsNotLoading => !IsLoading;
+    public int TotalCatalogCount
+    {
+        get => _totalCatalogCount;
+        set
+        {
+            if (SetProperty(ref _totalCatalogCount, value))
+                OnPropertyChanged(nameof(HomeCatalogCardAccessibleName));
+        }
+    }
+    public int InstalledCount
+    {
+        get => _installedCount;
+        set
+        {
+            if (SetProperty(ref _installedCount, value))
+                OnPropertyChanged(nameof(HomeInstalledCardAccessibleName));
+        }
+    }
+    public int UpdatesCount
+    {
+        get => _updatesCount;
+        set
+        {
+            if (SetProperty(ref _updatesCount, value))
+                OnPropertyChanged(nameof(HomeUpdatesCardAccessibleName));
+        }
+    }
+    public string WinGetStatusText
+    {
+        get => _winGetStatusText;
+        set
+        {
+            if (SetProperty(ref _winGetStatusText, value))
+                OnPropertyChanged(nameof(HomeWinGetCardAccessibleName));
+        }
+    }
     public bool IsWinGetAvailable { get => _isWinGetAvailable; set => SetProperty(ref _isWinGetAvailable, value); }
+
+    public string HomeCatalogCardAccessibleName => $"{Loc["Home.StatCatalog"]}: {TotalCatalogCount:N0}";
+    public string HomeInstalledCardAccessibleName => $"{Loc["Home.StatInstalled"]}: {InstalledCount:N0}";
+    public string HomeUpdatesCardAccessibleName => $"{Loc["Home.StatUpdates"]}: {UpdatesCount:N0}";
+    public string HomeWinGetCardAccessibleName => $"{Loc["Home.StatWinGet"]}: {WinGetStatusText}";
 
     public string HomeQuickSearchText { get => _homeQuickSearchText; set => SetProperty(ref _homeQuickSearchText, value); }
     public AppPackage? SelectedFeaturedApp { get => _selectedFeaturedApp; set => SetProperty(ref _selectedFeaturedApp, value); }
@@ -260,6 +311,7 @@ public sealed class MainViewModel : ViewModelBase
     public InstalledApp? SelectedInstalledApp { get => _selectedInstalledApp; set => SetProperty(ref _selectedInstalledApp, value); }
 
     public UpdatableApp? SelectedUpdatableApp { get => _selectedUpdatableApp; set => SetProperty(ref _selectedUpdatableApp, value); }
+    public string UpdatesSummaryText { get => _updatesSummaryText; set => SetProperty(ref _updatesSummaryText, value); }
 
     public string LogOutputText { get => _logOutputText; set => SetProperty(ref _logOutputText, value); }
 
@@ -297,11 +349,13 @@ public sealed class MainViewModel : ViewModelBase
         }
         else
         {
-            // Still quickly load Registry installed apps locally (instant)
+            // Still quickly load Registry installed apps locally and match against catalog (instant)
             var reg = await Task.Run(() => RegistryApps.GetInstalledApps());
             var pcMap = await Task.Run(() => CatalogDb.LoadProductCodeMap());
+            var catalogIndex = await Task.Run(() => CatalogDb.LoadCatalogVersionIndex());
             var merged = Aggregator.MergeAndDeduplicate(Array.Empty<InstalledApp>(), reg, pcMap);
-            UpdateInstalledCollections(merged);
+            var detected = UpdateDetector.DetectAllUpdates(merged, Array.Empty<UpdatableApp>(), catalogIndex.ById, catalogIndex.ByNormName);
+            ApplyDetectedStateOnUi(merged, detected, announce: false);
         }
 
         IsLoading = false;
@@ -483,8 +537,16 @@ public sealed class MainViewModel : ViewModelBase
 
     public async Task RefreshInstalledAndUpdatesAsync(bool announce = true)
     {
+        if (!await _refreshLock.WaitAsync(0))
+        {
+            var busyMsg = Loc["Updates.AlreadyRefreshing"];
+            StatusBarText = busyMsg;
+            if (announce) Announcer.Announce(busyMsg, assertive: true);
+            return;
+        }
+
         IsLoading = true;
-        StatusBarText = "Skeniranje instaliranih programa i provera ažuriranja...";
+        StatusBarText = Loc["Updates.RefreshingAnnounce"];
         if (announce) Announcer.Announce(StatusBarText);
 
         try
@@ -495,34 +557,20 @@ public sealed class MainViewModel : ViewModelBase
                 ? Loc.Format("Home.WinGetReady", wgStatus.Version)
                 : Loc["Home.WinGetMissing"];
 
+            // Fresh re-scan of Windows Registry, official catalog index, and live WinGet without restarting
             var regTask = Task.Run(() => RegistryApps.GetInstalledApps());
             var pcMapTask = Task.Run(() => CatalogDb.LoadProductCodeMap());
+            var catalogIndexTask = Task.Run(() => CatalogDb.LoadCatalogVersionIndex());
             var wgListTask = IsWinGetAvailable ? WinGet.ListInstalledAsync() : Task.FromResult(new List<InstalledApp>());
             var wgUpgradesTask = IsWinGetAvailable ? WinGet.ListUpgradesAsync() : Task.FromResult(new List<UpdatableApp>());
 
-            await Task.WhenAll(regTask, pcMapTask, wgListTask, wgUpgradesTask);
+            await Task.WhenAll(regTask, pcMapTask, catalogIndexTask, wgListTask, wgUpgradesTask);
 
             var merged = Aggregator.MergeAndDeduplicate(wgListTask.Result, regTask.Result, pcMapTask.Result);
-            var upgrades = wgUpgradesTask.Result;
+            var (catalogById, catalogByNormName) = catalogIndexTask.Result;
+            var upgrades = UpdateDetector.DetectAllUpdates(merged, wgUpgradesTask.Result, catalogById, catalogByNormName);
 
-            RunOnUi(() =>
-            {
-                UpdateInstalledCollections(merged);
-
-                UpdatableApps.Clear();
-                _updatableIds.Clear();
-                foreach (var u in upgrades)
-                {
-                    UpdatableApps.Add(u);
-                    if (!string.IsNullOrWhiteSpace(u.Id))
-                        _updatableIds.Add(u.Id);
-                }
-                UpdatesCount = UpdatableApps.Count;
-
-                RefreshPackageStatusBadges();
-                StatusBarText = $"Pronađeno {InstalledCount} instaliranih programa i {UpdatesCount} dostupnih ažuriranja.";
-                if (announce) Announcer.Announce(StatusBarText);
-            });
+            ApplyDetectedStateOnUi(merged, upgrades, announce);
         }
         catch (Exception ex)
         {
@@ -533,7 +581,41 @@ public sealed class MainViewModel : ViewModelBase
         finally
         {
             IsLoading = false;
+            _refreshLock.Release();
         }
+    }
+
+    private void ApplyDetectedStateOnUi(List<InstalledApp> merged, List<UpdatableApp> upgrades, bool announce)
+    {
+        RunOnUi(() =>
+        {
+            UpdateInstalledCollections(merged);
+
+            var previousSelectedId = SelectedUpdatableApp?.Id;
+            UpdatableApps.Clear();
+            _updatableIds.Clear();
+            foreach (var u in upgrades)
+            {
+                UpdatableApps.Add(u);
+                if (!string.IsNullOrWhiteSpace(u.Id))
+                    _updatableIds.Add(u.Id);
+            }
+            UpdatesCount = UpdatableApps.Count;
+
+            if (!string.IsNullOrWhiteSpace(previousSelectedId))
+                SelectedUpdatableApp = UpdatableApps.FirstOrDefault(u => u.Id.Equals(previousSelectedId, StringComparison.OrdinalIgnoreCase));
+            if (SelectedUpdatableApp == null && UpdatableApps.Count > 0)
+                SelectedUpdatableApp = UpdatableApps[0];
+
+            var refreshedAt = DateTime.Now.ToString("HH:mm:ss");
+            UpdatesSummaryText = UpdatesCount > 0
+                ? Loc.Format("Updates.SummaryFound", UpdatesCount, InstalledCount, refreshedAt)
+                : Loc.Format("Updates.SummaryUpToDate", InstalledCount, refreshedAt);
+
+            RefreshPackageStatusBadges();
+            StatusBarText = UpdatesSummaryText;
+            if (announce) Announcer.Announce(StatusBarText);
+        });
     }
 
     private void UpdateInstalledCollections(List<InstalledApp> merged)
@@ -628,13 +710,25 @@ public sealed class MainViewModel : ViewModelBase
         });
     }
 
-    public void EnqueueUpgrade(string id, string name)
+    public void EnqueueUpgrade(UpdatableApp app)
+    {
+        Queue.Enqueue(new TaskQueueItem
+        {
+            Kind = OperationKind.Upgrade,
+            TargetId = app.Id,
+            TargetName = app.Name,
+            IsTrackedByWinGet = app.IsTrackedByWinGet
+        });
+    }
+
+    public void EnqueueUpgrade(string id, string name, bool isTrackedByWinGet = true)
     {
         Queue.Enqueue(new TaskQueueItem
         {
             Kind = OperationKind.Upgrade,
             TargetId = id,
-            TargetName = name
+            TargetName = name,
+            IsTrackedByWinGet = isTrackedByWinGet
         });
     }
 
@@ -646,7 +740,8 @@ public sealed class MainViewModel : ViewModelBase
             {
                 Kind = OperationKind.Upgrade,
                 TargetId = u.Id,
-                TargetName = u.Name
+                TargetName = u.Name,
+                IsTrackedByWinGet = u.IsTrackedByWinGet
             });
         }
     }
@@ -754,9 +849,16 @@ public sealed class MainViewModel : ViewModelBase
             Loc.LoadLanguage(SelectedLanguageCode);
             LoadCatalogData();
             OnPropertyChanged(nameof(RunModeDisplay));
+            OnPropertyChanged(nameof(HomeCatalogCardAccessibleName));
+            OnPropertyChanged(nameof(HomeInstalledCardAccessibleName));
+            OnPropertyChanged(nameof(HomeUpdatesCardAccessibleName));
             WinGetStatusText = IsWinGetAvailable
                 ? Loc.Format("Home.WinGetReady", WinGet.CurrentStatus.Version)
                 : Loc["Home.WinGetMissing"];
+            var nowStr = DateTime.Now.ToString("HH:mm:ss");
+            UpdatesSummaryText = UpdatesCount > 0
+                ? Loc.Format("Updates.SummaryFound", UpdatesCount, InstalledCount, nowStr)
+                : Loc.Format("Updates.SummaryUpToDate", InstalledCount, nowStr);
         }
 
         StatusBarText = Loc["Settings.SavedMessage"];

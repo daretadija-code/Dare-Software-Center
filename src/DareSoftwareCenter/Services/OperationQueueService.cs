@@ -259,9 +259,33 @@ public sealed class OperationQueueService
 
         if (_winGet.CurrentStatus.IsAvailable)
         {
-            var (ok, _, summary) = await _winGet.UpgradePackageAsync(
+            if (item.IsTrackedByWinGet)
+            {
+                var (ok, exitCode, summary) = await _winGet.UpgradePackageAsync(
+                    item.TargetId,
+                    silent,
+                    line =>
+                    {
+                        EmitOutput(line);
+                        RunOnUi(() => item.StatusMessage = line);
+                    },
+                    ct,
+                    _settings.Current.UseSystemLanguageForInstalledApps);
+
+                if (ok || !WinGetService.IsUpgradeNotTrackedByWinGet(exitCode, summary))
+                    return (ok, summary);
+
+                EmitOutput("WinGet nije prepoznao staru Registry instalaciju za direktnu nadogradnju — pokretanje zvanične instalacije najnovije verzije preko WinGet-a...");
+            }
+            else
+            {
+                EmitOutput($"Program '{item.TargetName}' je prepoznat iz Windows Registry baze — preuzimanje najnovije zvanične verzije ({item.TargetId}) putem WinGet-a...");
+            }
+
+            var (instOk, _, instSummary) = await _winGet.InstallPackageAsync(
                 item.TargetId,
                 silent,
+                _settings.Current.InstallScope,
                 line =>
                 {
                     EmitOutput(line);
@@ -269,17 +293,29 @@ public sealed class OperationQueueService
                 },
                 ct,
                 _settings.Current.UseSystemLanguageForInstalledApps);
-            return (ok, summary);
+
+            if (instOk)
+                return (true, instSummary);
+
+            EmitOutput("WinGet instalacija nije uspela — pokušaj direktnog preuzimanja zvaničnog instalera sa SHA-256 proverom...");
         }
 
-        // Fallback direct installer for newer catalog version
+        // Fallback direct installer for newer official catalog version (HTTPS + SHA-256 verified)
         var pkg = _catalogDb.GetPackageById(item.TargetId) ?? new AppPackage
         {
             Id = item.TargetId,
             Name = item.TargetName
         };
         return await _fallback.DownloadAndInstallDirectAsync(
-            pkg, silent, EmitOutput, ct, _settings.Current.UseSystemLanguageForInstalledApps);
+            pkg,
+            silent,
+            line =>
+            {
+                EmitOutput(line);
+                RunOnUi(() => item.StatusMessage = line);
+            },
+            ct,
+            _settings.Current.UseSystemLanguageForInstalledApps);
     }
 
     private async Task<(bool Success, string Message)> ExecuteUninstallAsync(TaskQueueItem item, CancellationToken ct)

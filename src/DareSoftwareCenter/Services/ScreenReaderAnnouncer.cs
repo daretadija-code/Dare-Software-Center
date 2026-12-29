@@ -1,12 +1,14 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 
 namespace DareSoftwareCenter.Services;
 
 /// <summary>
-/// Announces status updates, search counts, and task progress directly to NVDA
-/// and other Windows UI Automation screen readers via UIA LiveRegionChanged events.
+/// Announces status updates, search counts, refresh results, and task progress
+/// directly to NVDA, JAWS, and Windows Narrator via BOTH UIA LiveRegionChanged
+/// and UIA Notification events (the most reliable combination across NVDA & JAWS).
 /// </summary>
 public sealed class ScreenReaderAnnouncer
 {
@@ -35,18 +37,42 @@ public sealed class ScreenReaderAnnouncer
         if (target == null)
             return;
 
+        AnnounceOnElement(target, message, assertive);
+    }
+
+    /// <summary>
+    /// Helper usable from both MainWindow and secondary dialogs so NVDA and JAWS
+    /// reliably receive every status update.
+    /// </summary>
+    public static void AnnounceOnElement(FrameworkElement target, string message, bool assertive = false)
+    {
+        if (target == null || string.IsNullOrWhiteSpace(message))
+            return;
+
         void Raise()
         {
             try
             {
-                // Toggle zero-width space if identical consecutive message so NVDA always speaks it
-                target.Text = string.Equals(target.Text, message, StringComparison.Ordinal)
-                    ? message + "\u200B"
-                    : message;
+                if (target is TextBlock tb)
+                {
+                    // Toggle zero-width space on identical consecutive announcements so NVDA/JAWS always re-speak it
+                    tb.Text = string.Equals(tb.Text, message, StringComparison.Ordinal)
+                        ? message + "\u200B"
+                        : message;
+                }
 
                 var peer = UIElementAutomationPeer.FromElement(target)
                            ?? UIElementAutomationPeer.CreatePeerForElement(target);
-                peer?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+                if (peer == null) return;
+
+                peer.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+                peer.RaiseNotificationEvent(
+                    AutomationNotificationKind.Other,
+                    assertive
+                        ? AutomationNotificationProcessing.ImportantAll
+                        : AutomationNotificationProcessing.ImportantMostRecent,
+                    message,
+                    "DareSoftwareCenterStatus");
             }
             catch
             {

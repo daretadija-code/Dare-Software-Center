@@ -1,10 +1,13 @@
 ﻿# ============================================================================
-# Dare Software Center 1.0.0 — Complete Release Build Script
-# Builds self-contained x64 app, Portable.zip, and Inno Setup Setup.exe
+# Dare Software Center 2.2 — Complete Release Build Script
+# Builds self-contained x64 app, Portable.zip, Inno Setup Setup.exe,
+# SHA256SUMS.txt, and update-manifest.json
 # ============================================================================
 
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
+$VersionFile = Join-Path $ProjectRoot "VERSION.txt"
+$AppVersion  = (Get-Content -Path $VersionFile -Raw).Trim()
 $Csproj      = Join-Path $ProjectRoot "src\DareSoftwareCenter\DareSoftwareCenter.csproj"
 $TestCsproj  = Join-Path $ProjectRoot "tests\DareSoftwareCenter.Tests\DareSoftwareCenter.Tests.csproj"
 $PayloadDir  = Join-Path $ProjectRoot "Installer\Payload"
@@ -12,11 +15,13 @@ $PortableDir = Join-Path $ProjectRoot "Portable"
 $ReleaseDir  = Join-Path $ProjectRoot "Release"
 $IssPath     = Join-Path $ProjectRoot "Installer\DareSoftwareCenter.iss"
 
-Write-Host "[1/5] Running automated tests..." -ForegroundColor Cyan
+Write-Host "=== Building Dare Software Center $AppVersion ===" -ForegroundColor Magenta
+
+Write-Host "[1/6] Running automated tests..." -ForegroundColor Cyan
 dotnet test $TestCsproj
 if ($LASTEXITCODE -ne 0) { throw "Unit tests failed!" }
 
-Write-Host "[2/5] Publishing self-contained win-x64 Release..." -ForegroundColor Cyan
+Write-Host "[2/6] Publishing self-contained win-x64 Release..." -ForegroundColor Cyan
 if (Test-Path $PayloadDir) { Remove-Item $PayloadDir -Recurse -Force }
 dotnet publish $Csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -p:DebugSymbols=false -o $PayloadDir
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed!" }
@@ -26,20 +31,21 @@ foreach ($doc in @("LICENSE", "README.md", "UPUTSTVO_ZA_KORISNIKE.txt", "CHANGEL
     if (Test-Path $srcDoc) { Copy-Item $srcDoc -Destination $PayloadDir -Force }
 }
 
-Write-Host "[3/5] Preparing Portable folder..." -ForegroundColor Cyan
+Write-Host "[3/6] Preparing Portable folder..." -ForegroundColor Cyan
 if (Test-Path $PortableDir) { Remove-Item $PortableDir -Recurse -Force }
 New-Item -ItemType Directory -Path $PortableDir -Force | Out-Null
 Copy-Item -Path "$PayloadDir\*" -Destination $PortableDir -Recurse -Force
-Set-Content -Path (Join-Path $PortableDir "portable.flag") -Value "Dare Software Center 1.0.0 Portable Mode" -Encoding UTF8
+Set-Content -Path (Join-Path $PortableDir "portable.flag") -Value "Dare Software Center $AppVersion Portable Mode" -Encoding UTF8
 
-Write-Host "[4/5] Packing Dare Software Center Portable.zip..." -ForegroundColor Cyan
+Write-Host "[4/6] Packing Dare Software Center $AppVersion Portable.zip..." -ForegroundColor Cyan
+if (Test-Path $ReleaseDir) { Remove-Item $ReleaseDir -Recurse -Force }
 New-Item -ItemType Directory -Path $ReleaseDir -Force | Out-Null
-$ZipPath = Join-Path $ReleaseDir "Dare Software Center Portable.zip"
-if (Test-Path $ZipPath) { Remove-Item $ZipPath -Force }
+$ZipFileName = "Dare Software Center $AppVersion Portable.zip"
+$ZipPath     = Join-Path $ReleaseDir $ZipFileName
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::CreateFromDirectory($PortableDir, $ZipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
 
-Write-Host "[5/5] Compiling Dare Software Center Setup.exe via Inno Setup..." -ForegroundColor Cyan
+Write-Host "[5/6] Compiling Dare Software Center $AppVersion Setup.exe via Inno Setup..." -ForegroundColor Cyan
 $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
 if (-not $iscc) {
     $candidates = @(
@@ -53,6 +59,48 @@ if (-not $iscc) { throw "ISCC.exe (Inno Setup 6) not found!" }
 
 & $iscc $IssPath
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed!" }
+
+Write-Host "[6/6] Generating SHA256SUMS.txt and update-manifest.json..." -ForegroundColor Cyan
+$SetupFileName = "Dare Software Center $AppVersion Setup.exe"
+$SetupPath     = Join-Path $ReleaseDir $SetupFileName
+if (-not (Test-Path $SetupPath)) { throw "Expected Setup EXE not found at $SetupPath" }
+if (-not (Test-Path $ZipPath))   { throw "Expected Portable ZIP not found at $ZipPath" }
+
+$setupHash    = (Get-FileHash -Path $SetupPath -Algorithm SHA256).Hash.ToUpperInvariant()
+$portableHash = (Get-FileHash -Path $ZipPath   -Algorithm SHA256).Hash.ToUpperInvariant()
+$setupSize    = (Get-Item $SetupPath).Length
+$portableSize = (Get-Item $ZipPath).Length
+
+$ghSetupName    = $SetupFileName -replace ' ', '.'
+$ghPortableName = $ZipFileName   -replace ' ', '.'
+
+$shaContent = @(
+    "$setupHash  $ghSetupName"
+    "$portableHash  $ghPortableName"
+) -join "`n"
+Set-Content -Path (Join-Path $ReleaseDir "SHA256SUMS.txt") -Value ($shaContent + "`n") -Encoding UTF8 -NoNewline
+
+$manifestObj = [ordered]@{
+    version    = $AppVersion
+    tag        = "v$AppVersion"
+    releaseUrl = "https://github.com/daretadija-code/Dare-Software-Center/releases/tag/v$AppVersion"
+    notes      = "Dare Software Center ${AppVersion}: značajno proširena baza programa za prepoznavanje i ažuriranje (210+ popularnih programa uključujući Mozilla Thunderbird + unakrsna provera celokupnog WinGet kataloga), novo dugme Osveži listu bez ponovnog pokretanja, obavezna potvrda pre svakog ažuriranja i puna pristupačnost za NVDA i JAWS."
+    setup      = [ordered]@{
+        fileName    = $ghSetupName
+        downloadUrl = "https://github.com/daretadija-code/Dare-Software-Center/releases/download/v$AppVersion/$ghSetupName"
+        sha256      = $setupHash
+        sizeBytes   = $setupSize
+    }
+    portable   = [ordered]@{
+        fileName    = $ghPortableName
+        downloadUrl = "https://github.com/daretadija-code/Dare-Software-Center/releases/download/v$AppVersion/$ghPortableName"
+        sha256      = $portableHash
+        sizeBytes   = $portableSize
+    }
+}
+
+$manifestJson = $manifestObj | ConvertTo-Json -Depth 5
+Set-Content -Path (Join-Path $ReleaseDir "update-manifest.json") -Value $manifestJson -Encoding UTF8
 
 Write-Host "DONE! Release files:" -ForegroundColor Green
 Get-ChildItem $ReleaseDir | Format-Table Name, Length, LastWriteTime -AutoSize

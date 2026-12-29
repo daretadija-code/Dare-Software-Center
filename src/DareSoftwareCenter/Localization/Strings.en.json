@@ -1,11 +1,12 @@
 {
   "Language.DisplayName": "English",
-  "App.Title": "Dare Software Center 2.1",
+  "App.Title": "Dare Software Center 2.2",
   "App.Subtitle": "Accessible Windows center for installing and maintaining software",
   "App.Author": "Darko Tadić",
   "App.License": "GNU GPL-3.0-only",
 
   "Nav.Heading": "Main Menu",
+  "Nav.ActivePageStatus": "Active page",
   "Nav.Home": "Home (Alt+1)",
   "Nav.HomeShort": "Home",
   "Nav.Catalog": "Catalog (Alt+2)",
@@ -92,8 +93,8 @@
   "Cat.other": "Other Software",
   "Cat.other.Desc": "Specialized and additional verified Windows applications from official sources.",
 
-  "Home.Title": "Welcome to Dare Software Center 2.1",
-  "Home.Description": "Discover, install, update, and uninstall Windows software from official sources — built for full keyboard and NVDA screen reader accessibility.",
+  "Home.Title": "Welcome to Dare Software Center 2.2",
+  "Home.Description": "Discover, install, update, and uninstall Windows software from official sources — built for full keyboard, NVDA, and JAWS screen reader accessibility.",
   "Home.StatCatalog": "Programs in Catalog",
   "Home.StatInstalled": "Installed on PC",
   "Home.StatUpdates": "Available Updates",
@@ -132,13 +133,19 @@
   "Installed.BtnExport": "Export List (JSON)",
 
   "Updates.Title": "Available Updates",
-  "Updates.Subtitle": "Check and upgrade installed programs to their latest official versions.",
+  "Updates.Subtitle": "Check and upgrade installed programs to their latest official versions (WinGet + expanded software database and official catalog).",
   "Updates.Count": "Updates available: {0:N0}",
-  "Updates.NoneAvailable": "All detected programs are up to date or WinGet is unavailable.",
+  "Updates.NoneAvailable": "All detected programs are up to date.",
+  "Updates.SummaryFound": "Found {0:N0} available updates (scanned {1:N0} installed programs, last refreshed: {2}).",
+  "Updates.SummaryUpToDate": "All detected programs are up to date (scanned {0:N0} installed programs, last refreshed: {1}).",
+  "Updates.BtnRefreshList": "Refresh List",
+  "Updates.BtnRefreshListHelp": "Re-scans all installed programs on your computer and refreshes available updates without restarting the application.",
+  "Updates.RefreshingAnnounce": "Re-scanning installed programs and checking available updates...",
+  "Updates.AlreadyRefreshing": "List refresh is already in progress. Please wait.",
   "Updates.BtnCheck": "Check Updates Now",
   "Updates.BtnUpdateSelected": "Update Selected (Ctrl+U)",
   "Updates.BtnUpdateAll": "Update All",
-  "Updates.WinGetRequiredNotice": "Automatic update detection requires WinGet. Click 'Check / Install WinGet' to install it in one click.",
+  "Updates.WinGetRequiredNotice": "Update detection uses official WinGet and the expanded local catalog. Click 'Check / Install WinGet' for the fastest automatic upgrades.",
 
   "Tasks.Title": "Tasks & Activity Log",
   "Tasks.Subtitle": "Monitor installations, updates, and uninstallations in real time.",
@@ -159,7 +166,7 @@
   "Settings.ScopeDefault": "Default (package default)",
   "Settings.ScopeUser": "Current User only",
   "Settings.ScopeMachine": "All Users (machine)",
-  "Settings.AnnounceProgress": "Announce status changes to screen reader (NVDA Live Region)",
+  "Settings.AnnounceProgress": "Announce status changes to screen readers (NVDA and JAWS)",
   "Settings.AutoCheckUpdates": "Automatically scan installed apps and updates on startup",
   "Settings.AutoCheckAppUpdates": "Automatically check for new Dare Software Center releases on startup",
   "Settings.UseSystemLangForApps": "Automatically apply Windows system language when installing programs (with automatic default fallback)",
@@ -171,7 +178,7 @@
   "Settings.DataDirLabel": "Data & Logs Directory:",
   "Settings.CatalogInfo": "Catalog contains {0:N0} real programs. Last database update: {1}",
   "Settings.AboutHeading": "About",
-  "Settings.AboutText": "Dare Software Center 2.1\nAuthor: Darko Tadić\nLicense: GNU GPL-3.0-only\nFree and accessible Windows software center powered by official Microsoft WinGet sources, offline/fallback installer support, automatic self-updates, and GitHub download statistics.\nGitHub: https://github.com/daretadija-code/Dare-Software-Center",
+  "Settings.AboutText": "Dare Software Center 2.2\nAuthor: Darko Tadić\nLicense: GNU GPL-3.0-only\nFree and accessible (NVDA & JAWS) Windows software center powered by official Microsoft WinGet sources, expanded update detection database, offline/fallback installer support, automatic self-updates, and GitHub download statistics.\nGitHub: https://github.com/daretadija-code/Dare-Software-Center",
 
   "Action.Install": "Install (Ctrl+I)",
   "Action.InstallInteractive": "Install Interactively",
@@ -236,7 +243,8 @@
 
   "Msg.ConfirmInstall": "Do you want to install '{0}' ({1})?",
   "Msg.ConfirmUninstall": "Are you sure you want to uninstall '{0}'?",
-  "Msg.ConfirmUpdateAll": "Do you want to update all {0} outdated programs?",
+  "Msg.ConfirmUpdateSingle": "Do you want to update '{0}'?\n\nCurrent version: {1}\nAvailable version: {2}\nOfficial source: {3} ({4})\n\nUpdates are downloaded exclusively from official sources.",
+  "Msg.ConfirmUpdateAll": "Do you want to update all {0} outdated programs from official sources?",
   "Msg.ConfirmTitle": "Confirm Action",
   "Msg.CopiedId": "Package ID '{0}' copied to clipboard.",
   "Msg.ExportSuccess": "List of {0} installed programs exported to: {1}",
@@ -246,6 +254,6 @@
   "Msg.TaskFinishedFail": "Task failed: {0} — {1}. Check the log for details.",
   "Msg.PageChanged": "Opened page: {0}.",
   "Msg.SearchResultAnnounce": "Found {0:N0} programs.",
-  "Msg.ShortcutsTitle": "Keyboard Shortcuts & Accessibility (NVDA)",
-  "Msg.ShortcutsBody": "Main Navigation:\n• Alt+1: Home\n• Alt+2: Software Catalog\n• Alt+3: Categories\n• Alt+4: Installed Programs\n• Alt+5: Available Updates\n• Alt+6: Tasks & Log\n• Alt+7: Settings\n\nWorking with Programs:\n• Ctrl+F: Focus search box\n• Enter: Open selected program details\n• Ctrl+I: Install selected program\n• Ctrl+U: Update selected program\n• Delete: Uninstall selected program\n• Shift+F10 or Menu key: Context menu with all actions\n• F5: Refresh current view\n• Escape: Clear search or close dialog\n• F1: This help\n\nAll status changes, search counts, and task progress are announced automatically to NVDA."
+  "Msg.ShortcutsTitle": "Keyboard Shortcuts & Accessibility (NVDA & JAWS)",
+  "Msg.ShortcutsBody": "Main Navigation:\n• Alt+1: Home\n• Alt+2: Software Catalog\n• Alt+3: Categories\n• Alt+4: Installed Programs\n• Alt+5: Available Updates\n• Alt+6: Tasks & Log\n• Alt+7: Settings\n\nWorking with Programs:\n• Ctrl+F: Focus search box\n• Enter: Open details or confirm selected update\n• Ctrl+I: Install selected program\n• Ctrl+U: Update selected program (with confirmation)\n• Delete: Uninstall selected program\n• Shift+F10 or Menu key: Context menu with all actions\n• F5 or Ctrl+R: Refresh list / current view without restarting\n• Escape: Clear search or close dialog\n• F1: This help\n\nAll status changes, search counts, list refreshes, and task progress are announced automatically to NVDA and JAWS."
 }

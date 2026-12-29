@@ -20,7 +20,7 @@ public partial class App : Application
         {
             MessageBox.Show(
                 $"Došlo je do neočekivane greške:\n{args.Exception.Message}",
-                "Dare Software Center 2.1",
+                "Dare Software Center 2.2",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             args.Handled = true;

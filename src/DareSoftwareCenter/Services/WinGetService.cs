@@ -170,6 +170,20 @@ public sealed class WinGetService
         return list;
     }
 
+    public static bool IsUpgradeNotTrackedByWinGet(int exitCode, string summary)
+    {
+        // -1978335189 (0x8A15002B) = UPDATE_NOT_APPLICABLE / no upgrade found
+        // -1978335212 (0x8A150014) = NO_APPLICATIONS_FOUND
+        if (exitCode == -1978335189 || exitCode == -1978335212)
+            return true;
+
+        var s = summary ?? string.Empty;
+        return s.Contains("No installed package found", StringComparison.OrdinalIgnoreCase)
+            || s.Contains("No applicable upgrade", StringComparison.OrdinalIgnoreCase)
+            || s.Contains("No available upgrade", StringComparison.OrdinalIgnoreCase)
+            || s.Contains("Nije pronađen instalirani paket", StringComparison.OrdinalIgnoreCase);
+    }
+
     private static bool IsNoApplicableInstallerForLocale(int exitCode, string summary)
     {
         // 0x8A150010 (-1978335216) = APPINSTALLER_CLI_ERROR_NO_APPLICABLE_INSTALLER
@@ -274,7 +288,7 @@ public sealed class WinGetService
 
             using (var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) })
             {
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("DareSoftwareCenter/1.0.0");
+                http.DefaultRequestHeaders.UserAgent.ParseAdd($"DareSoftwareCenter/{AppUpdateService.AppVersion}");
                 using var resp = await http.GetAsync("https://aka.ms/getwinget", HttpCompletionOption.ResponseHeadersRead, ct);
                 resp.EnsureSuccessStatusCode();
                 await using var input = await resp.Content.ReadAsStreamAsync(ct);

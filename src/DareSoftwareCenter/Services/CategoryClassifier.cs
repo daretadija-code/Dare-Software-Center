@@ -112,6 +112,9 @@ public static class CategoryClassifier
         string commands,
         string moniker)
     {
+        if (SoftwareUpdateDatabase.TryGetByWingetId(id) is { } known)
+            return (known.CategoryId, known.FeaturedRank, known.Summary);
+
         if (CuratedApps.TryGetValue(id, out var curated))
             return curated;
 
