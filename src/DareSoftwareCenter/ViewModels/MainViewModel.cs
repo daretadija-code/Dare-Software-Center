@@ -114,7 +114,17 @@ public sealed class MainViewModel : ViewModelBase
     public event Action<AppPage>? PageNavigated;
     public event Action<double>? FontScaleChanged;
     public event Action<AppUpdateCheckResult>? AppUpdateDiscovered;
+    public event Func<AppUpdateReleaseInfo, bool>? PromptUpdateAvailableRequested;
+    public event Func<AppUpdateReleaseInfo, bool, bool>? OpenUpdateDialogWithAutoStartRequested;
+    public event Action<string, string?, bool>? PostUpdateDialogRequested;
+    public event EventHandler? ExitApplicationRequested;
     public event Action? LanguageApplied;
+
+    public string? UpdatedFromVersion { get; set; }
+    public string? UpdatedToVersion { get; set; }
+
+    private bool _isUpdateDialogOpen;
+    private bool _isCheckingAppUpdates;
 
     public MainViewModel()
     {
@@ -407,11 +417,39 @@ public sealed class MainViewModel : ViewModelBase
         StatusBarText = $"{Loc["Common.Ready"]} {TotalCatalogCount:N0} {Loc["Common.ProgramsCountSuffix"]}.";
         Announcer.Announce(Loc.Format("Msg.StartupSummary", Loc["App.Title"], TotalCatalogCount, InstalledCount));
 
-        _ = CheckForAppUpdateInBackgroundAsync();
+        // Strictly verify post-update startup, clean old downloaded installer artifacts ONLY after confirmation,
+        // and display the accessible localized post-update confirmation (or rollback failure) dialog (matching Dare World Radio).
+        var postUpdate = AppUpdater.VerifyAndFinalizePostUpdate(UpdatedFromVersion, UpdatedToVersion);
+        if (postUpdate.HasPostUpdateEvent)
+        {
+            if (postUpdate.IsSuccess)
+            {
+                var primaryMsg = Loc["Update_SuccessDialogMessage"];
+                var detailMsg = Loc.Format("Update_Msg_CompletedSuccess", postUpdate.RunningVersion);
+                StatusBarText = detailMsg;
+                Announcer.Announce(primaryMsg, assertive: true);
+                RunOnUi(() => PostUpdateDialogRequested?.Invoke(primaryMsg, detailMsg, false));
+            }
+            else
+            {
+                var failMsg = postUpdate.RolledBack && !string.IsNullOrWhiteSpace(postUpdate.TargetVersion) && !string.IsNullOrWhiteSpace(postUpdate.PreviousVersion)
+                    ? Loc.Format("Update_Msg_FailedRolledBack", postUpdate.TargetVersion, postUpdate.PreviousVersion)
+                    : Loc["Update_Err_InstallFailed"];
+                StatusBarText = failMsg;
+                Announcer.AnnounceError(failMsg);
+                RunOnUi(() => PostUpdateDialogRequested?.Invoke(failMsg, postUpdate.ErrorDetail, true));
+            }
+        }
+        else if (SettingsService.Current.AutoCheckAppUpdatesOnStartup)
+        {
+            _ = CheckForAppUpdateInBackgroundAsync();
+        }
     }
 
     private async Task CheckForAppUpdateInBackgroundAsync()
     {
+        if (_isCheckingAppUpdates || _isUpdateDialogOpen) return;
+        _isCheckingAppUpdates = true;
         try
         {
             if (SettingsService.Current.AutoCheckAppUpdatesOnStartup)
@@ -419,19 +457,68 @@ public sealed class MainViewModel : ViewModelBase
                 var res = await AppUpdater.CheckForUpdateAsync();
                 if (res.Success && res.IsUpdateAvailable && res.LatestRelease is not null)
                 {
-                    RunOnUi(() =>
-                    {
-                        var msg = Loc.Format("AppUpdate.Available", res.LatestRelease.Version, res.CurrentVersion);
-                        StatusBarText = msg;
-                        Announcer.Announce(msg);
-                        AppUpdateDiscovered?.Invoke(res);
-                    });
+                    RunOnUi(() => PresentStartupUpdatePrompt(res));
                 }
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // Startup self-update check is always best-effort and never blocks app usage
+            Logger.Warn($"Startup app update check skipped: {ex.Message}");
+        }
+        finally
+        {
+            _isCheckingAppUpdates = false;
+        }
+    }
+
+    private void PresentStartupUpdatePrompt(AppUpdateCheckResult result)
+    {
+        var release = result.LatestRelease;
+        if (release is null || _isUpdateDialogOpen) return;
+
+        var msg = Loc.Format("Update_A11y_Available", release.Version);
+        StatusBarText = msg;
+
+        if (PromptUpdateAvailableRequested is not null)
+        {
+            _isUpdateDialogOpen = true;
+            bool wantsUpdateNow;
+            try
+            {
+                wantsUpdateNow = PromptUpdateAvailableRequested.Invoke(release);
+            }
+            finally
+            {
+                _isUpdateDialogOpen = false;
+            }
+
+            if (wantsUpdateNow)
+            {
+                OpenUpdateDialogInternal(release, autoStartDownload: true);
+            }
+        }
+        else
+        {
+            Announcer.Announce(msg);
+            AppUpdateDiscovered?.Invoke(result);
+        }
+    }
+
+    public void OpenUpdateDialogInternal(AppUpdateReleaseInfo release, bool autoStartDownload)
+    {
+        if (_isUpdateDialogOpen) return;
+        _isUpdateDialogOpen = true;
+        try
+        {
+            var shouldExit = OpenUpdateDialogWithAutoStartRequested?.Invoke(release, autoStartDownload) ?? false;
+            if (shouldExit)
+            {
+                ExitApplicationRequested?.Invoke(this, EventArgs.Empty);
+            }
+        }
+        finally
+        {
+            _isUpdateDialogOpen = false;
         }
     }
 

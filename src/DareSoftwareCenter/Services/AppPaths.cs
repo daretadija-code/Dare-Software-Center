@@ -9,6 +9,7 @@ public sealed class AppPaths
     public string DataDirectory { get; }
     public string LogsDirectory { get; }
     public string DownloadsDirectory { get; }
+    public string UpdatesDirectory { get; }
     public string SettingsFilePath { get; }
     public string BundledCatalogPath { get; }
     public string WritableCatalogPath { get; }
@@ -30,6 +31,7 @@ public sealed class AppPaths
 
         LogsDirectory = Path.Combine(DataDirectory, "Logs");
         DownloadsDirectory = Path.Combine(DataDirectory, "Downloads");
+        UpdatesDirectory = Path.Combine(DataDirectory, "Updates");
         SettingsFilePath = Path.Combine(DataDirectory, "settings.json");
         BundledCatalogPath = Path.Combine(BaseDirectory, "Data", "catalog.db");
         WritableCatalogPath = Path.Combine(DataDirectory, "catalog.db");
@@ -58,5 +60,6 @@ public sealed class AppPaths
         Directory.CreateDirectory(DataDirectory);
         Directory.CreateDirectory(LogsDirectory);
         Directory.CreateDirectory(DownloadsDirectory);
+        Directory.CreateDirectory(UpdatesDirectory);
     }
 }

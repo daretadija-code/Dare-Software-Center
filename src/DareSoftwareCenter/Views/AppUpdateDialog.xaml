@@ -2,57 +2,151 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Dare Software Center"
-        Width="680" Height="520"
-        MinWidth="520" MinHeight="420"
+        Icon="pack://application:,,,/DareSoftwareCenter;component/Assets/app.ico"
+        Width="720" Height="620"
+        MinWidth="580" MinHeight="480"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource AppBackgroundBrush}"
         Foreground="{DynamicResource PrimaryTextBrush}"
+        ShowInTaskbar="False"
+        Loaded="Window_Loaded"
+        Closed="Window_Closed"
+        Closing="Window_Closing"
         KeyDown="Window_KeyDown">
-    <Grid Margin="18">
+
+    <Grid Margin="20">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock x:Name="HeadingText" Grid.Row="0" FontSize="19" FontWeight="Bold"
-                   Margin="0,0,0,6" TextWrapping="Wrap" />
+        <!-- Modal UIA Live Regions so NVDA/JAWS announce download/install progress immediately -->
+        <TextBlock x:Name="UpdateLivePoliteText"
+                   Width="1" Height="1" Opacity="0.01" IsHitTestVisible="False" Focusable="False"
+                   AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock x:Name="UpdateLiveAssertiveText"
+                   Width="1" Height="1" Opacity="0.01" IsHitTestVisible="False" Focusable="False"
+                   AutomationProperties.LiveSetting="Assertive"/>
 
-        <TextBlock x:Name="VersionSummaryText" Grid.Row="1"
-                   Foreground="{DynamicResource SecondaryTextBrush}"
-                   TextWrapping="Wrap" Margin="0,0,0,8" />
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock x:Name="HeaderTitleText"
+                       FontSize="19"
+                       FontWeight="Bold"
+                       TextWrapping="Wrap"
+                       AutomationProperties.HeadingLevel="Level1"/>
+            <TextBlock x:Name="UpdateKindText"
+                       Margin="0,4,0,0"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource AccentBrush}"
+                       Visibility="Collapsed"/>
+            <TextBlock x:Name="VersionSummaryText"
+                       Margin="0,3,0,0"
+                       FontWeight="SemiBold"
+                       TextWrapping="Wrap"/>
+            <TextBlock x:Name="PackageInfoText"
+                       Margin="0,3,0,0"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
+                       TextWrapping="Wrap"
+                       Visibility="Collapsed"/>
+            <TextBlock x:Name="AutoInstallNoteText"
+                       Margin="0,5,0,0"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
 
-        <TextBlock x:Name="LiveStatusText" Grid.Row="2"
-                   Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"
-                   TextWrapping="Wrap" Margin="0,0,0,10"
-                   AutomationProperties.LiveSetting="Polite" />
+        <!-- Changelog label -->
+        <Label x:Name="ReleaseNotesLabel"
+               Grid.Row="1"
+               Target="{Binding ElementName=ReleaseNotesBox}"
+               FontWeight="SemiBold"
+               Margin="0,0,0,4"/>
 
-        <TextBox x:Name="ReleaseNotesBox" Grid.Row="3"
+        <!-- Release Notes (Read-only focusable TextBox with visible caret for full NVDA/JAWS arrow-key reading) -->
+        <TextBox x:Name="ReleaseNotesBox"
+                 Grid.Row="2"
                  IsReadOnly="True"
+                 IsReadOnlyCaretVisible="True"
+                 Focusable="True"
                  AcceptsReturn="True"
                  TextWrapping="Wrap"
                  VerticalScrollBarVisibility="Auto"
-                 Padding="12"
+                 HorizontalScrollBarVisibility="Disabled"
+                 VerticalContentAlignment="Top"
+                 Padding="12,10"
+                 Margin="0,0,0,12"
                  Background="{DynamicResource CardBackgroundBrush}"
                  Foreground="{DynamicResource PrimaryTextBrush}"
-                 BorderBrush="{DynamicResource CardBorderBrush}" />
+                 BorderBrush="{DynamicResource CardBorderBrush}"/>
 
-        <ProgressBar x:Name="DownloadProgressBar" Grid.Row="4"
-                     Height="16" Minimum="0" Maximum="100" Value="0"
-                     Margin="0,12,0,0" Visibility="Collapsed" />
+        <!-- Download / Verification / Automatic Install Progress (0% - 100%) -->
+        <Border Grid.Row="3"
+                Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="12,8"
+                Margin="0,0,0,12">
+            <StackPanel>
+                <DockPanel>
+                    <TextBlock x:Name="ProgressPercentText"
+                               DockPanel.Dock="Right"
+                               FontWeight="Bold"
+                               Margin="10,0,0,0"
+                               Visibility="Collapsed"/>
+                    <TextBlock x:Name="StatusMessageText"
+                               TextWrapping="Wrap"
+                               FontWeight="SemiBold"
+                               AutomationProperties.LiveSetting="Polite"/>
+                </DockPanel>
+                <ProgressBar x:Name="DownloadProgressBar"
+                             Height="14"
+                             Minimum="0" Maximum="100" Value="0"
+                             Margin="0,8,0,0"
+                             Visibility="Collapsed"/>
+            </StackPanel>
+        </Border>
 
-        <WrapPanel Grid.Row="5" Margin="0,14,0,0" HorizontalAlignment="Right">
-            <Button x:Name="InstallUpdateBtn" Style="{StaticResource PrimaryButtonStyle}"
-                    Margin="0,0,8,0" IsEnabled="False" Click="InstallUpdateBtn_Click" />
-            <Button x:Name="CheckNowBtn" Style="{StaticResource SecondaryButtonStyle}"
-                    Margin="0,0,8,0" Click="CheckNowBtn_Click" />
-            <Button x:Name="ManualDownloadBtn" Style="{StaticResource SecondaryButtonStyle}"
-                    Margin="0,0,8,0" Click="ManualDownloadBtn_Click" />
-            <Button x:Name="CloseBtn" Style="{StaticResource SecondaryButtonStyle}"
-                    Click="CloseBtn_Click" />
-        </WrapPanel>
+        <!-- Footer Action Buttons -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button x:Name="ManualDownloadBtn"
+                    Grid.Column="0"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Margin="0,0,8,0"
+                    Click="ManualDownloadBtn_Click"/>
+
+            <Button x:Name="CheckNowBtn"
+                    Grid.Column="1"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Margin="0,0,8,0"
+                    Click="CheckNowBtn_Click"/>
+
+            <Button x:Name="LaterBtn"
+                    Grid.Column="3"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    MinWidth="115"
+                    Margin="0,0,10,0"
+                    IsCancel="True"
+                    Click="LaterBtn_Click"/>
+
+            <Button x:Name="UpdateNowBtn"
+                    Grid.Column="4"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    MinWidth="155"
+                    IsDefault="True"
+                    IsEnabled="False"
+                    Click="UpdateNowBtn_Click"/>
+        </Grid>
     </Grid>
 </Window>

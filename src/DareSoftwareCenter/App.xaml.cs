@@ -1,31 +1,117 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
+using DareSoftwareCenter.Localization;
+using DareSoftwareCenter.Services;
+using DareSoftwareCenter.Views;
 
 namespace DareSoftwareCenter;
 
 public partial class App : Application
 {
+    static App()
+    {
+        // Stabilizes WPF ItemAutomationPeer lifecycle during NVDA / UIA tree traversal (same as Dare World Radio)
+        AppContext.SetSwitch("Switch.System.Windows.Automation.Peers.ItemAutomationPeerKeepsItsItemAlive", true);
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
-        ApplyHighContrastIfNeeded();
-        SystemParameters.StaticPropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(SystemParameters.HighContrast))
-                Dispatcher.Invoke(ApplyHighContrastIfNeeded);
-        };
+        var updatedFromVersion = ExtractNamedArg(e.Args, "--updated-from");
+        var updatedToVersion = ExtractNamedArg(e.Args, "--updated-to");
+        var isPostUpdateRelaunch = !string.IsNullOrWhiteSpace(updatedFromVersion);
 
-        DispatcherUnhandledException += (_, args) =>
+        try
         {
-            var loc = Localization.LocalizationService.Instance;
+            ApplyHighContrastIfNeeded();
+            SystemParameters.StaticPropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(SystemParameters.HighContrast))
+                    Dispatcher.Invoke(ApplyHighContrastIfNeeded);
+            };
+
+            // Load user language early so any startup message is properly localized
+            var paths = new AppPaths();
+            var settings = new SettingsService(paths);
+            LocalizationService.Instance.LoadLanguage(LocalizationService.NormalizeLanguageCode(settings.Current.Language));
+
+            // Never allow launching while an automatic update installation is actively running (same guard as Dare World Radio)
+            if (WaitIfUpdateInProgress(paths, maxWaitMs: 3000))
+            {
+                var loc = LocalizationService.Instance;
+                MessageBox.Show(
+                    loc["Update_Msg_InstallInProgress"],
+                    loc["App.Title"],
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                Shutdown(0);
+                return;
+            }
+
+            DispatcherUnhandledException += (_, args) =>
+            {
+                var loc = LocalizationService.Instance;
+                MessageBox.Show(
+                    loc.Format("Msg.UnexpectedError", args.Exception.Message),
+                    loc["App.Title"],
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+                args.Handled = true;
+            };
+
+            var mainWindow = new MainWindow(updatedFromVersion, updatedToVersion);
+            MainWindow = mainWindow;
+            mainWindow.Show();
+        }
+        catch (Exception ex)
+        {
+            // During a post-update relaunch, exit immediately with non-zero code so the updater supervisor
+            // detects the startup failure within its health-check window and rolls back automatically.
+            if (isPostUpdateRelaunch)
+            {
+                Shutdown(-1);
+                return;
+            }
+
+            var loc = LocalizationService.Instance;
             MessageBox.Show(
-                loc.Format("Msg.UnexpectedError", args.Exception.Message),
+                loc.Format("Msg.UnexpectedError", ex.Message),
                 loc["App.Title"],
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
-            args.Handled = true;
-        };
+            Shutdown(-1);
+        }
+    }
+
+    private static string? ExtractNamedArg(string[] args, string argName)
+    {
+        for (var i = 0; i < args.Length; i++)
+        {
+            if (args[i].Equals(argName, StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+                return args[i + 1].Trim().Trim('"');
+
+            var prefix = argName + "=";
+            if (args[i].StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                return args[i][prefix.Length..].Trim().Trim('"');
+        }
+        return null;
+    }
+
+    private static bool WaitIfUpdateInProgress(AppPaths paths, int maxWaitMs)
+    {
+        if (!AppUpdateService.IsUpdateInProgress(paths))
+            return false;
+
+        var sw = Stopwatch.StartNew();
+        while (sw.ElapsedMilliseconds < maxWaitMs)
+        {
+            Thread.Sleep(250);
+            if (!AppUpdateService.IsUpdateInProgress(paths))
+                return false;
+        }
+        return AppUpdateService.IsUpdateInProgress(paths);
     }
 
     private void ApplyHighContrastIfNeeded()

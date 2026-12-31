@@ -1,5 +1,27 @@
 # Istorija izmena (Changelog) — Dare Software Center
 
+## [4.2] — 2026-12-31
+
+### Novo i unapređeno u verziji 4.2
+- **Kompletan sistem automatskog ažuriranja po uzoru na Dare World Radio**:
+  - **Višeslojna provera dostupnosti novih verzija preko GitHub Releases**:
+    1. Primarna provera preko direktnog `update-manifest.json` (bez trošenja GitHub API kvote), sa podrškom za standardnu Dare World Radio šemu (`schema_version`, `setup_file`, `portable_file`, `*_sha256`, `*_size_bytes`) i punom kompatibilnošću unazad sa verzijom 3.2.
+    2. Rezervna provera preko GitHub Releases API (`/releases/latest` i `/releases?per_page=15`) sa automatskim preskakanjem draft/prerelease izdanja i obogaćivanjem beleški o izdanju.
+    3. Rate-limit-free fallback preko preusmeravanja `/releases/latest` i `SHA256SUMS.txt`.
+    4. Precizna klasifikacija mrežnih grešaka (razlikovanje nedostatka interneta od nedostupnosti GitHub-a, ograničenja broja zahteva 403/429, TLS/SSL greške, isteka vremena i neispravnog manifesta).
+  - **Bezbedno, nastavljivo preuzimanje i stroga verifikacija**:
+    - Preuzimanje u posvećenu fasciklu `Updates` sa do 3 pokušaja i HTTP `Range` nastavkom.
+    - Obavezna provera zvanične HTTPS GitHub adrese, stroga **SHA-256** verifikacija i provera integriteta paketa (PE zaglavlje za `Setup.exe`, integritet arhive za `Portable.zip`).
+  - **Tiha instalacija bez čarobnjaka, čuvanje podataka i automatski rollback**:
+    - Pre-update sigurnosna kopija korisničkih podešavanja (`settings.json`) i baze kataloga, kao i privremena kopija programa za automatsko vraćanje (`rollback`) u slučaju greške ili neuspešnog pokretanja nove verzije.
+    - Međuprocesno zaključavanje (`Mutex` + PID lock fajl) koje sprečava pokretanje programa dok je ažuriranje u toku.
+    - Potpuno tiha instalacija (`/VERYSILENT /AUTOUPDATE=1`) za instaliranu verziju i atomična zamena fajlova za Portable verziju uz čuvanje `UserData` i `portable.flag`.
+    - Verifikacija verzije nakon ponovnog pokretanja (`--updated-from` / `--updated-to` + `update_completed.json` / `update_failed.json`) i automatsko čišćenje starih instalacionih paketa isključivo nakon potvrde uspešnog ažuriranja.
+  - **Potpuna pristupačnost za NVDA i JAWS čitače ekrana**:
+    - Novi modalni dijalozi usklađeni 1:1 sa Dare World Radio: `UpdatePromptWindow` (pravi UIA Dialog sa automatskim fokusom na dugme „Da“), unapređeni `AppUpdateDialog` (modalni UIA live regioni, govorna obaveštenja na 0/25/50/75/100%, dvokoračni tok Preuzimanje → „U redu“ za primenu, čitljiv opis izmena strelicama) i `UpdateResultWindow` (potvrda uspešnog ažuriranja ili obaveštenje o vraćanju verzije).
+    - Lokalizacija svih 57 novih poruka i statusa ažuriranja na svih **27 jezika**.
+- **Očuvane sve postojeće funkcionalnosti** iz verzije 3.2 (katalog od 17.708 programa, 27 jezika, RTL podrška, kategorije, proširena baza ažuriranja, WinGet i rezervni režim, statistika preuzimanja).
+
 ## [3.2] — 2026-12-30
 
 ### Novo i unapređeno u verziji 3.2

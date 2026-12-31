@@ -15,10 +15,14 @@ public partial class MainWindow : Window
     private readonly MainViewModel _vm;
     private readonly DispatcherTimer _searchDebounceTimer;
 
-    public MainWindow()
+    public MainWindow(string? updatedFromVersion = null, string? updatedToVersion = null)
     {
         InitializeComponent();
-        _vm = new MainViewModel();
+        _vm = new MainViewModel
+        {
+            UpdatedFromVersion = updatedFromVersion,
+            UpdatedToVersion = updatedToVersion
+        };
         DataContext = _vm;
 
         _vm.Announcer.Attach(PoliteLiveRegion, AssertiveLiveRegion);
@@ -26,6 +30,10 @@ public partial class MainWindow : Window
         _vm.FontScaleChanged += ApplyFontScale;
         _vm.PropertyChanged += ViewModel_PropertyChanged;
         _vm.AppUpdateDiscovered += OnAppUpdateDiscovered;
+        _vm.PromptUpdateAvailableRequested += ShowUpdatePromptDialog;
+        _vm.OpenUpdateDialogWithAutoStartRequested += OpenUpdateWindowWithAutoStart;
+        _vm.PostUpdateDialogRequested += ShowPostUpdateResultDialog;
+        _vm.ExitApplicationRequested += (_, _) => Application.Current.Shutdown();
         _vm.LanguageApplied += OnLanguageApplied;
 
         _searchDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
@@ -352,6 +360,8 @@ public partial class MainWindow : Window
     {
         var dlg = new AppUpdateDialog(_vm) { Owner = this };
         dlg.ShowDialog();
+        if (dlg.ExitApplicationForUpdate)
+            Application.Current.Shutdown();
     }
 
     private void OpenDownloadStatsDialogBtn_Click(object sender, RoutedEventArgs e)
@@ -368,20 +378,49 @@ public partial class MainWindow : Window
         _vm.Announcer.Announce(msg);
     }
 
+    private bool ShowUpdatePromptDialog(Services.AppUpdateReleaseInfo release)
+    {
+        var activeOwner = OwnedWindows.Cast<Window>().LastOrDefault(w => w.IsVisible) ?? this;
+        var dialog = new UpdatePromptWindow(release, _vm.AppUpdater.CurrentVersion, _vm.SelectedFontScale)
+        {
+            Owner = activeOwner
+        };
+        dialog.ShowDialog();
+
+        if (!dialog.UserConfirmedUpdate)
+            Activate();
+
+        return dialog.UserConfirmedUpdate;
+    }
+
+    private bool OpenUpdateWindowWithAutoStart(Services.AppUpdateReleaseInfo release, bool autoStartDownload)
+    {
+        var activeOwner = OwnedWindows.Cast<Window>().LastOrDefault(w => w.IsVisible) ?? this;
+        var dialog = new AppUpdateDialog(_vm, knownRelease: release, autoStartDownload: autoStartDownload)
+        {
+            Owner = activeOwner
+        };
+        dialog.ShowDialog();
+        return dialog.ExitApplicationForUpdate;
+    }
+
+    private void ShowPostUpdateResultDialog(string primaryMessage, string? detailMessage, bool isError)
+    {
+        var dialog = new UpdateResultWindow(_vm.Announcer, primaryMessage, detailMessage, isError, _vm.SelectedFontScale)
+        {
+            Owner = IsVisible ? this : null
+        };
+        dialog.ShowDialog();
+        Activate();
+    }
+
     private void OnAppUpdateDiscovered(Services.AppUpdateCheckResult result)
     {
         if (result.LatestRelease is null) return;
-        var res = MessageBox.Show(
-            this,
-            _vm.Loc.Format("AppUpdate.StartupPrompt", result.LatestRelease.Version),
-            _vm.Loc["AppUpdate.Title"],
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Information);
-
-        if (res == MessageBoxResult.Yes)
+        if (ShowUpdatePromptDialog(result.LatestRelease))
         {
-            var dlg = new AppUpdateDialog(_vm, result) { Owner = this };
-            dlg.ShowDialog();
+            if (OpenUpdateWindowWithAutoStart(result.LatestRelease, autoStartDownload: true))
+                Application.Current.Shutdown();
         }
     }
 

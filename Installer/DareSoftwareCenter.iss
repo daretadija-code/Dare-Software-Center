@@ -1,11 +1,13 @@
 ; ============================================================================
-; Dare Software Center 3.2 — Inno Setup 6 Script
+; Dare Software Center 4.2 — Inno Setup 6 Script
 ; Autor: Darko Tadić
 ; Licenca: GNU GPL-3.0-only
+; - Supports interactive installation AND 100% silent wizard-free automatic
+;   updates via /VERYSILENT /AUTOUPDATE=1 (matching Dare World Radio)
 ; ============================================================================
 
 #define MyAppName "Dare Software Center"
-#define MyAppVersion "3.2"
+#define MyAppVersion "4.2"
 #define MyAppPublisher "Darko Tadić"
 #define MyAppExeName "DareSoftwareCenter.exe"
 
@@ -18,6 +20,11 @@ AppPublisher={#MyAppPublisher}
 AppCopyright=Copyright (c) 2026 {#MyAppPublisher} — GNU GPL-3.0-only
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
+UsePreviousAppDir=yes
+UsePreviousLanguage=no
+UsePreviousGroup=yes
+UsePreviousTasks=yes
+DirExistsWarning=no
 AllowNoIcons=yes
 LicenseFile=..\LICENSE
 InfoAfterFile=..\UPUTSTVO_ZA_KORISNIKE.txt
@@ -25,7 +32,7 @@ SetupIconFile=..\src\DareSoftwareCenter\Assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName} {#MyAppVersion}
 OutputDir=..\Release
-OutputBaseFilename=Dare Software Center 3.2 Setup
+OutputBaseFilename=Dare Software Center {#MyAppVersion} Setup
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
@@ -33,13 +40,14 @@ PrivilegesRequiredOverridesAllowed=dialog
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-CloseApplications=yes
+CloseApplications=force
+CloseApplicationsFilter=*.exe,*.dll
 RestartApplications=no
-VersionInfoVersion=3.2.0.0
+VersionInfoVersion=4.2.0.0
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoCompany={#MyAppPublisher}
-VersionInfoDescription=Instalacioni paket za Dare Software Center 3.2 (self-contained x64)
+VersionInfoDescription=Instalacioni paket za Dare Software Center 4.2 (self-contained x64)
 VersionInfoCopyright=Copyright (c) 2026 Darko Tadić — GNU GPL-3.0-only
 
 [Languages]
@@ -70,6 +78,59 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDi
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+function IsDareSoftwareCenterRunning: Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := False;
+  if Exec(ExpandConstant('{cmd}'), '/C tasklist /FI "IMAGENAME eq {#MyAppExeName}" /NH 2>NUL | find /I "{#MyAppExeName}" >NUL', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+  begin
+    Result := (ResultCode = 0);
+  end;
+end;
+
+procedure StopRunningDareSoftwareCenter;
+var
+  ResultCode, Attempt: Integer;
+begin
+  if not IsDareSoftwareCenterRunning then
+    Exit;
+
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM "{#MyAppExeName}"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  for Attempt := 1 to 10 do
+  begin
+    Sleep(200);
+    if not IsDareSoftwareCenterRunning then
+    begin
+      Sleep(300);
+      Exit;
+    end;
+  end;
+
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM "{#MyAppExeName}"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  for Attempt := 1 to 15 do
+  begin
+    Sleep(200);
+    if not IsDareSoftwareCenterRunning then
+    begin
+      Sleep(400);
+      Exit;
+    end;
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopRunningDareSoftwareCenter;
+  Result := '';
+end;
+
+function InitializeUninstall: Boolean;
+begin
+  StopRunningDareSoftwareCenter;
+  Result := True;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   UserDataDir: String;

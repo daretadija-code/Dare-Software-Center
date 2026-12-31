@@ -1,8 +1,12 @@
 ﻿# ============================================================================
-# Dare Software Center 3.2 — Complete Release Build Script
+# Dare Software Center 4.2 — Complete Release Build Script
 # Builds self-contained x64 app, Portable.zip, Inno Setup Setup.exe,
-# SHA256SUMS.txt, and update-manifest.json
+# SHA256SUMS.txt, and update-manifest.json (aligned with Dare World Radio)
 # ============================================================================
+
+param(
+    [switch]$NoRestore
+)
 
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
@@ -18,12 +22,16 @@ $IssPath     = Join-Path $ProjectRoot "Installer\DareSoftwareCenter.iss"
 Write-Host "=== Building Dare Software Center $AppVersion ===" -ForegroundColor Magenta
 
 Write-Host "[1/6] Running automated tests..." -ForegroundColor Cyan
-dotnet test $TestCsproj
+$testArgs = @("test", $TestCsproj)
+if ($NoRestore) { $testArgs += "--no-restore" }
+& dotnet @testArgs
 if ($LASTEXITCODE -ne 0) { throw "Unit tests failed!" }
 
 Write-Host "[2/6] Publishing self-contained win-x64 Release..." -ForegroundColor Cyan
 if (Test-Path $PayloadDir) { Remove-Item $PayloadDir -Recurse -Force }
-dotnet publish $Csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -p:DebugSymbols=false -o $PayloadDir
+$pubArgs = @("publish", $Csproj, "-c", "Release", "-r", "win-x64", "--self-contained", "true", "-p:DebugType=none", "-p:DebugSymbols=false", "-o", $PayloadDir)
+if ($NoRestore) { $pubArgs += "--no-restore" }
+& dotnet @pubArgs
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed!" }
 
 foreach ($doc in @("LICENSE", "README.md", "UPUTSTVO_ZA_KORISNIKE.txt", "CHANGELOG.md", "VERSION.txt")) {
@@ -73,25 +81,42 @@ $portableSize = (Get-Item $ZipPath).Length
 
 $ghSetupName    = $SetupFileName -replace ' ', '.'
 $ghPortableName = $ZipFileName   -replace ' ', '.'
+$publishedAtUtc = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+$releaseNotes   = "Dare Software Center ${AppVersion}: kompletan sistem automatskog ažuriranja po principu i logici aplikacije Dare World Radio — višeslojna provera novih verzija preko GitHub Releases (direktan update-manifest.json bez API ograničenja + GitHub API + redirect fallback), nastavljivo preuzimanje sa obaveznom SHA-256 i PE/ZIP proverom, tiha instalacija bez čarobnjaka i automatsko Portable ažuriranje sa rezervnom kopijom i automatskim vraćanjem (rollback) u slučaju greške, provera nakon ažuriranja sa automatskim čišćenjem starih paketa i pristupačni modalni dijalozi za NVDA i JAWS na svih 27 jezika."
 
 $shaContent = @(
     "$setupHash  $ghSetupName"
     "$portableHash  $ghPortableName"
 ) -join "`n"
-Set-Content -Path (Join-Path $ReleaseDir "SHA256SUMS.txt") -Value ($shaContent + "`n") -Encoding UTF8 -NoNewline
+[System.IO.File]::WriteAllText((Join-Path $ReleaseDir "SHA256SUMS.txt"), ($shaContent + "`n"), (New-Object System.Text.UTF8Encoding($false)))
 
+# Dual-schema update-manifest.json:
+# - Dare World Radio standard flat fields (schema_version, platform, version, tag_name, setup_file/sha256/size_bytes, portable_file/sha256/size_bytes, release_notes)
+# - Backward-compatible nested fields (tag, releaseUrl, notes, setup, portable) so existing 3.2 installations upgrade smoothly to 4.2
 $manifestObj = [ordered]@{
-    version    = $AppVersion
-    tag        = "v$AppVersion"
-    releaseUrl = "https://github.com/daretadija-code/Dare-Software-Center/releases/tag/v$AppVersion"
-    notes      = "Dare Software Center ${AppVersion}: potpuna podrška i kompletna lokalizacija interfejsa, dijaloga i pristupačnosti (NVDA i JAWS) na svih 27 jezika usklađenih sa Dare World Radio (uključujući srpsku latinicu i ćirilicu, RTL arapski, kineski, japanski i 22 evropska jezika), pamćenje izbora jezika, prepoznavanje jezika Windows-a, unapređena organizacija i sortiranje kategorija, filter statusa u katalogu i nove prečice tastature."
-    setup      = [ordered]@{
+    schema_version      = 1
+    platform            = "windows"
+    version             = $AppVersion
+    tag_name            = "v$AppVersion"
+    published_at_utc    = $publishedAtUtc
+    prerelease          = $false
+    setup_file          = $ghSetupName
+    setup_sha256        = $setupHash
+    setup_size_bytes    = $setupSize
+    portable_file       = $ghPortableName
+    portable_sha256     = $portableHash
+    portable_size_bytes = $portableSize
+    release_notes       = $releaseNotes
+    tag                 = "v$AppVersion"
+    releaseUrl          = "https://github.com/daretadija-code/Dare-Software-Center/releases/tag/v$AppVersion"
+    notes               = $releaseNotes
+    setup               = [ordered]@{
         fileName    = $ghSetupName
         downloadUrl = "https://github.com/daretadija-code/Dare-Software-Center/releases/download/v$AppVersion/$ghSetupName"
         sha256      = $setupHash
         sizeBytes   = $setupSize
     }
-    portable   = [ordered]@{
+    portable            = [ordered]@{
         fileName    = $ghPortableName
         downloadUrl = "https://github.com/daretadija-code/Dare-Software-Center/releases/download/v$AppVersion/$ghPortableName"
         sha256      = $portableHash
@@ -100,7 +125,7 @@ $manifestObj = [ordered]@{
 }
 
 $manifestJson = $manifestObj | ConvertTo-Json -Depth 5
-Set-Content -Path (Join-Path $ReleaseDir "update-manifest.json") -Value $manifestJson -Encoding UTF8
+[System.IO.File]::WriteAllText((Join-Path $ReleaseDir "update-manifest.json"), $manifestJson, (New-Object System.Text.UTF8Encoding($false)))
 
 Write-Host "DONE! Release files:" -ForegroundColor Green
 Get-ChildItem $ReleaseDir | Format-Table Name, Length, LastWriteTime -AutoSize

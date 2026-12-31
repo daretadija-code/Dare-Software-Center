@@ -1,4 +1,4 @@
-# Dare Software Center 3.2
+# Dare Software Center 4.2
 
 [![Latest Release](https://img.shields.io/github/v/release/daretadija-code/Dare-Software-Center?label=Najnovija%20verzija)](https://github.com/daretadija-code/Dare-Software-Center/releases/latest)
 [![Total Downloads](https://img.shields.io/github/downloads/daretadija-code/Dare-Software-Center/total?label=Ukupno%20preuzimanja)](https://github.com/daretadija-code/Dare-Software-Center/releases)
@@ -6,7 +6,7 @@
 
 **Dare Software Center** je besplatan, višejezičan (**27 jezika**) i potpuno pristupačan (**NVDA i JAWS**) Windows centar za pronalaženje, instaliranje, ažuriranje i deinstaliranje programa iz zvaničnih izvora.
 
-- **Verzija:** 3.2
+- **Verzija:** 4.2
 - **Autor:** Darko Tadić
 - **Licenca:** GNU GPL-3.0-only (videti fajl `LICENSE`)
 - **Platforma:** Windows 10 / Windows 11 (64-bit, self-contained — ne zahteva zasebnu instalaciju .NET Runtime-a)
@@ -14,6 +14,15 @@
 - **GitHub:** https://github.com/daretadija-code/Dare-Software-Center
 
 ---
+
+## Šta je novo u verziji 4.2
+
+- **Kompletan sistem automatskog ažuriranja po principu i logici aplikacije Dare World Radio**:
+  - Višeslojna provera dostupnosti novih verzija preko **GitHub Releases** (direktan `update-manifest.json` bez API ograničenja, GitHub Releases API i `/releases/latest` redirect fallback) sa preciznom dijagnostikom grešaka (internet, GitHub nedostupan, rate-limit, TLS, timeout).
+  - Nastavljivo preuzimanje (HTTP `Range`, do 3 pokušaja) uz obaveznu **SHA-256** verifikaciju i proveru integriteta EXE/ZIP paketa.
+  - Potpuno automatska tiha instalacija bez čarobnjaka (`/VERYSILENT /AUTOUPDATE=1`) za instaliranu verziju i atomična zamena fajlova za Portable verziju uz čuvanje podešavanja, `UserData` i `portable.flag`, sigurnosnu kopiju i automatski **rollback** u slučaju greške.
+  - Međuprocesna zaštita tokom instalacije (`Mutex` + PID lock), verifikacija nove verzije nakon ponovnog pokretanja i bezbedno čišćenje starih paketa iz fascikle `Updates` tek nakon potvrde uspeha.
+  - Pristupačni modalni dijalozi za **NVDA** i **JAWS** (`UpdatePromptWindow` sa UIA Dialog semantikom i fokusom na „Da“, unapređeni `AppUpdateDialog` sa modalnim UIA live regionima i dvokoračnim tokom preuzimanja/primene, i `UpdateResultWindow` za potvrdu nakon ažuriranja), prevedeni na svih **27 jezika**.
 
 ## Šta je novo u verziji 3.2
 
@@ -59,8 +68,8 @@
 
 Posetite [stranicu najnovijeg izdanja](https://github.com/daretadija-code/Dare-Software-Center/releases/latest) i izaberite željenu verziju:
 
-1. **`Dare Software Center 3.2 Setup.exe`** — klasični Windows instalacioni program (Inno Setup), self-contained x64.
-2. **`Dare Software Center 3.2 Portable.zip`** — prenosiva verzija bez instalacije (`portable.flag`, podaci u `UserData\`), self-contained x64.
+1. **`Dare Software Center 4.2 Setup.exe`** — klasični Windows instalacioni program (Inno Setup), self-contained x64.
+2. **`Dare Software Center 4.2 Portable.zip`** — prenosiva verzija bez instalacije (`portable.flag`, podaci u `UserData\`), self-contained x64.
 
 ---
 
