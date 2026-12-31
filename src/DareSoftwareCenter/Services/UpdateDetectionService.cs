@@ -168,7 +168,7 @@ public sealed class UpdateDetectionService
                 Publisher = !string.IsNullOrWhiteSpace(app.Publisher) ? app.Publisher : catalogMatch.Publisher,
                 CurrentVersion = app.Version.Trim(),
                 AvailableVersion = catalogMatch.LatestVersion.Trim(),
-                Source = trackedByWinGet ? "WinGet" : "WinGet Katalog",
+                Source = trackedByWinGet ? "WinGet" : "WinGet Catalog",
                 OfficialSourceUrl = knownEntry?.OfficialUrl ?? string.Empty,
                 IsTrackedByWinGet = trackedByWinGet
             });

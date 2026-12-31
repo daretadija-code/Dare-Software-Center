@@ -1,11 +1,11 @@
 ; ============================================================================
-; Dare Software Center 2.2 — Inno Setup 6 Script
+; Dare Software Center 3.2 — Inno Setup 6 Script
 ; Autor: Darko Tadić
 ; Licenca: GNU GPL-3.0-only
 ; ============================================================================
 
 #define MyAppName "Dare Software Center"
-#define MyAppVersion "2.2"
+#define MyAppVersion "3.2"
 #define MyAppPublisher "Darko Tadić"
 #define MyAppExeName "DareSoftwareCenter.exe"
 
@@ -25,7 +25,7 @@ SetupIconFile=..\src\DareSoftwareCenter\Assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName} {#MyAppVersion}
 OutputDir=..\Release
-OutputBaseFilename=Dare Software Center 2.2 Setup
+OutputBaseFilename=Dare Software Center 3.2 Setup
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
@@ -35,11 +35,11 @@ SolidCompression=yes
 WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no
-VersionInfoVersion=2.2.0.0
+VersionInfoVersion=3.2.0.0
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoCompany={#MyAppPublisher}
-VersionInfoDescription=Instalacioni paket za Dare Software Center 2.2 (self-contained x64)
+VersionInfoDescription=Instalacioni paket za Dare Software Center 3.2 (self-contained x64)
 VersionInfoCopyright=Copyright (c) 2026 Darko Tadić — GNU GPL-3.0-only
 
 [Languages]

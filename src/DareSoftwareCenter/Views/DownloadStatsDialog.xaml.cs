@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using System.Windows;
-using System.Windows.Automation.Peers;
+using System.Windows.Automation;
 using System.Windows.Input;
 using DareSoftwareCenter.Localization;
 using DareSoftwareCenter.Services;
@@ -21,6 +21,11 @@ public partial class DownloadStatsDialog : Window
         _vm = vm;
         var loc = LocalizationService.Instance;
 
+        FlowDirection = loc.CurrentFlowDirection;
+        FontFamily = loc.CurrentFontFamily;
+        Language = loc.CurrentXmlLanguage;
+        FontSize = Math.Clamp(14.0 * _vm.SelectedFontScale, 12.0, 22.0);
+
         Title = loc["Stats.Title"];
         HeadingText.Text = loc["Stats.Title"];
         LblTotal.Text = loc["Stats.TotalDownloads"];
@@ -28,10 +33,25 @@ public partial class DownloadStatsDialog : Window
         LblPortable.Text = loc["Stats.PortableDownloads"];
         LblLatest.Text = loc["Stats.LatestVersion"];
         HistoryHeadingText.Text = loc["Stats.HistoryHeading"];
+
+        ColVersion.Header = loc["Stats.ColVersion"];
+        ColDate.Header = loc["Stats.ColDate"];
+        ColSetup.Header = loc["Stats.SetupDownloads"];
+        ColPortable.Header = loc["Stats.PortableDownloads"];
+        ColTotal.Header = loc["Stats.ColTotal"];
+
         RefreshBtn.Content = loc["Stats.BtnRefresh"];
         CopyReportBtn.Content = loc["Stats.BtnCopyReport"];
         OpenGitHubBtn.Content = loc["AppUpdate.BtnOpenGitHub"];
         CloseBtn.Content = loc["Common.Close"];
+
+        AutomationProperties.SetName(this, loc["A11y.StatsDialog"]);
+        AutomationProperties.SetName(ReleasesListView, loc["A11y.StatsList"]);
+        AutomationProperties.SetHelpText(ReleasesListView, loc["A11y.StatsListHelp"]);
+        AutomationProperties.SetName(RefreshBtn, loc["Stats.BtnRefresh"]);
+        AutomationProperties.SetName(CopyReportBtn, loc["Stats.BtnCopyReport"]);
+        AutomationProperties.SetName(OpenGitHubBtn, loc["AppUpdate.BtnOpenGitHub"]);
+        AutomationProperties.SetName(CloseBtn, loc["Common.Close"]);
 
         Loaded += async (_, _) =>
         {
@@ -69,6 +89,11 @@ public partial class DownloadStatsDialog : Window
         ValLatest.Text = $"v{_snapshot.LatestVersion} ({_snapshot.LatestVersionDownloads:N0})";
         ReleasesListView.ItemsSource = _snapshot.Releases;
 
+        AutomationProperties.SetName(TotalCard, $"{loc["Stats.TotalDownloads"]}: {ValTotal.Text}");
+        AutomationProperties.SetName(SetupCard, $"{loc["Stats.SetupDownloads"]}: {ValSetup.Text}");
+        AutomationProperties.SetName(PortableCard, $"{loc["Stats.PortableDownloads"]}: {ValPortable.Text}");
+        AutomationProperties.SetName(LatestCard, $"{loc["Stats.LatestVersion"]}: {ValLatest.Text}");
+
         var fetchedLocal = _snapshot.FetchedAtUtc.ToLocalTime().ToString("dd.MM.yyyy. HH:mm");
         var sourceNote = result.GitHubUnavailableFallback
             ? loc.Format("Stats.OfflineCacheStatus", fetchedLocal)
@@ -98,14 +123,14 @@ public partial class DownloadStatsDialog : Window
         var sb = new StringBuilder();
         sb.AppendLine($"Dare Software Center — {loc["Stats.Title"]}");
         sb.AppendLine($"GitHub: {AppUpdateService.OfficialRepoUrl}");
-        sb.AppendLine($"Osveženo: {_snapshot.FetchedAtUtc.ToLocalTime():dd.MM.yyyy. HH:mm}");
+        sb.AppendLine(loc.Format("Stats.ReportRefreshed", _snapshot.FetchedAtUtc.ToLocalTime().ToString("dd.MM.yyyy. HH:mm")));
         sb.AppendLine();
-        sb.AppendLine($"Ukupno preuzimanja: {_snapshot.TotalDownloads:N0}");
-        sb.AppendLine($"  Setup EXE:        {_snapshot.SetupExeDownloads:N0}");
-        sb.AppendLine($"  Portable ZIP:     {_snapshot.PortableZipDownloads:N0}");
-        sb.AppendLine($"Najnovija verzija:  v{_snapshot.LatestVersion} ({_snapshot.LatestVersionDownloads:N0} preuzimanja)");
+        sb.AppendLine($"{loc["Stats.TotalDownloads"]}: {_snapshot.TotalDownloads:N0}");
+        sb.AppendLine($"  {loc["Stats.SetupDownloads"]}: {_snapshot.SetupExeDownloads:N0}");
+        sb.AppendLine($"  {loc["Stats.PortableDownloads"]}: {_snapshot.PortableZipDownloads:N0}");
+        sb.AppendLine(loc.Format("Stats.ReportLatestFormat", _snapshot.LatestVersion, _snapshot.LatestVersionDownloads));
         sb.AppendLine();
-        sb.AppendLine("Po verzijama:");
+        sb.AppendLine(loc["Stats.ReportByVersion"]);
         foreach (var r in _snapshot.Releases)
         {
             sb.AppendLine($"  - {r.AccessibleSummary}");

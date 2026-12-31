@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using System.Windows;
-using System.Windows.Automation.Peers;
+using System.Windows.Automation;
 using System.Windows.Input;
 using DareSoftwareCenter.Localization;
 using DareSoftwareCenter.Models;
@@ -23,9 +23,17 @@ public partial class PackageDetailsDialog : Window
         _package = package;
         var loc = LocalizationService.Instance;
 
+        FlowDirection = loc.CurrentFlowDirection;
+        FontFamily = loc.CurrentFontFamily;
+        Language = loc.CurrentXmlLanguage;
+        FontSize = Math.Clamp(14.0 * _vm.SelectedFontScale, 12.0, 22.0);
+
         Title = loc.Format("Details.WindowTitle", package.Name);
         TitleText.Text = package.Name;
-        SubtitleText.Text = $"{package.Publisher}  •  ID: {package.Id}  •  {package.StatusText}";
+        var pubText = string.IsNullOrWhiteSpace(package.Publisher) || package.Publisher.Equals("Nepoznato", StringComparison.OrdinalIgnoreCase)
+            ? loc["Common.Unknown"]
+            : package.Publisher;
+        SubtitleText.Text = $"{pubText}  •  ID: {package.Id}  •  {package.StatusText}";
 
         InstallBtn.Content = loc["Action.Install"];
         InstallInteractiveBtn.Content = loc["Action.InstallInteractive"];
@@ -34,6 +42,16 @@ public partial class PackageDetailsDialog : Window
         CopyIdBtn.Content = loc["Action.CopyId"];
         CloseBtn.Content = loc["Common.Close"];
 
+        AutomationProperties.SetName(this, loc["A11y.DetailsDialog"]);
+        AutomationProperties.SetName(DetailsReadBox, loc["A11y.DetailsBox"]);
+        AutomationProperties.SetHelpText(DetailsReadBox, loc["A11y.DetailsBoxHelp"]);
+        AutomationProperties.SetName(InstallBtn, loc["Action.Install"]);
+        AutomationProperties.SetName(InstallInteractiveBtn, loc["Action.InstallInteractive"]);
+        AutomationProperties.SetName(UninstallBtn, loc["Action.Uninstall"]);
+        AutomationProperties.SetName(WebsiteBtn, loc["Action.OpenWebsite"]);
+        AutomationProperties.SetName(CopyIdBtn, loc["Action.CopyId"]);
+        AutomationProperties.SetName(CloseBtn, loc["Common.Close"]);
+
         UninstallBtn.Visibility = package.IsInstalled ? Visibility.Visible : Visibility.Collapsed;
 
         _details = new PackageDetails
@@ -41,10 +59,10 @@ public partial class PackageDetailsDialog : Window
             Id = package.Id,
             Name = package.Name,
             Version = package.LatestVersion,
-            Publisher = package.Publisher,
-            Description = package.Summary,
+            Publisher = pubText,
+            Description = package.DisplaySummary,
             Tags = package.Tags,
-            SourceNote = "Lokalni katalog (zvanični WinGet indeks)"
+            SourceNote = loc["Details.LocalCatalogSource"]
         };
 
         RenderDetails(_details);
@@ -86,16 +104,16 @@ public partial class PackageDetailsDialog : Window
             if (string.IsNullOrWhiteSpace(live.Version)) live.Version = _package.LatestVersion;
             if (string.IsNullOrWhiteSpace(live.Publisher)) live.Publisher = _package.Publisher;
             if (string.IsNullOrWhiteSpace(live.Tags)) live.Tags = _package.Tags;
-            if (string.IsNullOrWhiteSpace(live.Description)) live.Description = _package.Summary;
+            if (string.IsNullOrWhiteSpace(live.Description)) live.Description = _package.DisplaySummary;
 
             _details = live;
             RenderDetails(_details);
             WebsiteBtn.IsEnabled = !string.IsNullOrWhiteSpace(_details.Homepage);
-            LiveStatusText.Text = $"Učitano sa zvaničnog izvora ({_details.SourceNote}).";
+            LiveStatusText.Text = loc.Format("Details.LoadedFromOfficial", _details.SourceNote);
         }
         else
         {
-            LiveStatusText.Text = "Prikazani su podaci iz ugrađenog zvaničnog kataloga.";
+            LiveStatusText.Text = loc["Details.ShowingBundledCatalog"];
         }
 
         RaiseLiveAnnouncement();
@@ -109,7 +127,7 @@ public partial class PackageDetailsDialog : Window
         sb.AppendLine($"{loc["Details.Id"]} {d.Id}");
         sb.AppendLine($"{loc["Details.Version"]} {d.Version}");
         if (_package.IsInstalled)
-            sb.AppendLine($"Instalirana verzija: {_package.InstalledVersion}");
+            sb.AppendLine($"{loc["Details.InstalledVersion"]} {_package.InstalledVersion}");
         sb.AppendLine($"{loc["Details.Publisher"]} {d.Publisher}");
         sb.AppendLine($"{loc["Details.Category"]} {_package.CategoryName}");
         sb.AppendLine($"{loc["Col.Status"]}: {_package.StatusText}");
@@ -126,7 +144,7 @@ public partial class PackageDetailsDialog : Window
         sb.AppendLine($"{loc["Details.Source"]} {d.SourceNote}");
         sb.AppendLine();
         sb.AppendLine(loc["Details.Description"]);
-        sb.AppendLine(string.IsNullOrWhiteSpace(d.Description) ? _package.Summary : d.Description);
+        sb.AppendLine(string.IsNullOrWhiteSpace(d.Description) ? _package.DisplaySummary : d.Description);
 
         DetailsReadBox.Text = sb.ToString();
     }

@@ -26,6 +26,7 @@ public partial class MainWindow : Window
         _vm.FontScaleChanged += ApplyFontScale;
         _vm.PropertyChanged += ViewModel_PropertyChanged;
         _vm.AppUpdateDiscovered += OnAppUpdateDiscovered;
+        _vm.LanguageApplied += OnLanguageApplied;
 
         _searchDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
         _searchDebounceTimer.Tick += (_, _) =>
@@ -43,6 +44,33 @@ public partial class MainWindow : Window
             await _vm.InitializeAsync();
             HomeSearchBox.Focus();
         };
+    }
+
+    private void OnLanguageApplied()
+    {
+        UpdateNavButtonHighlights(_vm.ActivePage);
+        RefreshComboBoxDisplays();
+    }
+
+    private void RefreshComboBoxDisplays()
+    {
+        // Force WPF ComboBox selection box to refresh displayed ComboBoxItem localized Content
+        void RefreshCombo(ComboBox cb)
+        {
+            var idx = cb.SelectedIndex;
+            if (idx >= 0)
+            {
+                cb.SelectedIndex = -1;
+                cb.SelectedIndex = idx;
+            }
+        }
+
+        RefreshCombo(FontScaleCombo);
+        RefreshCombo(ScopeCombo);
+        RefreshCombo(CatalogSortCombo);
+        RefreshCombo(CatalogStatusCombo);
+        RefreshCombo(CategorySortCombo);
+        RefreshCombo(CategoryAppsSortCombo);
     }
 
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -147,6 +175,22 @@ public partial class MainWindow : Window
             return;
         }
 
+        if (mods == ModifierKeys.Control && e.Key == Key.S && _vm.ActivePage == AppPage.Settings)
+        {
+            _vm.SaveSettings();
+            e.Handled = true;
+            return;
+        }
+
+        if (mods == ModifierKeys.Control && e.Key == Key.C && Keyboard.FocusedElement is not TextBox)
+        {
+            if (TryCopyActiveSelectionId())
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+
         if ((mods == ModifierKeys.None && e.Key == Key.F5) || (mods == ModifierKeys.Control && e.Key == Key.R))
         {
             e.Handled = true;
@@ -190,6 +234,38 @@ public partial class MainWindow : Window
                 e.Handled = true;
             }
         }
+    }
+
+    private bool TryCopyActiveSelectionId()
+    {
+        if (_vm.ActivePage is AppPage.Home or AppPage.Catalog or AppPage.Categories)
+        {
+            var pkg = GetCurrentSelectedPackage();
+            if (pkg != null && !string.IsNullOrWhiteSpace(pkg.Id))
+            {
+                CopyIdAndAnnounce(pkg.Id);
+                return true;
+            }
+        }
+        else if (_vm.ActivePage == AppPage.Installed && _vm.SelectedInstalledApp != null)
+        {
+            CopyIdAndAnnounce(_vm.SelectedInstalledApp.DisplayId);
+            return true;
+        }
+        else if (_vm.ActivePage == AppPage.Updates && _vm.SelectedUpdatableApp != null)
+        {
+            CopyIdAndAnnounce(_vm.SelectedUpdatableApp.Id);
+            return true;
+        }
+        return false;
+    }
+
+    private void CopyIdAndAnnounce(string id)
+    {
+        Clipboard.SetText(id);
+        var msg = _vm.Loc.Format("Msg.CopiedId", id);
+        _vm.StatusBarText = msg;
+        _vm.Announcer.Announce(msg);
     }
 
     private void FocusActiveSearchBox()
@@ -309,7 +385,7 @@ public partial class MainWindow : Window
         }
     }
 
-    // ==================== CATALOG ACTIONS ====================
+    // ==================== CATALOG & CATEGORIES ACTIONS ====================
 
     private void CatalogSearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {
@@ -337,6 +413,7 @@ public partial class MainWindow : Window
     {
         _vm.CatalogSearchText = string.Empty;
         _vm.SelectedCatalogCategoryId = "all";
+        _vm.SelectedCatalogStatusFilter = "all";
         _vm.ExecuteCatalogQuery(announce: true);
         CatalogSearchBox.Focus();
     }
@@ -346,6 +423,24 @@ public partial class MainWindow : Window
 
     private void CatalogLoadMoreBtn_Click(object sender, RoutedEventArgs e)
         => _vm.LoadMoreCatalogResults();
+
+    private void CategoriesListView_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && CategoryAppsListView.Items.Count > 0)
+        {
+            e.Handled = true;
+            if (CategoryAppsListView.SelectedIndex < 0)
+                CategoryAppsListView.SelectedIndex = 0;
+            CategoryAppsListView.Focus();
+        }
+    }
+
+    private void CategoryClearFilterBtn_Click(object sender, RoutedEventArgs e)
+    {
+        _vm.CategoryFilterText = string.Empty;
+        _vm.CategoryInstalledOnly = false;
+        CategoryFilterBox.Focus();
+    }
 
     // ==================== PACKAGE LIST SHARED ACTIONS ====================
 
@@ -413,10 +508,7 @@ public partial class MainWindow : Window
     {
         var pkg = GetCurrentSelectedPackage();
         if (pkg == null) { AnnounceNoSelection(); return; }
-        Clipboard.SetText(pkg.Id);
-        var msg = _vm.Loc.Format("Msg.CopiedId", pkg.Id);
-        _vm.StatusBarText = msg;
-        _vm.Announcer.Announce(msg);
+        CopyIdAndAnnounce(pkg.Id);
     }
 
     private void ContextInstall_Click(object sender, RoutedEventArgs e) => InstallSelectedBtn_Click(sender, e);
@@ -465,6 +557,12 @@ public partial class MainWindow : Window
 
     // ==================== INSTALLED PAGE ACTIONS ====================
 
+    private void InstalledClearFilterBtn_Click(object sender, RoutedEventArgs e)
+    {
+        _vm.InstalledFilterText = string.Empty;
+        InstalledFilterBox.Focus();
+    }
+
     private async void RefreshInstalledBtn_Click(object sender, RoutedEventArgs e)
         => await _vm.RefreshInstalledAndUpdatesAsync(announce: true);
 
@@ -500,11 +598,7 @@ public partial class MainWindow : Window
     {
         var app = _vm.SelectedInstalledApp;
         if (app == null) { AnnounceNoSelection(); return; }
-        var id = app.DisplayId;
-        Clipboard.SetText(id);
-        var msg = _vm.Loc.Format("Msg.CopiedId", id);
-        _vm.StatusBarText = msg;
-        _vm.Announcer.Announce(msg);
+        CopyIdAndAnnounce(app.DisplayId);
     }
 
     private void ExportInstalledBtn_Click(object sender, RoutedEventArgs e)
@@ -512,8 +606,8 @@ public partial class MainWindow : Window
         var sfd = new SaveFileDialog
         {
             Title = _vm.Loc["Installed.BtnExport"],
-            Filter = "JSON fajl (*.json)|*.json",
-            FileName = $"DareSoftwareCenter_Instalirani_{DateTime.Now:yyyyMMdd}.json"
+            Filter = _vm.Loc["Installed.ExportFilter"],
+            FileName = $"DareSoftwareCenter_Installed_{DateTime.Now:yyyyMMdd}.json"
         };
 
         if (sfd.ShowDialog(this) == true)
@@ -549,6 +643,13 @@ public partial class MainWindow : Window
         ConfirmAndUpdateSelected();
     }
 
+    private void CopyUpdatableIdBtn_Click(object sender, RoutedEventArgs e)
+    {
+        var app = _vm.SelectedUpdatableApp;
+        if (app == null) { AnnounceNoSelection(); return; }
+        CopyIdAndAnnounce(app.Id);
+    }
+
     private void ConfirmAndUpdateSelected()
     {
         var app = _vm.SelectedUpdatableApp;
@@ -556,7 +657,7 @@ public partial class MainWindow : Window
 
         var res = MessageBox.Show(
             this,
-            _vm.Loc.Format("Msg.ConfirmUpdateSingle", app.Name, app.CurrentVersion, app.AvailableVersion, app.Source, app.Id),
+            _vm.Loc.Format("Msg.ConfirmUpdateSingle", app.Name, app.CurrentVersion, app.AvailableVersion, app.SourceDisplay, app.Id),
             _vm.Loc["Msg.ConfirmTitle"],
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
@@ -598,6 +699,7 @@ public partial class MainWindow : Window
     private void ClearFinishedTasksBtn_Click(object sender, RoutedEventArgs e) => _vm.Queue.ClearFinishedTasks();
     private void OpenLogsBtn_Click(object sender, RoutedEventArgs e) => _vm.OpenLogsFolder();
     private void SaveSettingsBtn_Click(object sender, RoutedEventArgs e) => _vm.SaveSettings();
+    private void DetectSystemLanguageBtn_Click(object sender, RoutedEventArgs e) => _vm.DetectAndSelectSystemLanguage();
 
     private void AnnounceNoSelection()
     {

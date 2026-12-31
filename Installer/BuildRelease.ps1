@@ -1,5 +1,5 @@
 ﻿# ============================================================================
-# Dare Software Center 2.2 — Complete Release Build Script
+# Dare Software Center 3.2 — Complete Release Build Script
 # Builds self-contained x64 app, Portable.zip, Inno Setup Setup.exe,
 # SHA256SUMS.txt, and update-manifest.json
 # ============================================================================
@@ -84,7 +84,7 @@ $manifestObj = [ordered]@{
     version    = $AppVersion
     tag        = "v$AppVersion"
     releaseUrl = "https://github.com/daretadija-code/Dare-Software-Center/releases/tag/v$AppVersion"
-    notes      = "Dare Software Center ${AppVersion}: značajno proširena baza programa za prepoznavanje i ažuriranje (210+ popularnih programa uključujući Mozilla Thunderbird + unakrsna provera celokupnog WinGet kataloga), novo dugme Osveži listu bez ponovnog pokretanja, obavezna potvrda pre svakog ažuriranja i puna pristupačnost za NVDA i JAWS."
+    notes      = "Dare Software Center ${AppVersion}: potpuna podrška i kompletna lokalizacija interfejsa, dijaloga i pristupačnosti (NVDA i JAWS) na svih 27 jezika usklađenih sa Dare World Radio (uključujući srpsku latinicu i ćirilicu, RTL arapski, kineski, japanski i 22 evropska jezika), pamćenje izbora jezika, prepoznavanje jezika Windows-a, unapređena organizacija i sortiranje kategorija, filter statusa u katalogu i nove prečice tastature."
     setup      = [ordered]@{
         fileName    = $ghSetupName
         downloadUrl = "https://github.com/daretadija-code/Dare-Software-Center/releases/download/v$AppVersion/$ghSetupName"

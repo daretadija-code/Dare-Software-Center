@@ -36,7 +36,7 @@ public sealed class WinGetService
             CurrentStatus = new WinGetStatus
             {
                 IsAvailable = false,
-                DiagnosticMessage = "winget.exe nije pronađen na sistemu."
+                DiagnosticMessage = Localization.LocalizationService.Instance["WinGetDiag.NotFound"]
             };
             return CurrentStatus;
         }
@@ -54,7 +54,7 @@ public sealed class WinGetService
                     IsAvailable = true,
                     Version = ver,
                     ExecutablePath = exe,
-                    DiagnosticMessage = $"WinGet {ver} spreman za rad."
+                    DiagnosticMessage = Localization.LocalizationService.Instance.Format("WinGetDiag.Ready", ver)
                 };
                 _logger.Info($"WinGet detektovan: {ver} ({exe})");
                 return CurrentStatus;
@@ -64,7 +64,7 @@ public sealed class WinGetService
             {
                 IsAvailable = false,
                 ExecutablePath = exe,
-                DiagnosticMessage = $"WinGet je pronađen ali nije odgovorio ispravno (kod {code})."
+                DiagnosticMessage = Localization.LocalizationService.Instance.Format("WinGetDiag.BadResponse", code)
             };
         }
         catch (Exception ex)
@@ -73,7 +73,7 @@ public sealed class WinGetService
             {
                 IsAvailable = false,
                 ExecutablePath = exe,
-                DiagnosticMessage = $"WinGet nije dostupan: {ex.Message}"
+                DiagnosticMessage = Localization.LocalizationService.Instance.Format("WinGetDiag.Unavailable", ex.Message)
             };
         }
 
@@ -345,7 +345,7 @@ public sealed class WinGetService
         if (!CurrentStatus.IsAvailable)
             await CheckAvailabilityAsync(ct);
         if (!CurrentStatus.IsAvailable)
-            return (false, -1, "WinGet nije dostupan na sistemu.");
+            return (false, -1, Localization.LocalizationService.Instance["Queue.WinGetUnavailable"]);
 
         onOutput($"> winget {arguments}");
         var psi = new ProcessStartInfo
@@ -394,9 +394,10 @@ public sealed class WinGetService
         // WinGet success codes: 0 = OK, -1978335189 = already installed / no applicable upgrade
         var code = proc.ExitCode;
         var ok = code == 0 || code == 3010;
+        var loc = Localization.LocalizationService.Instance;
         var summary = ok
-            ? (string.IsNullOrWhiteSpace(lastMeaningfulLine) ? "Operacija uspešno završena." : lastMeaningfulLine)
-            : (string.IsNullOrWhiteSpace(lastMeaningfulLine) ? $"Operacija završena sa kodom {code}." : $"{lastMeaningfulLine} (kod {code})");
+            ? (string.IsNullOrWhiteSpace(lastMeaningfulLine) ? loc["Queue.OpSucceeded"] : lastMeaningfulLine)
+            : (string.IsNullOrWhiteSpace(lastMeaningfulLine) ? loc.Format("Queue.OpExitedWithCode", code) : $"{lastMeaningfulLine} ({code})");
 
         return (ok, code, summary);
     }
@@ -609,7 +610,7 @@ public sealed class WinGetService
         var details = new PackageDetails
         {
             Id = packageId,
-            SourceNote = "WinGet (uživo)"
+            SourceNote = Localization.LocalizationService.Instance["Details.WinGetLiveSource"]
         };
 
         var lines = output.Replace("\r\n", "\n").Split('\n');

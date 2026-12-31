@@ -1,5 +1,5 @@
 ﻿======================================================================
-DARE SOFTWARE CENTER 2.2 — UPUTSTVO ZA KORISNIKE
+DARE SOFTWARE CENTER 3.2 — UPUTSTVO ZA KORISNIKE
 Autor: Darko Tadić
 Licenca: GNU GPL-3.0-only
 GitHub: https://github.com/daretadija-code/Dare-Software-Center
@@ -7,11 +7,11 @@ GitHub: https://github.com/daretadija-code/Dare-Software-Center
 
 1. ŠTA JE DARE SOFTWARE CENTER?
 ----------------------------------------------------------------------
-Dare Software Center je besplatan Windows program za pronalaženje,
-instaliranje, ažuriranje i deinstaliranje aplikacija iz zvaničnih
-izvora. Program je od samog početka projektovan tako da bude potpuno
-pristupačan slepim i slabovidim korisnicima i kompatibilan sa čitačima
-ekrana NVDA i JAWS.
+Dare Software Center je besplatan, višejezičan (27 jezika) Windows
+program za pronalaženje, instaliranje, ažuriranje i deinstaliranje
+aplikacija iz zvaničnih izvora. Program je od samog početka projektovan
+tako da bude potpuno pristupačan slepim i slabovidim korisnicima i
+kompatibilan sa čitačima ekrana NVDA i JAWS.
 
 U program je već ugrađen katalog sa 17.708 stvarnih Windows programa
 organizovanih u 11 jasnih kategorija, kao i proširena baza od preko
@@ -20,16 +20,32 @@ Firefox, VLC, 7-Zip, LibreOffice, NVDA, JAWS i mnoge druge) za
 pouzdano prepoznavanje i proveru ažuriranja.
 
 
-2. INSTALACIONA I PRENOSIVA (PORTABLE) VERZIJA
+2. 27 PODRŽANIH JEZIKA I IZBOR JEZIKA
 ----------------------------------------------------------------------
-A) Instalaciona verzija (Dare Software Center 2.2 Setup.exe):
+Dare Software Center 3.2 podržava svih 27 jezika kao i Dare World Radio:
+English, Srpski (latinica), Српски (ћирилица), Deutsch, Français,
+Español, Italiano, Русский, Hrvatski, Bosanski, Slovenščina,
+Македонски, Svenska, Nederlands, Čeština, Magyar, Українська, 中文,
+العربية (RTL), 日本語, Português, Polski, Türkçe, Български, Română,
+Ελληνικά i Shqip.
+
+- Jezik se menja na stranici "Podešavanja" (Alt+7) izborom iz padajuće
+  liste "Jezik interfejsa" ili klikom na "Prepoznaj jezik Windows-a",
+  nakon čega kliknete "Sačuvaj podešavanja" (ili pritisnete Ctrl+S).
+- Promena jezika se primenjuje odmah bez ponovnog pokretanja i pamti
+  se za svako naredno pokretanje aplikacije.
+
+
+3. INSTALACIONA I PRENOSIVA (PORTABLE) VERZIJA
+----------------------------------------------------------------------
+A) Instalaciona verzija (Dare Software Center 3.2 Setup.exe):
    - Pokrenite Setup.exe i pratite korake čarobnjaka za instalaciju.
    - Program se instalira u sistem sa prečicama u Start meniju i
      (opciono) na radnoj površini.
    - Podešavanja i dnevnici čuvaju se u:
      %LOCALAPPDATA%\Dare Software Center
 
-B) Prenosiva verzija (Dare Software Center 2.2 Portable.zip):
+B) Prenosiva verzija (Dare Software Center 3.2 Portable.zip):
    - Raspakujte ZIP arhivu u željenu fasciklu (npr. na disk ili USB).
    - Pokrenite DareSoftwareCenter.exe bez ikakve instalacije.
    - Zahvaljujući datoteci portable.flag, sva podešavanja, preuzeti
@@ -40,7 +56,7 @@ Obe verzije su potpuno samostalne (self-contained x64) i ne zahtevaju
 posebnu instalaciju .NET Runtime okruženja.
 
 
-3. AŽURIRANJE PROGRAMA I OSVEŽAVANJE LISTE
+4. AŽURIRANJE PROGRAMA I OSVEŽAVANJE LISTE
 ----------------------------------------------------------------------
 - Otvorite stranicu "Ažuriranja" (Alt+5).
 - Za svaki prepoznati program prikazuju se: Naziv programa, Trenutna
@@ -53,7 +69,7 @@ posebnu instalaciju .NET Runtime okruženja.
   WinGet / zvanični HTTPS manifesti sa SHA-256 proverom).
 
 
-4. AUTOMATSKO AŽURIRANJE APLIKACIJE I STATISTIKA PREUZIMANJA
+5. AUTOMATSKO AŽURIRANJE APLIKACIJE I STATISTIKA PREUZIMANJA
 ----------------------------------------------------------------------
 - Automatsko ažuriranje: program automatski proverava da li je na
   zvaničnom GitHub repozitorijumu objavljena nova verzija (opcija se
@@ -69,22 +85,24 @@ posebnu instalaciju .NET Runtime okruženja.
     verzijama), potpuno pristupačno za NVDA i JAWS.
 
 
-5. NAVIGACIJA TASTATUROM I PREČICE ZA NVDA I JAWS
+6. NAVIGACIJA TASTATUROM I PREČICE ZA NVDA I JAWS
 ----------------------------------------------------------------------
 Program se može u potpunosti koristiti samo pomoću tastature:
 
   Alt + 1      : Početna stranica (statistika, brza pretraga, preporučeni)
-  Alt + 2      : Katalog (pretraga svih 17.700+ programa)
-  Alt + 3      : Kategorije (pregled programa po oblastima)
+  Alt + 2      : Katalog (pretraga svih 17.700+ programa + filter statusa)
+  Alt + 3      : Kategorije (pregled i sortiranje kategorija i programa)
   Alt + 4      : Instalirani programi (WinGet + Windows Registry bez duplikata)
   Alt + 5      : Ažuriranja (osvežavanje liste i ažuriranje zastarelih programa)
   Alt + 6      : Zadaci i dnevnik rada (tok instalacija i izvoz loga)
-  Alt + 7      : Podešavanja (jezik, veličina fonta, ažuriranja, statistika)
+  Alt + 7      : Podešavanja (27 jezika, veličina fonta, ažuriranja, statistika)
 
   Ctrl + F     : Prebacuje fokus direktno u polje za pretragu
   Ctrl + I     : Pokreće instalaciju izabranog programa (uz potvrdu)
   Ctrl + U     : Pokreće ažuriranje izabranog programa (uz potvrdu)
-  Enter        : Otvara detalje ili potvrdu ažuriranja izabranog programa
+  Ctrl + C     : Kopira ID izabranog paketa u privremenu memoriju
+  Ctrl + S     : Čuva podešavanja (na stranici Podešavanja)
+  Enter        : Otvara detalje, prelazi na programe kategorije ili potvrđuje ažuriranje
   Delete       : Pokreće deinstalaciju izabranog programa (uz potvrdu)
   F5 / Ctrl+R  : Osvežava listu / trenutnu stranicu bez ponovnog pokretanja
   F1           : Otvara pregled prečica na tastaturi
@@ -93,9 +111,9 @@ Program se može u potpunosti koristiti samo pomoću tastature:
   Strelice     : Kretanje kroz liste programa i kategorija
 
 
-6. BEZBEDNOST I LICENCA
+7. BEZBEDNOST I LICENCA
 ----------------------------------------------------------------------
-Verzija: 2.2
+Verzija: 3.2
 Autor:   Darko Tadić
 Licenca: GNU GPL-3.0-only (pun tekst nalazi se u fajlu LICENSE)
 ======================================================================

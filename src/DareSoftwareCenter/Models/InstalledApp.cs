@@ -1,6 +1,10 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using DareSoftwareCenter.Localization;
+
 namespace DareSoftwareCenter.Models;
 
-public sealed class InstalledApp
+public sealed class InstalledApp : INotifyPropertyChanged
 {
     public string Name { get; set; } = string.Empty;
     public string Version { get; set; } = string.Empty;
@@ -26,7 +30,7 @@ public sealed class InstalledApp
     {
         get
         {
-            var loc = Localization.LocalizationService.Instance;
+            var loc = LocalizationService.Instance;
             if (FromWinGet && FromRegistry) return loc["Source.WinGetAndRegistry"];
             if (FromWinGet) return "WinGet";
             return loc["Source.Registry"];
@@ -39,10 +43,21 @@ public sealed class InstalledApp
     {
         get
         {
-            var loc = Localization.LocalizationService.Instance;
+            var loc = LocalizationService.Instance;
             var pub = string.IsNullOrWhiteSpace(Publisher) ? loc["Common.Unknown"] : Publisher;
             var ver = string.IsNullOrWhiteSpace(Version) ? loc["Common.Unknown"] : Version;
             return $"{Name}, {loc["Col.Version"]} {ver}, {loc["Col.Publisher"]} {pub}, {loc["Col.Source"]} {DetectionSourceLabel}";
         }
     }
+
+    public void RefreshLocalizedProperties()
+    {
+        OnPropertyChanged(nameof(DetectionSourceLabel));
+        OnPropertyChanged(nameof(AccessibleSummary));
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private void OnPropertyChanged([CallerMemberName] string? name = null)
+        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

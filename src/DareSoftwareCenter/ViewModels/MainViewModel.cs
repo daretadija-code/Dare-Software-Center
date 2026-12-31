@@ -54,6 +54,7 @@ public sealed class MainViewModel : ViewModelBase
     private string _catalogSearchText = string.Empty;
     private string _selectedCatalogCategoryId = "all";
     private string _selectedSortMode = "relevance";
+    private string _selectedCatalogStatusFilter = "all";
     private int _catalogTotalMatches;
     private int _catalogCurrentLimit = 300;
     private string _catalogShowingText = string.Empty;
@@ -63,11 +64,15 @@ public sealed class MainViewModel : ViewModelBase
     // Categories
     private CategoryInfo? _selectedCategory;
     private string _categoryFilterText = string.Empty;
+    private string _selectedCategorySortMode = "default";
+    private string _selectedCategoryAppsSortMode = "relevance";
+    private bool _categoryInstalledOnly;
     private string _categoryAppsHeader = string.Empty;
     private AppPackage? _selectedCategoryApp;
 
     // Installed
     private string _installedFilterText = string.Empty;
+    private string _installedCountDisplay = string.Empty;
     private InstalledApp? _selectedInstalledApp;
     private List<InstalledApp> _allInstalledApps = new();
 
@@ -109,6 +114,7 @@ public sealed class MainViewModel : ViewModelBase
     public event Action<AppPage>? PageNavigated;
     public event Action<double>? FontScaleChanged;
     public event Action<AppUpdateCheckResult>? AppUpdateDiscovered;
+    public event Action? LanguageApplied;
 
     public MainViewModel()
     {
@@ -128,7 +134,9 @@ public sealed class MainViewModel : ViewModelBase
         Announcer = new ScreenReaderAnnouncer { Enabled = SettingsService.Current.AnnounceProgressUpdates };
 
         LoadSettingsIntoProperties();
-        Loc.LoadLanguage(SettingsService.Current.Language);
+        var normalizedLang = LocalizationService.NormalizeLanguageCode(SettingsService.Current.Language);
+        _selectedLanguageCode = normalizedLang;
+        Loc.LoadLanguage(normalizedLang);
 
         Queue.AnnouncementRequested += (msg, assertive) =>
         {
@@ -149,7 +157,7 @@ public sealed class MainViewModel : ViewModelBase
             RunOnUi(() =>
             {
                 LoadCatalogData();
-                StatusBarText = $"Katalog osvežen ({TotalCatalogCount:N0} programa).";
+                StatusBarText = Loc.Format("Catalog.Refreshed", TotalCatalogCount);
             });
         };
 
@@ -274,6 +282,15 @@ public sealed class MainViewModel : ViewModelBase
                 ExecuteCatalogQuery(announce: false);
         }
     }
+    public string SelectedCatalogStatusFilter
+    {
+        get => _selectedCatalogStatusFilter;
+        set
+        {
+            if (SetProperty(ref _selectedCatalogStatusFilter, value))
+                ExecuteCatalogQuery(announce: true);
+        }
+    }
     public string CatalogShowingText { get => _catalogShowingText; set => SetProperty(ref _catalogShowingText, value); }
     public bool CanLoadMoreCatalog { get => _canLoadMoreCatalog; set => SetProperty(ref _canLoadMoreCatalog, value); }
     public AppPackage? SelectedCatalogApp { get => _selectedCatalogApp; set => SetProperty(ref _selectedCatalogApp, value); }
@@ -296,6 +313,33 @@ public sealed class MainViewModel : ViewModelBase
                 LoadSelectedCategoryApps(announce: false);
         }
     }
+    public string SelectedCategorySortMode
+    {
+        get => _selectedCategorySortMode;
+        set
+        {
+            if (SetProperty(ref _selectedCategorySortMode, value))
+                ResortBrowseCategories();
+        }
+    }
+    public string SelectedCategoryAppsSortMode
+    {
+        get => _selectedCategoryAppsSortMode;
+        set
+        {
+            if (SetProperty(ref _selectedCategoryAppsSortMode, value))
+                LoadSelectedCategoryApps(announce: false);
+        }
+    }
+    public bool CategoryInstalledOnly
+    {
+        get => _categoryInstalledOnly;
+        set
+        {
+            if (SetProperty(ref _categoryInstalledOnly, value))
+                LoadSelectedCategoryApps(announce: true);
+        }
+    }
     public string CategoryAppsHeader { get => _categoryAppsHeader; set => SetProperty(ref _categoryAppsHeader, value); }
     public AppPackage? SelectedCategoryApp { get => _selectedCategoryApp; set => SetProperty(ref _selectedCategoryApp, value); }
 
@@ -308,6 +352,7 @@ public sealed class MainViewModel : ViewModelBase
                 ApplyInstalledFilter();
         }
     }
+    public string InstalledCountDisplay { get => _installedCountDisplay; set => SetProperty(ref _installedCountDisplay, value); }
     public InstalledApp? SelectedInstalledApp { get => _selectedInstalledApp; set => SetProperty(ref _selectedInstalledApp, value); }
 
     public UpdatableApp? SelectedUpdatableApp { get => _selectedUpdatableApp; set => SetProperty(ref _selectedUpdatableApp, value); }
@@ -360,7 +405,7 @@ public sealed class MainViewModel : ViewModelBase
 
         IsLoading = false;
         StatusBarText = $"{Loc["Common.Ready"]} {TotalCatalogCount:N0} {Loc["Common.ProgramsCountSuffix"]}.";
-        Announcer.Announce($"{Loc["App.Title"]}. {TotalCatalogCount:N0} {Loc["Common.ProgramsCountSuffix"]} u katalogu. {InstalledCount} instalirano.");
+        Announcer.Announce(Loc.Format("Msg.StartupSummary", Loc["App.Title"], TotalCatalogCount, InstalledCount));
 
         _ = CheckForAppUpdateInBackgroundAsync();
     }
@@ -401,14 +446,20 @@ public sealed class MainViewModel : ViewModelBase
         TotalCatalogCount = CatalogDb.TotalCatalogCount;
         CatalogInfoText = Loc.Format("Settings.CatalogInfo", TotalCatalogCount, CatalogDb.LastBuiltUtc);
 
+        var savedCategoryId = _selectedCatalogCategoryId;
+        var savedBrowseCategoryId = SelectedCategory?.Id;
+
         var cats = CatalogDb.GetCategories();
         Categories.Clear();
-        BrowseCategories.Clear();
         foreach (var c in cats)
-        {
             Categories.Add(c);
-            if (c.Id != "all")
-                BrowseCategories.Add(c);
+
+        ResortBrowseCategories(cats.Where(c => c.Id != "all"));
+
+        if (!string.IsNullOrWhiteSpace(savedCategoryId))
+        {
+            _selectedCatalogCategoryId = savedCategoryId;
+            OnPropertyChanged(nameof(SelectedCatalogCategoryId));
         }
 
         var featured = CatalogDb.GetFeaturedPackages(45);
@@ -421,32 +472,97 @@ public sealed class MainViewModel : ViewModelBase
 
         ExecuteCatalogQuery(announce: false);
 
-        if (SelectedCategory == null && BrowseCategories.Count > 0)
-            SelectedCategory = BrowseCategories[0];
-        else if (SelectedCategory != null)
+        if (!string.IsNullOrWhiteSpace(savedBrowseCategoryId))
         {
-            var refreshed = BrowseCategories.FirstOrDefault(c => c.Id == SelectedCategory.Id);
-            if (refreshed != null)
-                SelectedCategory = refreshed;
+            var refreshed = BrowseCategories.FirstOrDefault(c => c.Id == savedBrowseCategoryId);
+            SelectedCategory = refreshed ?? BrowseCategories.FirstOrDefault();
+        }
+        else if (BrowseCategories.Count > 0)
+        {
+            SelectedCategory = BrowseCategories[0];
+        }
+    }
+
+    private void ResortBrowseCategories(IEnumerable<CategoryInfo>? source = null)
+    {
+        var items = (source ?? BrowseCategories.ToList()).ToList();
+        var currentId = SelectedCategory?.Id;
+
+        IEnumerable<CategoryInfo> ordered = SelectedCategorySortMode switch
+        {
+            "count_desc" => items.OrderByDescending(c => c.Count).ThenBy(c => c.DisplayName, StringComparer.CurrentCultureIgnoreCase),
+            "name_asc" => items.OrderBy(c => c.DisplayName, StringComparer.CurrentCultureIgnoreCase),
+            _ => items.OrderBy(c =>
+            {
+                var idx = -1;
+                for (int i = 0; i < CategoryClassifier.OrderedCategoryIds.Count; i++)
+                {
+                    if (CategoryClassifier.OrderedCategoryIds[i].Equals(c.Id, StringComparison.OrdinalIgnoreCase))
+                    {
+                        idx = i;
+                        break;
+                    }
+                }
+                return idx < 0 ? int.MaxValue : idx;
+            })
+        };
+
+        var orderedList = ordered.ToList();
+        BrowseCategories.Clear();
+        foreach (var c in orderedList)
+            BrowseCategories.Add(c);
+
+        if (!string.IsNullOrWhiteSpace(currentId))
+        {
+            var match = BrowseCategories.FirstOrDefault(c => c.Id == currentId);
+            if (match != null && !ReferenceEquals(match, SelectedCategory))
+                SelectedCategory = match;
         }
     }
 
     public void ExecuteCatalogQuery(bool announce)
     {
+        var statusFilter = SelectedCatalogStatusFilter ?? "all";
+        var queryLimit = statusFilter == "all" ? _catalogCurrentLimit : Math.Max(TotalCatalogCount, 20000);
+
         var result = CatalogDb.QueryPackages(
             CatalogSearchText,
             SelectedCatalogCategoryId,
             SelectedSortMode,
-            _catalogCurrentLimit,
+            queryLimit,
             0);
 
-        _catalogTotalMatches = result.TotalMatches;
-        CatalogApps.Clear();
-        foreach (var item in result.Items)
+        var filtered = new List<AppPackage>(Math.Min(result.Items.Count, _catalogCurrentLimit));
+        int totalMatches;
+
+        if (statusFilter == "all")
         {
-            ApplyInstalledStatusToPackage(item);
-            CatalogApps.Add(item);
+            foreach (var item in result.Items)
+            {
+                ApplyInstalledStatusToPackage(item);
+                filtered.Add(item);
+            }
+            totalMatches = result.TotalMatches;
         }
+        else
+        {
+            var allStatusMatched = new List<AppPackage>();
+            foreach (var item in result.Items)
+            {
+                ApplyInstalledStatusToPackage(item);
+                if (statusFilter == "installed" && item.IsInstalled)
+                    allStatusMatched.Add(item);
+                else if (statusFilter == "updates" && item.HasUpdate)
+                    allStatusMatched.Add(item);
+            }
+            totalMatches = allStatusMatched.Count;
+            filtered.AddRange(allStatusMatched.Take(_catalogCurrentLimit));
+        }
+
+        _catalogTotalMatches = totalMatches;
+        CatalogApps.Clear();
+        foreach (var item in filtered)
+            CatalogApps.Add(item);
 
         CanLoadMoreCatalog = CatalogApps.Count < _catalogTotalMatches;
         CatalogShowingText = Loc.Format("Catalog.ShowingCount", CatalogApps.Count, _catalogTotalMatches, result.TotalCatalogCount);
@@ -469,20 +585,20 @@ public sealed class MainViewModel : ViewModelBase
     {
         if (string.IsNullOrWhiteSpace(CatalogSearchText))
         {
-            StatusBarText = "Unesite pojam za pretragu pre pokretanja WinGet pretrage uživo.";
+            StatusBarText = Loc["Catalog.LiveSearchEmpty"];
             Announcer.Announce(StatusBarText, true);
             return;
         }
 
         if (!IsWinGetAvailable)
         {
-            StatusBarText = "WinGet nije instaliran. Koristi se lokalni katalog od preko 17.000 programa.";
+            StatusBarText = Loc["Catalog.LiveSearchNoWinGet"];
             Announcer.Announce(StatusBarText, true);
             return;
         }
 
         IsLoading = true;
-        StatusBarText = $"Pretraga uživo preko WinGet-a za '{CatalogSearchText}'...";
+        StatusBarText = Loc.Format("Catalog.LiveSearchRunning", CatalogSearchText);
         Announcer.Announce(StatusBarText);
 
         try
@@ -496,14 +612,14 @@ public sealed class MainViewModel : ViewModelBase
             }
             _catalogTotalMatches = live.Count;
             CanLoadMoreCatalog = false;
-            CatalogShowingText = $"WinGet uživo: pronađeno {live.Count:N0} programa za '{CatalogSearchText}'.";
+            CatalogShowingText = Loc.Format("Catalog.LiveSearchResult", live.Count, CatalogSearchText);
             StatusBarText = CatalogShowingText;
             Announcer.Announce(CatalogShowingText);
         }
         catch (Exception ex)
         {
             Logger.Error("Greška u WinGet pretrazi uživo.", ex);
-            StatusBarText = $"Greška u pretrazi uživo: {ex.Message}";
+            StatusBarText = Loc.Format("Catalog.LiveSearchError", ex.Message);
             Announcer.Announce(StatusBarText, true);
         }
         finally
@@ -516,21 +632,28 @@ public sealed class MainViewModel : ViewModelBase
     {
         if (SelectedCategory == null) return;
 
+        var limit = CategoryInstalledOnly ? Math.Max(SelectedCategory.Count, 5000) : 500;
         var res = CatalogDb.QueryPackages(
             CategoryFilterText,
             SelectedCategory.Id,
-            "relevance",
-            500,
+            SelectedCategoryAppsSortMode,
+            limit,
             0);
 
         CategoryApps.Clear();
+        int matchCount = 0;
         foreach (var item in res.Items)
         {
             ApplyInstalledStatusToPackage(item);
-            CategoryApps.Add(item);
+            if (CategoryInstalledOnly && !item.IsInstalled)
+                continue;
+            matchCount++;
+            if (CategoryApps.Count < 500)
+                CategoryApps.Add(item);
         }
 
-        CategoryAppsHeader = Loc.Format("Categories.AppsInCategory", SelectedCategory.DisplayName, res.TotalMatches);
+        var displayCount = CategoryInstalledOnly ? matchCount : res.TotalMatches;
+        CategoryAppsHeader = Loc.Format("Categories.AppsInCategory", SelectedCategory.DisplayName, displayCount);
         if (announce)
             Announcer.Announce(CategoryAppsHeader);
     }
@@ -575,7 +698,7 @@ public sealed class MainViewModel : ViewModelBase
         catch (Exception ex)
         {
             Logger.Error("Greška pri osvežavanju instaliranih programa.", ex);
-            StatusBarText = $"Greška: {ex.Message}";
+            StatusBarText = Loc.Format("Msg.ErrorPrefix", ex.Message);
             if (announce) Announcer.Announce(StatusBarText, true);
         }
         finally
@@ -653,6 +776,10 @@ public sealed class MainViewModel : ViewModelBase
                 InstalledApps.Add(app);
             }
         }
+
+        InstalledCountDisplay = string.IsNullOrWhiteSpace(filter)
+            ? Loc.Format("Installed.Count", _allInstalledApps.Count)
+            : Loc.Format("Installed.ShowingFiltered", InstalledApps.Count, _allInstalledApps.Count);
     }
 
     private void RefreshPackageStatusBadges()
@@ -789,7 +916,7 @@ public sealed class MainViewModel : ViewModelBase
         {
             Kind = OperationKind.CatalogRefresh,
             TargetId = "winget-source2",
-            TargetName = "Microsoft WinGet Katalog"
+            TargetName = Loc["Catalog.WinGetCatalogTarget"]
         });
     }
 
@@ -826,12 +953,25 @@ public sealed class MainViewModel : ViewModelBase
         return filePath;
     }
 
+    public void DetectAndSelectSystemLanguage()
+    {
+        var detected = LocalizationService.DetectSystemLanguageCode();
+        SelectedLanguageCode = detected;
+        var displayName = Loc.GetLanguageDisplayName(detected);
+        var msg = Loc.Format("Settings.LanguageDetected", displayName);
+        StatusBarText = msg;
+        Announcer.Announce(msg);
+    }
+
     public void SaveSettings()
     {
         var s = SettingsService.Current;
-        var langChanged = !string.Equals(s.Language, SelectedLanguageCode, StringComparison.OrdinalIgnoreCase);
+        var normalizedLang = LocalizationService.NormalizeLanguageCode(SelectedLanguageCode);
+        SelectedLanguageCode = normalizedLang;
+        var langChanged = !string.Equals(s.Language, normalizedLang, StringComparison.OrdinalIgnoreCase)
+                          || !string.Equals(Loc.CurrentLanguage, normalizedLang, StringComparison.OrdinalIgnoreCase);
 
-        s.Language = SelectedLanguageCode;
+        s.Language = normalizedLang;
         s.FontScale = SelectedFontScale;
         s.SilentInstall = SilentInstall;
         s.InstallScope = SelectedInstallScope;
@@ -846,8 +986,17 @@ public sealed class MainViewModel : ViewModelBase
 
         if (langChanged)
         {
-            Loc.LoadLanguage(SelectedLanguageCode);
+            Loc.LoadLanguage(normalizedLang);
             LoadCatalogData();
+
+            foreach (var p in FeaturedApps) p.RefreshLocalizedProperties();
+            foreach (var p in CatalogApps) p.RefreshLocalizedProperties();
+            foreach (var p in CategoryApps) p.RefreshLocalizedProperties();
+            foreach (var a in _allInstalledApps) a.RefreshLocalizedProperties();
+            foreach (var u in UpdatableApps) u.RefreshLocalizedProperties();
+            foreach (var t in Tasks) t.RefreshLocalizedProperties();
+
+            ApplyInstalledFilter();
             OnPropertyChanged(nameof(RunModeDisplay));
             OnPropertyChanged(nameof(HomeCatalogCardAccessibleName));
             OnPropertyChanged(nameof(HomeInstalledCardAccessibleName));
@@ -859,11 +1008,15 @@ public sealed class MainViewModel : ViewModelBase
             UpdatesSummaryText = UpdatesCount > 0
                 ? Loc.Format("Updates.SummaryFound", UpdatesCount, InstalledCount, nowStr)
                 : Loc.Format("Updates.SummaryUpToDate", InstalledCount, nowStr);
+
+            LanguageApplied?.Invoke();
         }
 
-        StatusBarText = Loc["Settings.SavedMessage"];
+        StatusBarText = langChanged
+            ? Loc.Format("Settings.LanguageSaved", Loc.GetLanguageDisplayName(normalizedLang))
+            : Loc["Settings.SavedMessage"];
         Announcer.Announce(StatusBarText);
-        Logger.Info("Podešavanja sačuvana.");
+        Logger.Info($"Podešavanja sačuvana (jezik: {normalizedLang}).");
     }
 
     public void OpenLogsFolder()

@@ -128,6 +128,13 @@ public sealed class TaskQueueItem : INotifyPropertyChanged
 
     public string AccessibleSummary => $"{KindText}: {TargetName}, {StateText}. {StatusMessage}";
 
+    public void RefreshLocalizedProperties()
+    {
+        OnPropertyChanged(nameof(KindText));
+        OnPropertyChanged(nameof(StateText));
+        OnPropertyChanged(nameof(AccessibleSummary));
+    }
+
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private void OnPropertyChanged([CallerMemberName] string? name = null)

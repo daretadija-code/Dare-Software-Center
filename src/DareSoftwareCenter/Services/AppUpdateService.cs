@@ -59,7 +59,7 @@ public sealed class AppUpdateInstallResult
 /// </summary>
 public sealed class AppUpdateService : IDisposable
 {
-    public const string AppVersion = "2.2";
+    public const string AppVersion = "3.2";
     public const string RepoOwner = "daretadija-code";
     public const string RepoName = "Dare-Software-Center";
     public const string OfficialRepoUrl = "https://github.com/daretadija-code/Dare-Software-Center";
@@ -223,7 +223,7 @@ public sealed class AppUpdateService : IDisposable
                 {
                     Success = false,
                     CurrentVersion = CurrentVersion,
-                    ErrorMessage = apiError ?? "Nije moguće učitati informacije o najnovijoj verziji sa GitHub-a."
+                    ErrorMessage = apiError ?? Localization.LocalizationService.Instance["AppUpdate.FetchFailed"]
                 };
             }
 
@@ -443,7 +443,7 @@ public sealed class AppUpdateService : IDisposable
             return new AppUpdateDownloadResult
             {
                 Success = false,
-                ErrorMessage = "Adresa za preuzimanje nije sa zvaničnog GitHub repozitorijuma Dare Software Center."
+                ErrorMessage = Localization.LocalizationService.Instance["AppUpdate.UntrustedUrl"]
             };
         }
 
@@ -498,7 +498,7 @@ public sealed class AppUpdateService : IDisposable
                     {
                         Success = false,
                         ComputedSha256 = computedSha,
-                        ErrorMessage = "SHA-256 bezbednosna provera preuzetog fajla nije uspela. Ažuriranje je prekinuto radi zaštite."
+                        ErrorMessage = Localization.LocalizationService.Instance["AppUpdate.Sha256Mismatch"]
                     };
                 }
                 verified = true;
@@ -558,7 +558,7 @@ public sealed class AppUpdateService : IDisposable
         try
         {
             if (!File.Exists(downloadedFilePath))
-                return new AppUpdateInstallResult { Success = false, ErrorMessage = "Preuzeti fajl ažuriranja ne postoji." };
+                return new AppUpdateInstallResult { Success = false, ErrorMessage = Localization.LocalizationService.Instance["AppUpdate.FileMissing"] };
 
             if (release.IsPortablePackage || downloadedFilePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
             {
@@ -577,7 +577,11 @@ public sealed class AppUpdateService : IDisposable
     private AppUpdateInstallResult LaunchSilentSetupUpdate(string setupExePath, string languageCode)
     {
         var installDir = _paths.BaseDirectory.TrimEnd('\\');
-        var innoLang = languageCode.StartsWith("en", StringComparison.OrdinalIgnoreCase) ? "english" : "serbian";
+        var innoLang = languageCode.StartsWith("sr", StringComparison.OrdinalIgnoreCase)
+                       || languageCode.Equals("hr", StringComparison.OrdinalIgnoreCase)
+                       || languageCode.Equals("bs", StringComparison.OrdinalIgnoreCase)
+            ? "serbian"
+            : "english";
         var exeToRestart = Path.Combine(installDir, "DareSoftwareCenter.exe");
         var currentPid = Environment.ProcessId;
         var helperScript = Path.Combine(Path.GetTempPath(), $"dsc_update_setup_{Guid.NewGuid():N}.ps1");
@@ -626,7 +630,7 @@ Remove-Item -LiteralPath $MyInvocation.MyCommand.Path -Force -ErrorAction Silent
             return new AppUpdateInstallResult
             {
                 Success = false,
-                ErrorMessage = "Preuzeta Portable ZIP arhiva ne sadrži DareSoftwareCenter.exe."
+                ErrorMessage = Localization.LocalizationService.Instance["AppUpdate.PortableMissingExe"]
             };
         }
 

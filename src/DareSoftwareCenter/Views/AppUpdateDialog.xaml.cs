@@ -1,7 +1,6 @@
-using System.Diagnostics;
 using System.Text;
 using System.Windows;
-using System.Windows.Automation.Peers;
+using System.Windows.Automation;
 using System.Windows.Input;
 using DareSoftwareCenter.Localization;
 using DareSoftwareCenter.Services;
@@ -22,12 +21,26 @@ public partial class AppUpdateDialog : Window
         _vm = vm;
         var loc = LocalizationService.Instance;
 
+        FlowDirection = loc.CurrentFlowDirection;
+        FontFamily = loc.CurrentFontFamily;
+        Language = loc.CurrentXmlLanguage;
+        FontSize = Math.Clamp(14.0 * _vm.SelectedFontScale, 12.0, 22.0);
+
         Title = loc["AppUpdate.Title"];
         HeadingText.Text = loc["AppUpdate.Title"];
         InstallUpdateBtn.Content = loc["AppUpdate.BtnDownloadInstall"];
         CheckNowBtn.Content = loc["AppUpdate.BtnCheckNow"];
         ManualDownloadBtn.Content = loc["AppUpdate.BtnManualDownload"];
         CloseBtn.Content = loc["Common.Close"];
+
+        AutomationProperties.SetName(this, loc["A11y.AppUpdateDialog"]);
+        AutomationProperties.SetName(ReleaseNotesBox, loc["A11y.ReleaseNotesBox"]);
+        AutomationProperties.SetHelpText(ReleaseNotesBox, loc["A11y.ReleaseNotesHelp"]);
+        AutomationProperties.SetName(DownloadProgressBar, loc["A11y.DownloadProgress"]);
+        AutomationProperties.SetName(InstallUpdateBtn, loc["AppUpdate.BtnDownloadInstall"]);
+        AutomationProperties.SetName(CheckNowBtn, loc["AppUpdate.BtnCheckNow"]);
+        AutomationProperties.SetName(ManualDownloadBtn, loc["AppUpdate.BtnManualDownload"]);
+        AutomationProperties.SetName(CloseBtn, loc["Common.Close"]);
 
         var modeLabel = _vm.Paths.IsPortable ? loc["Settings.ModePortable"] : loc["Settings.ModeInstalled"];
         VersionSummaryText.Text = loc.Format("AppUpdate.CurrentSummary", _vm.AppUpdater.CurrentVersion, modeLabel);
@@ -83,16 +96,16 @@ public partial class AppUpdateDialog : Window
             Announce(msg);
 
             sb.AppendLine(msg);
-            sb.AppendLine($"Izdanje: {rel.ReleaseName}");
+            sb.AppendLine(loc.Format("AppUpdate.ReleaseLabel", rel.ReleaseName));
             if (rel.PublishedAtUtc.HasValue)
-                sb.AppendLine($"Objavljeno: {rel.PublishedAtUtc.Value.ToLocalTime():dd.MM.yyyy. HH:mm}");
-            sb.AppendLine($"Paket: {(rel.IsPortablePackage ? "Portable ZIP" : "Setup EXE")} ({rel.PackageFileName})");
+                sb.AppendLine(loc.Format("AppUpdate.PublishedLabel", rel.PublishedAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy. HH:mm")));
+            sb.AppendLine(loc.Format("AppUpdate.PackageLabel", rel.IsPortablePackage ? "Portable ZIP" : "Setup EXE", rel.PackageFileName));
             if (rel.PackageSizeBytes > 0)
-                sb.AppendLine($"Veličina: {rel.PackageSizeBytes / (1024.0 * 1024.0):F2} MB");
+                sb.AppendLine(loc.Format("AppUpdate.SizeLabel", rel.PackageSizeBytes / (1024.0 * 1024.0)));
             if (!string.IsNullOrWhiteSpace(rel.ExpectedSha256))
-                sb.AppendLine($"SHA-256 provera: aktivna ({rel.ExpectedSha256[..16]}...)");
+                sb.AppendLine(loc.Format("AppUpdate.Sha256Active", rel.ExpectedSha256[..Math.Min(16, rel.ExpectedSha256.Length)]));
             sb.AppendLine();
-            sb.AppendLine("=== Šta je novo ===");
+            sb.AppendLine(loc["AppUpdate.WhatsNewHeading"]);
             sb.AppendLine(string.IsNullOrWhiteSpace(rel.ReleaseNotes) ? "-" : rel.ReleaseNotes.Trim());
 
             ReleaseNotesBox.Text = sb.ToString();
@@ -109,11 +122,11 @@ public partial class AppUpdateDialog : Window
             sb.AppendLine(msg);
             if (rel is not null)
             {
-                sb.AppendLine($"Najnovija objavljena verzija na GitHub-u: {rel.Version}");
+                sb.AppendLine(loc.Format("AppUpdate.LatestOnGitHub", rel.Version));
                 if (rel.PublishedAtUtc.HasValue)
-                    sb.AppendLine($"Datum objave: {rel.PublishedAtUtc.Value.ToLocalTime():dd.MM.yyyy.}");
+                    sb.AppendLine(loc.Format("AppUpdate.PublishDateLabel", rel.PublishedAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy.")));
             }
-            sb.AppendLine($"Zvanični repozitorijum: {AppUpdateService.OfficialRepoUrl}");
+            sb.AppendLine(loc.Format("AppUpdate.OfficialRepoLabel", AppUpdateService.OfficialRepoUrl));
             ReleaseNotesBox.Text = sb.ToString();
             InstallUpdateBtn.IsEnabled = false;
         }
@@ -164,7 +177,7 @@ public partial class AppUpdateDialog : Window
             _isDownloading = false;
             InstallUpdateBtn.IsEnabled = true;
             CheckNowBtn.IsEnabled = true;
-            MessageBox.Show(this, install.ErrorMessage ?? "Greška pri pokretanju ažuriranja.", loc["App.Title"], MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this, install.ErrorMessage ?? loc["AppUpdate.LaunchError"], loc["App.Title"], MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
 

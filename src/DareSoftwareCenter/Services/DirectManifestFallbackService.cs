@@ -284,7 +284,7 @@ public sealed class DirectManifestFallbackService
             Description = ReadYamlScalar(localeYaml, "Description"),
             InstallerType = ReadYamlScalar(installerYaml, "InstallerType"),
             SilentSwitches = ReadYamlScalar(installerYaml, "Silent"),
-            SourceNote = "Zvanični Microsoft WinGet repozitorijum (winget-pkgs)"
+            SourceNote = Localization.LocalizationService.Instance["Details.WinGetPkgsSource"]
         };
 
         if (string.IsNullOrWhiteSpace(details.Homepage))

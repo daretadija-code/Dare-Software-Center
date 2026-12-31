@@ -18,9 +18,10 @@ public partial class App : Application
 
         DispatcherUnhandledException += (_, args) =>
         {
+            var loc = Localization.LocalizationService.Instance;
             MessageBox.Show(
-                $"Došlo je do neočekivane greške:\n{args.Exception.Message}",
-                "Dare Software Center 2.2",
+                loc.Format("Msg.UnexpectedError", args.Exception.Message),
+                loc["App.Title"],
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             args.Handled = true;

@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using System.Windows;
-using System.Windows.Automation.Peers;
+using System.Windows.Automation;
 using System.Windows.Input;
 using DareSoftwareCenter.Localization;
 using DareSoftwareCenter.ViewModels;
@@ -18,6 +18,11 @@ public partial class WinGetSetupDialog : Window
         _vm = vm;
         var loc = LocalizationService.Instance;
 
+        FlowDirection = loc.CurrentFlowDirection;
+        FontFamily = loc.CurrentFontFamily;
+        Language = loc.CurrentXmlLanguage;
+        FontSize = Math.Clamp(14.0 * _vm.SelectedFontScale, 12.0, 22.0);
+
         Title = loc["WinGetDialog.Title"];
         HeadingText.Text = loc["WinGetDialog.Title"];
         DescriptionText.Text = loc["WinGetDialog.Description"];
@@ -25,6 +30,13 @@ public partial class WinGetSetupDialog : Window
         StoreBtn.Content = loc["WinGetDialog.BtnOpenStore"];
         RecheckBtn.Content = loc["WinGetDialog.BtnRecheck"];
         CloseBtn.Content = loc["Common.Close"];
+
+        AutomationProperties.SetName(this, loc["A11y.WinGetDialog"]);
+        AutomationProperties.SetName(StatusBox, loc["A11y.WinGetStatusBox"]);
+        AutomationProperties.SetName(InstallBtn, loc["WinGetDialog.BtnInstall"]);
+        AutomationProperties.SetName(StoreBtn, loc["WinGetDialog.BtnOpenStore"]);
+        AutomationProperties.SetName(RecheckBtn, loc["WinGetDialog.BtnRecheck"]);
+        AutomationProperties.SetName(CloseBtn, loc["Common.Close"]);
 
         Loaded += async (_, _) =>
         {
@@ -35,18 +47,19 @@ public partial class WinGetSetupDialog : Window
 
     private async Task RefreshStatusAsync()
     {
+        var loc = LocalizationService.Instance;
         var status = await _vm.WinGet.CheckAvailabilityAsync();
         var sb = new StringBuilder();
-        sb.AppendLine($"Dostupnost WinGet-a: {(status.IsAvailable ? "DA (aktivan)" : "NE (nije instaliran)")}");
+        sb.AppendLine($"{loc["WinGetDialog.AvailabilityLabel"]} {(status.IsAvailable ? loc["WinGetDialog.AvailableYes"] : loc["WinGetDialog.AvailableNo"])}");
         if (!string.IsNullOrWhiteSpace(status.Version))
-            sb.AppendLine($"Verzija: {status.Version}");
+            sb.AppendLine($"{loc["WinGetDialog.VersionLabel"]} {status.Version}");
         if (!string.IsNullOrWhiteSpace(status.ExecutablePath))
-            sb.AppendLine($"Putanja: {status.ExecutablePath}");
-        sb.AppendLine($"Dijagnostika: {status.DiagnosticMessage}");
+            sb.AppendLine($"{loc["WinGetDialog.PathLabel"]} {status.ExecutablePath}");
+        sb.AppendLine($"{loc["WinGetDialog.DiagnosticsLabel"]} {status.DiagnosticMessage}");
         sb.AppendLine();
         sb.AppendLine(status.IsAvailable
-            ? "Sve WinGet funkcije (instalacija, ažuriranje, deinstalacija i pretraga uživo) su aktivne."
-            : "Aktivan je rezervni režim: kompletan katalog od preko 17.000 programa, Windows Registry lista instaliranih programa i direktno preuzimanje zvaničnih instalera rade normalno. Za najbrže instalacije i automatska ažuriranja kliknite na dugme za instalaciju WinGet-a.");
+            ? loc["WinGetDialog.ActiveNotice"]
+            : loc["WinGetDialog.FallbackNotice"]);
 
         StatusBox.Text = sb.ToString();
         Services.ScreenReaderAnnouncer.AnnounceOnElement(StatusBox, status.DiagnosticMessage);

@@ -1,5 +1,23 @@
 # Istorija izmena (Changelog) — Dare Software Center
 
+## [3.2] — 2026-12-30
+
+### Novo i unapređeno u verziji 3.2
+- **Potpuna podrška za svih 27 jezika** (usklađeno 1:1 sa Windows aplikacijom **Dare World Radio**):
+  - Dodati kompletni prevodi (`Strings.<kod>.json`, po 369 lokalizovanih ključeva po jeziku) za: `en` (English), `sr-Latn` (Srpski - latinica), `sr-Cyrl` (Српски - ћирилица), `de` (Deutsch), `fr` (Français), `es` (Español), `it` (Italiano), `ru` (Русский), `hr` (Hrvatski), `bs` (Bosanski), `sl` (Slovenščina), `mk` (Македонски), `sv` (Svenska), `nl` (Nederlands), `cs` (Čeština), `hu` (Magyar), `uk` (Українська), `zh-CN` (中文), `ar` (العربية), `ja` (日本語), `pt` (Português), `pl` (Polski), `tr` (Türkçe), `bg` (Български), `ro` (Română), `el` (Ελληνικά) i `sq` (Shqip).
+  - Uklonjeni svi neprevedeni/tvrdo kodirani srpski i engleski tekstovi iz XAML prikaza, svih dijaloga (*Detalji programa*, *Automatsko ažuriranje*, *Statistika preuzimanja*, *WinGet podešavanje*), modela, servisa, poruka grešaka, izveštaja i `AutomationProperties.Name` / `HelpText` opisa za NVDA i JAWS.
+  - Dodata puna **RTL (zdesna nalevo)** podrška za arapski jezik, prilagođeni fontovi za kineski (`Microsoft YaHei UI`) i japanski (`Yu Gothic UI`), kao i `XmlLanguage` za pravilno izgovaranje u čitačima ekrana.
+  - Dodato dugme **Prepoznaj jezik Windows-a** u podešavanjima, pamćenje izbora jezika između pokretanja i trenutno osvežavanje svih lista i kontrola pri promeni jezika bez ponovnog pokretanja aplikacije.
+- **Bolja organizacija kategorija i filtriranje**:
+  - Stranica **Kategorije**: sortiranje kategorija (*Podrazumevani redosled*, *Najviše programa prvo*, *Abecedno*), sortiranje programa unutar kategorije, opcija *Samo instalirani*, dugme *Očisti* i skok tasterom `Enter` direktno na listu programa izabrane kategorije.
+  - Stranica **Katalog**: dodat filter po statusu instalacije (*Svi programi*, *Samo instalirani*, *Sa ažuriranjem*).
+  - Stranica **Instalirani**: dodat prikaz broja filtriranih u odnosu na ukupan broj instaliranih programa i dugme *Očisti*.
+- **Unapređenja pristupačnosti (NVDA i JAWS) i ispravke**:
+  - Izabrana veličina fonta (100% / 115% / 130%) sada se automatski primenjuje i na sve sekundarne dijaloge.
+  - Dodata prečica `Ctrl+C` za brzo kopiranje ID-a paketa iz svih listi i `Ctrl+S` za čuvanje podešavanja.
+  - Popravljeno osvežavanje lokalizovanih kolona i `ComboBox` prikaza pri promeni jezika uživo, kao i lokalizovan sažetak programa (`DisplaySummary`) kako srpski opisi iz baze ne bi ostajali vidljivi kada je izabran drugi jezik.
+  - Prošireni automatizovani testovi za proveru svih 27 jezika, podudarnosti ključeva i formata, RTL podrške, detekcije jezika sistema i čuvanja podešavanja.
+
 ## [2.2] — 2026-12-29
 
 ### Novo i unapređeno u verziji 2.2
@@ -16,7 +34,7 @@
   - Automatsko bezbedno ažuriranje i za programe koji nisu praćeni direktno kroz `winget upgrade` (zvanični WinGet `--exact` ili direktno preuzimanje zvaničnog manifesta uz strogi **HTTPS** i **SHA-256** verifikaciju).
 - **Potpuna pristupačnost za NVDA i JAWS**:
   - Unapređen `ScreenReaderAnnouncer` koji istovremeno šalje UIA `LiveRegionChanged` i Windows UIA `NotificationEvent` u glavnom prozoru i svim dijalozima za vrhunsku kompatibilnost sa **NVDA** i **JAWS** čitačima ekrana.
-  - Tastaturno fokusabilne statističke kartice, `AutomationProperties.AcceleratorKey`, `AutomationProperties.ItemStatus` za aktivnu stranicu menija, automatsko fokusiranje i selektovanje listi i osvežena dokumentacija prečica.
+  - Tastaturno fokusabilne statističke kartice, `AutomationProperties.AcceleratorKey`, `AutomationProperties.ItemStatus` za aktivnu stranicu navigacije, automatsko fokusiranje i selektovanje listi i osvežena dokumentacija prečica.
 
 ## [2.1] — 2026-12-28
 

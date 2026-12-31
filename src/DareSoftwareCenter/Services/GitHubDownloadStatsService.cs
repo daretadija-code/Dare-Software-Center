@@ -26,7 +26,7 @@ public sealed class ReleaseAssetDownloadInfo
     {
         ReleaseAssetKind.SetupExe => "Setup EXE",
         ReleaseAssetKind.PortableZip => "Portable ZIP",
-        _ => "Ostalo"
+        _ => Localization.LocalizationService.Instance["Stats.FileTypeOther"]
     };
 }
 
@@ -49,7 +49,13 @@ public sealed class ReleaseDownloadInfo
 
     [JsonIgnore]
     public string AccessibleSummary =>
-        $"Verzija {Version}, objavljeno {PublishedDateDisplay}, Setup EXE: {SetupDownloads:N0}, Portable ZIP: {PortableDownloads:N0}, ukupno preuzimanja: {TotalPackageDownloads:N0}.";
+        Localization.LocalizationService.Instance.Format(
+            "Stats.ReleaseAccessibleSummary",
+            Version,
+            PublishedDateDisplay,
+            SetupDownloads,
+            PortableDownloads,
+            TotalPackageDownloads);
 }
 
 public sealed class DownloadStatisticsSnapshot

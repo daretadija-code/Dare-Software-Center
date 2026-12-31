@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Text;
+using DareSoftwareCenter.Localization;
 
 namespace DareSoftwareCenter.Models;
 
@@ -70,10 +72,42 @@ public sealed class AppPackage : INotifyPropertyChanged
     {
         get
         {
-            var loc = Localization.LocalizationService.Instance;
+            var loc = LocalizationService.Instance;
             if (HasUpdate) return loc["Status.UpdateAvailable"];
             if (IsInstalled) return loc["Status.Installed"];
             return loc["Status.Available"];
+        }
+    }
+
+    /// <summary>
+    /// Returns a language-appropriate summary for the UI so Serbian database summaries
+    /// never leak into other languages when the user switches interface language.
+    /// </summary>
+    public string DisplaySummary
+    {
+        get
+        {
+            var loc = LocalizationService.Instance;
+            var lang = loc.CurrentLanguage;
+
+            if (lang.Equals("sr-Latn", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(Summary))
+                return Summary;
+
+            var catKey = $"Summary.Cat.{(string.IsNullOrWhiteSpace(CategoryId) ? "other" : CategoryId)}";
+            var catText = loc[catKey];
+            var pubPart = string.IsNullOrWhiteSpace(Publisher) || Publisher.Equals("Nepoznato", StringComparison.OrdinalIgnoreCase)
+                ? loc["Summary.OfficialPublisher"]
+                : Publisher;
+
+            if (!string.IsNullOrWhiteSpace(Tags))
+            {
+                var topTags = string.Join(", ",
+                    Tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(4));
+                if (!string.IsNullOrWhiteSpace(topTags))
+                    return loc.Format("Summary.WithTags", catText, pubPart, topTags);
+            }
+
+            return loc.Format("Summary.NoTags", catText, pubPart);
         }
     }
 
@@ -81,18 +115,22 @@ public sealed class AppPackage : INotifyPropertyChanged
     {
         get
         {
-            var loc = Localization.LocalizationService.Instance;
-            var pub = string.IsNullOrWhiteSpace(Publisher) ? loc["Common.Unknown"] : Publisher;
+            var loc = LocalizationService.Instance;
+            var pub = string.IsNullOrWhiteSpace(Publisher) || Publisher.Equals("Nepoznato", StringComparison.OrdinalIgnoreCase)
+                ? loc["Common.Unknown"]
+                : Publisher;
             var ver = string.IsNullOrWhiteSpace(LatestVersion) ? loc["Common.Unknown"] : LatestVersion;
-            var cat = string.IsNullOrWhiteSpace(CategoryName) ? CategoryId : CategoryName;
+            var cat = string.IsNullOrWhiteSpace(CategoryName) ? loc[$"Cat.{CategoryId}"] : CategoryName;
             return $"{Name}, {loc["Col.Version"]} {ver}, {loc["Col.Publisher"]} {pub}, {loc["Col.Category"]} {cat}, {loc["Col.Status"]} {StatusText}. ID: {Id}";
         }
     }
 
     public void RefreshLocalizedProperties()
     {
+        CategoryName = LocalizationService.Instance[$"Cat.{CategoryId}"];
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(CategoryName));
+        OnPropertyChanged(nameof(DisplaySummary));
         OnPropertyChanged(nameof(AccessibleSummary));
     }
 

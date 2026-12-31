@@ -146,7 +146,7 @@ public sealed class OperationQueueService
                             ct);
                         _catalogDb.ReloadMetadata();
                         success = cnt > 0;
-                        resultMessage = $"Katalog osvežen sa zvaničnog izvora ({cnt:N0} programa).";
+                        resultMessage = LocalizationService.Instance.Format("Queue.CatalogUpdated", cnt);
                         CatalogUpdated?.Invoke();
                         break;
 
@@ -351,7 +351,7 @@ public sealed class OperationQueueService
             return await _fallback.RunRegistryUninstallAsync(item.FallbackUninstallCommand, EmitOutput, ct);
         }
 
-        return (false, "Nije pronađena komanda za deinstalaciju ovog programa.");
+        return (false, LocalizationService.Instance["Queue.NoUninstallCommand"]);
     }
 
     private void EmitOutput(string line)

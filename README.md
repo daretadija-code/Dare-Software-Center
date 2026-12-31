@@ -1,56 +1,57 @@
-# Dare Software Center 2.2
+# Dare Software Center 3.2
 
 [![Latest Release](https://img.shields.io/github/v/release/daretadija-code/Dare-Software-Center?label=Najnovija%20verzija)](https://github.com/daretadija-code/Dare-Software-Center/releases/latest)
 [![Total Downloads](https://img.shields.io/github/downloads/daretadija-code/Dare-Software-Center/total?label=Ukupno%20preuzimanja)](https://github.com/daretadija-code/Dare-Software-Center/releases)
 [![License: GPL-3.0-only](https://img.shields.io/badge/Licenca-GNU%20GPL--3.0--only-blue.svg)](LICENSE)
 
-**Dare Software Center** je besplatan, pristupačan (**NVDA i JAWS**) Windows centar za pronalaženje, instaliranje, ažuriranje i deinstaliranje programa iz zvaničnih izvora.
+**Dare Software Center** je besplatan, višejezičan (**27 jezika**) i potpuno pristupačan (**NVDA i JAWS**) Windows centar za pronalaženje, instaliranje, ažuriranje i deinstaliranje programa iz zvaničnih izvora.
 
-- **Verzija:** 2.2
+- **Verzija:** 3.2
 - **Autor:** Darko Tadić
 - **Licenca:** GNU GPL-3.0-only (videti fajl `LICENSE`)
 - **Platforma:** Windows 10 / Windows 11 (64-bit, self-contained — ne zahteva zasebnu instalaciju .NET Runtime-a)
+- **Jezici:** 27 jezika (usklađeno 1:1 sa aplikacijom **Dare World Radio**)
 - **GitHub:** https://github.com/daretadija-code/Dare-Software-Center
 
 ---
 
-## Šta je novo u verziji 2.2
+## Šta je novo u verziji 3.2
 
-- **Značajno proširena baza programa za prepoznavanje i ažuriranje**:
-  - Ugrađena proširena baza od **210+ poznatih Windows programa** (uključujući **Mozilla Thunderbird**, Mozilla Thunderbird ESR, Firefox, VLC, 7-Zip, WinRAR, LibreOffice, NVDA, JAWS, Audacity, foobar2000, Notepad++, VS Code, GIMP, Inkscape, Blender, OBS Studio, Telegram, Discord, WhatsApp, Viber, KeePassXC, SumatraPDF, Total Commander, Everything, CrystalDiskInfo, HWiNFO i mnoge druge) + **305 istaknutih programa** u katalogu.
-  - Napredno unakrsno prepoznavanje instaliranih programa iz **Windows Registry-ja i WinGet-a** u odnosu na ceo zvanični katalog od **17.708 programa**, uključujući lokalizovane instalacije (npr. `Mozilla Thunderbird (x86 sr)`) koje sam `winget upgrade` često propušta.
-- **Novo dugme „Osveži listu“ u odeljku za ažuriranja**:
-  - Omogućava ručno ponovno skeniranje instaliranih programa i dostupnih ažuriranja u bilo kom trenutku, **bez ponovnog pokretanja aplikacije**, uz zaštitu od paralelnog pokretanja i jasne zvučne objave napretka i broja pronađenih ažuriranja.
-- **Unapređen i bezbedniji sistem za ažuriranje**:
-  - Za svaki prepoznati program jasno se prikazuju: **Naziv programa**, **Trenutna verzija**, **Dostupna verzija**, **Status**, **Izvor** i **ID paketa**.
-  - **Obavezna potvrda korisnika** pre pokretanja svakog pojedinačnog ili grupnog ažuriranja (i preko dugmeta i preko `Ctrl+U` / `Enter`).
-  - Ažuriranja se preuzimaju isključivo sa **zvaničnih i pouzdanih izvora** (zvanični Microsoft WinGet + strogi HTTPS + SHA-256 verifikacija u rezervnom režimu), uz automatsku podršku za ažuriranje starijih Registry instalacija.
-- **Potpuna pristupačnost za NVDA i JAWS**:
-  - Dvostruki UIA mehanizam obaveštavanja (`LiveRegionChanged` + Windows UIA `NotificationEvent`) za pouzdano čitanje najava i u **NVDA** i u **JAWS** čitaču ekrana.
-  - Tastaturno fokusabilne statističke kartice, `AutomationProperties.AcceleratorKey`, `AutomationProperties.ItemStatus` za aktivnu stranicu navigacije, automatsko selektovanje prve stavke liste, puna navigacija tastaturom (uključujući `F5` i `Ctrl+R`) i High Contrast podrška.
+- **Potpuna podrška i kompletna lokalizacija na 27 jezika** (identičan skup jezika kao u Windows aplikaciji **Dare World Radio**):
+  - `English`, `Srpski (latinica)`, `Српски (ћирилица)`, `Deutsch`, `Français`, `Español`, `Italiano`, `Русский`, `Hrvatski`, `Bosanski`, `Slovenščina`, `Македонски`, `Svenska`, `Nederlands`, `Čeština`, `Magyar`, `Українська`, `中文`, `العربية` (sa punom **RTL / zdesna nalevo** podrškom), `日本語`, `Português`, `Polski`, `Türkçe`, `Български`, `Română`, `Ελληνικά`, `Shqip`.
+  - Preveden apsolutno ceo interfejs: glavni meni, svih 7 stranica, svi sekundarni dijalozi (*Detalji programa*, *Ažuriranje programa*, *Statistika preuzimanja*, *Microsoft WinGet*), statusne i poruke potvrde, nazivi i opisi kategorija, izveštaji, kao i sva pristupačna imena i opisi za čitače ekrana (`AutomationProperties.Name` i `HelpText`).
+  - Pamćenje izabranog jezika između pokretanja aplikacije, trenutno prebacivanje bez ponovnog pokretanja i novo dugme **Prepoznaj jezik Windows-a** u podešavanjima.
+  - Automatsko prilagođavanje smera prikaza (**RTL** za arapski), pisma/fonta (`Microsoft YaHei UI` za kineski, `Yu Gothic UI` za japanski) i `XmlLanguage` atributa za pravilno čitanje u NVDA i JAWS čitačima ekrana.
+- **Bolja organizacija kategorija i filtriranje kataloga**:
+  - Na stranici **Kategorije** dodato je sortiranje kategorija (*Podrazumevani redosled*, *Najviše programa prvo*, *Abecedno*), sortiranje programa unutar kategorije, filter *Samo instalirani*, dugme *Očisti* i prelazak tasterom `Enter` sa kategorije direktno na njene programe.
+  - Na stranici **Katalog** dodat je filter po statusu instalacije (*Svi programi*, *Samo instalirani*, *Sa ažuriranjem*).
+  - Na stranici **Instalirani** dodat je jasan brojač filtriranih rezultata i dugme *Očisti*.
+- **Unapređena pristupačnost i ispravke**:
+  - Skaliranje teksta (`100% / 115% / 130%`) sada se primenjuje i na sve sekundarne dijaloge.
+  - Nove prečice: `Ctrl+C` za brzo kopiranje ID-a paketa iz bilo koje liste i `Ctrl+S` za čuvanje podešavanja.
+  - Očuvane su sve postojeće funkcionalnosti iz verzije 2.2 (17.708 programa u katalogu, proširena baza od 210+ programa za ažuriranje, dugme *Osveži listu*, rezervni režim bez WinGet-a, automatsko ažuriranje i GitHub statistika).
 
 ---
 
 ## Glavne mogućnosti
 
 1. **Katalog sa 17.708 stvarnih programa**
-   - Ugrađena lokalna SQLite baza (`Data\catalog.db`) izgrađena direktno iz zvaničnog Microsoft WinGet indeksa (`source2.msix`), sa brzim pretraživanjem po nazivu, ID-u paketa, izdavaču, oznakama i komandama.
-2. **11 kategorija sa stvarnim programima**
+   - Ugrađena lokalna SQLite baza (`Data\catalog.db`) izgrađena direktno iz zvaničnog Microsoft WinGet indeksa (`source2.msix`), sa brzim pretraživanjem po nazivu, ID-u paketa, izdavaču, oznakama i statusu instalacije.
+2. **11 kategorija sa naprednom organizacijom**
    - *Internet i pregledači*, *Multimedija i audio/video*, *Komunikacija i društvene mreže*, *Kancelarija i produktivnost*, *Razvoj i programiranje*, *Sistemski alati i održavanje*, *Bezbednost i privatnost*, *Grafika i dizajn*, *Pristupačnost i obrazovanje*, *Igre i zabava*, *Ostali programi*.
 3. **Rad i kada WinGet nije unapred instaliran**
    - Katalog, pretraga, kategorije, lista instaliranih programa i provera ažuriranja rade i bez WinGet-a.
    - Rezervni mehanizam preuzima zvanične WinGet manifeste (`microsoft/winget-pkgs`), proverava HTTPS i SHA-256 i pokreće zvaničan instaler, uz ugrađen dijalog za instalaciju Microsoft WinGet-a.
-4. **Instalirani programi bez dupliranja**
-   - Objedinjuje podatke iz WinGet-a i sve 4 grane Windows Uninstall Registry-ja (HKLM/HKCU 32-bit i 64-bit) bez duplikata.
+4. **Instalirani programi bez dupliranja i prošireno prepoznavanje ažuriranja**
+   - Objedinjuje podatke iz WinGet-a i sve 4 grane Windows Uninstall Registry-ja (HKLM/HKCU 32-bit i 64-bit) bez duplikata, uz proveru ažuriranja i za lokalizovane Registry instalacije.
 5. **Automatsko ažuriranje programa i ručno preuzimanje**
    - Automatska provera novih verzija **Dare Software Center-a** na GitHub Releases pri pokretanju i ručno jednim klikom, uz **SHA-256** verifikaciju i automatsko ažuriranje i za Setup EXE i za Portable ZIP.
-   - Ugrađeno dugme **Ručno preuzimanje (GitHub)** za direktno otvaranje stranice izdanja u pregledaču.
 6. **Statistika preuzimanja (GitHub)**
    - Ugrađen pregled ukupnog broja preuzimanja svih verzija (`Setup EXE` i `Portable ZIP` posebno i zbirno, bez pomoćnih fajlova) sa istorijom po verzijama i kopiranjem izveštaja.
 7. **Potpuna pristupačnost za slepe osobe (NVDA i JAWS)**
-   - Sve kontrole i stavke listi imaju jasna opisna imena (`AutomationProperties.Name`), UIA `Notification` i `LiveRegion` objave, potpuno upravljanje tastaturom, promenu veličine fonta i podršku za Windows High Contrast režim.
-8. **Višejezična podrška**
-   - Podrazumevani jezik je **srpski (latinica)**, uz uključen **engleski** jezik i jednostavan JSON format (`Localization\Strings.<kod>.json`) za dodavanje novih jezika.
+   - Sve kontrole i stavke listi imaju jasna lokalizovana opisna imena (`AutomationProperties.Name` i `HelpText`), UIA `Notification` i `LiveRegion` objave, potpuno upravljanje tastaturom, promenu veličine fonta i podršku za Windows High Contrast režim.
+8. **27 jezika interfejsa**
+   - Svih 27 jezika sa punim prevodom i trenutnim prebacivanjem u podešavanjima (`Localization\Strings.<kod>.json`).
 
 ---
 
@@ -58,8 +59,8 @@
 
 Posetite [stranicu najnovijeg izdanja](https://github.com/daretadija-code/Dare-Software-Center/releases/latest) i izaberite željenu verziju:
 
-1. **`Dare Software Center 2.2 Setup.exe`** — klasični Windows instalacioni program (Inno Setup), self-contained x64.
-2. **`Dare Software Center 2.2 Portable.zip`** — prenosiva verzija bez instalacije (`portable.flag`, podaci u `UserData\`), self-contained x64.
+1. **`Dare Software Center 3.2 Setup.exe`** — klasični Windows instalacioni program (Inno Setup), self-contained x64.
+2. **`Dare Software Center 3.2 Portable.zip`** — prenosiva verzija bez instalacije (`portable.flag`, podaci u `UserData\`), self-contained x64.
 
 ---
 
@@ -77,7 +78,9 @@ Posetite [stranicu najnovijeg izdanja](https://github.com/daretadija-code/Dare-S
 | `Ctrl+F` | Fokus na polje za pretragu |
 | `Ctrl+I` | Instalacija izabranog programa (uz potvrdu) |
 | `Ctrl+U` | Ažuriranje izabranog programa (na stranici Ažuriranja, uz potvrdu) |
-| `Enter` | Otvaranje detalja ili potvrda ažuriranja izabranog programa |
+| `Ctrl+C` | Kopiranje ID-a izabranog paketa |
+| `Ctrl+S` | Čuvanje podešavanja (na stranici Podešavanja) |
+| `Enter` | Otvaranje detalja, prelazak na programe kategorije ili potvrda ažuriranja |
 | `Delete` | Deinstalacija izabranog instaliranog programa (uz potvrdu) |
 | `F5` / `Ctrl+R` | Osvežavanje liste / aktivne stranice bez ponovnog pokretanja |
 | `F1` | Pomoć i pregled svih prečica |
