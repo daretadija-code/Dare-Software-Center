@@ -130,6 +130,8 @@ public partial class DownloadStatsDialog : Window
         sb.AppendLine($"  {loc["Stats.PortableDownloads"]}: {_snapshot.PortableZipDownloads:N0}");
         sb.AppendLine(loc.Format("Stats.ReportLatestFormat", _snapshot.LatestVersion, _snapshot.LatestVersionDownloads));
         sb.AppendLine();
+        sb.AppendLine(loc["Stats.AccuracyDisclaimer"]);
+        sb.AppendLine();
         sb.AppendLine(loc["Stats.ReportByVersion"]);
         foreach (var r in _snapshot.Releases)
         {

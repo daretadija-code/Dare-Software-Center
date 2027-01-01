@@ -1,5 +1,5 @@
 ﻿# ============================================================================
-# Dare Software Center 4.2 — Complete Release Build Script
+# Dare Software Center 4.3 — Complete Release Build Script
 # Builds self-contained x64 app, Portable.zip, Inno Setup Setup.exe,
 # SHA256SUMS.txt, and update-manifest.json (aligned with Dare World Radio)
 # ============================================================================
@@ -82,7 +82,7 @@ $portableSize = (Get-Item $ZipPath).Length
 $ghSetupName    = $SetupFileName -replace ' ', '.'
 $ghPortableName = $ZipFileName   -replace ' ', '.'
 $publishedAtUtc = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
-$releaseNotes   = "Dare Software Center ${AppVersion}: kompletan sistem automatskog ažuriranja po principu i logici aplikacije Dare World Radio — višeslojna provera novih verzija preko GitHub Releases (direktan update-manifest.json bez API ograničenja + GitHub API + redirect fallback), nastavljivo preuzimanje sa obaveznom SHA-256 i PE/ZIP proverom, tiha instalacija bez čarobnjaka i automatsko Portable ažuriranje sa rezervnom kopijom i automatskim vraćanjem (rollback) u slučaju greške, provera nakon ažuriranja sa automatskim čišćenjem starih paketa i pristupačni modalni dijalozi za NVDA i JAWS na svih 27 jezika."
+$releaseNotes   = "Dare Software Center ${AppVersion}: sistem od 30 kartica u podešavanjima po uzoru na Dare World Radio, četiri nove opšte kartice (Ažuriranja, Šta je novo i izmenjeno sa dugmetom Kopiraj, Statistika preuzimanja i odvojena Statistika ažuriranja), stvarna ispravka greške sa ponavljanjem istih ažuriranja (Visual C++ Redistributable x64/x86, WinRAR i drugi programi), proverljive informacije o pristupačnosti za NVDA/JAWS, podrška za Audacity 3.7.9 uz 4.0 sa upozorenjem i potvrdom, kao i zvanični legalni Microsoft Office 2021/2024 paketi putem Microsoft ODT."
 
 $shaContent = @(
     "$setupHash  $ghSetupName"

@@ -139,7 +139,7 @@ public sealed class PostUpdateVerificationResult
 /// </summary>
 public sealed class AppUpdateService : IDisposable
 {
-    public const string AppVersion = "4.2";
+    public const string AppVersion = "4.3";
     public const string RepoOwner = "daretadija-code";
     public const string RepoName = "Dare-Software-Center";
     public const string OfficialRepoUrl = "https://github.com/daretadija-code/Dare-Software-Center";
@@ -169,11 +169,14 @@ public sealed class AppUpdateService : IDisposable
 
     private readonly AppPaths _paths;
     private readonly LoggerService _logger;
+    private readonly AppUpdateStatsService _updateStats;
     private readonly HttpClient _http;
     private readonly bool _ownsHttp;
     private readonly Func<CancellationToken, Task<bool>>? _connectivityProbeOverride;
     private int _isBusyFlag;
     private bool _disposed;
+
+    public AppUpdateStatsService UpdateStats => _updateStats;
 
     public bool IsBusy => Volatile.Read(ref _isBusyFlag) != 0;
     public string CurrentVersion => AppVersion;
@@ -190,6 +193,7 @@ public sealed class AppUpdateService : IDisposable
     {
         _paths = paths;
         _logger = logger;
+        _updateStats = new AppUpdateStatsService(paths, logger);
         _connectivityProbeOverride = connectivityProbeOverride;
 
         if (httpClient is not null)
@@ -432,7 +436,7 @@ public sealed class AppUpdateService : IDisposable
         {
             try { if (File.Exists(UpdateCompletedMarkerPath)) File.Delete(UpdateCompletedMarkerPath); } catch { }
             _logger.Warn($"Post-update verification detected failure: target={failure.TargetVersion}, prev={failure.PreviousVersion}, rolledBack={failure.RolledBack}, detail={failure.ErrorDetail}");
-            return new PostUpdateVerificationResult
+            var failResult = new PostUpdateVerificationResult
             {
                 HasPostUpdateEvent = true,
                 IsSuccess = false,
@@ -442,6 +446,8 @@ public sealed class AppUpdateService : IDisposable
                 RolledBack = failure.RolledBack,
                 ErrorDetail = failure.ErrorDetail
             };
+            _updateStats.RecordPostUpdateVerification(failResult);
+            return failResult;
         }
 
         // 2. Check update_completed.json marker and/or --updated-from launch parameter
@@ -479,7 +485,7 @@ public sealed class AppUpdateService : IDisposable
         {
             _logger.Warn($"Post-update version verification FAILED: expected target='{targetVer}' (from '{prevVer}'), actual running='{runningVersion}'. Keeping backups intact.");
             try { if (File.Exists(UpdateCompletedMarkerPath)) File.Delete(UpdateCompletedMarkerPath); } catch { }
-            return new PostUpdateVerificationResult
+            var mismatchResult = new PostUpdateVerificationResult
             {
                 HasPostUpdateEvent = true,
                 IsSuccess = false,
@@ -489,13 +495,15 @@ public sealed class AppUpdateService : IDisposable
                 RolledBack = true,
                 ErrorDetail = $"Expected version {targetVer}, running {runningVersion}."
             };
+            _updateStats.RecordPostUpdateVerification(mismatchResult);
+            return mismatchResult;
         }
 
         // 4. New version is verified running! Safely remove old auto-downloaded installer packages & temp update artifacts
         var cleaned = CleanupOldUpdateArtifacts(completed);
         _logger.Info($"Post-update verified successfully ({prevVer} -> {runningVersion}). Cleaned {cleaned} temporary/old installer artifact(s) in Updates directory.");
 
-        return new PostUpdateVerificationResult
+        var successResult = new PostUpdateVerificationResult
         {
             HasPostUpdateEvent = true,
             IsSuccess = true,
@@ -504,6 +512,8 @@ public sealed class AppUpdateService : IDisposable
             RunningVersion = runningVersion,
             CleanedArtifactCount = cleaned
         };
+        _updateStats.RecordPostUpdateVerification(successResult);
+        return successResult;
     }
 
     /// <summary>
@@ -795,7 +805,7 @@ public sealed class AppUpdateService : IDisposable
                     ct);
 
                 _logger.Warn($"Update check failed across all sources: kind={errorKind}, key={errorKey}, detail={detail}");
-                return new AppUpdateCheckResult
+                var errRes = new AppUpdateCheckResult
                 {
                     Success = false,
                     IsUpdateAvailable = false,
@@ -805,12 +815,14 @@ public sealed class AppUpdateService : IDisposable
                     ErrorDetail = detail,
                     ErrorMessage = LocalizationService.Instance[errorKey]
                 };
+                _updateStats.RecordCheckResult(errRes);
+                return errRes;
             }
 
             var isNewer = IsNewerVersion(CurrentVersion, bestRelease.Version);
             _logger.Info($"Update check complete: current={CurrentVersion}, latest={bestRelease.Version}, kind={bestRelease.UpdateKind}, mode={bestRelease.DeliveryMode}, updateAvailable={isNewer}");
 
-            return new AppUpdateCheckResult
+            var okRes = new AppUpdateCheckResult
             {
                 Success = true,
                 IsUpdateAvailable = isNewer,
@@ -818,6 +830,8 @@ public sealed class AppUpdateService : IDisposable
                 LatestRelease = bestRelease,
                 ErrorKind = UpdateErrorKind.None
             };
+            _updateStats.RecordCheckResult(okRes);
+            return okRes;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -1759,6 +1773,7 @@ public sealed class AppUpdateService : IDisposable
                 progress?.Report(100);
 
                 _logger.Info($"Update package downloaded and SHA-256 verified: '{destPath}' ({computedSha}).");
+                _updateStats.RecordPackageDownloaded(CurrentVersion, release.Version, Path.GetFileName(destPath));
                 return new AppUpdateDownloadResult
                 {
                     Success = true,

@@ -1,5 +1,5 @@
 ﻿======================================================================
-DARE SOFTWARE CENTER 4.2 — UPUTSTVO ZA KORISNIKE
+DARE SOFTWARE CENTER 4.3 — UPUTSTVO ZA KORISNIKE
 Autor: Darko Tadić
 Licenca: GNU GPL-3.0-only
 GitHub: https://github.com/daretadija-code/Dare-Software-Center
@@ -22,7 +22,7 @@ pouzdano prepoznavanje i proveru ažuriranja.
 
 2. 27 PODRŽANIH JEZIKA I IZBOR JEZIKA
 ----------------------------------------------------------------------
-Dare Software Center 4.2 podržava svih 27 jezika kao i Dare World Radio:
+Dare Software Center 4.3 podržava svih 27 jezika kao i Dare World Radio:
 English, Srpski (latinica), Српски (ћирилица), Deutsch, Français,
 Español, Italiano, Русский, Hrvatski, Bosanski, Slovenščina,
 Македонски, Svenska, Nederlands, Čeština, Magyar, Українська, 中文,
@@ -38,14 +38,14 @@ Español, Italiano, Русский, Hrvatski, Bosanski, Slovenščina,
 
 3. INSTALACIONA I PRENOSIVA (PORTABLE) VERZIJA
 ----------------------------------------------------------------------
-A) Instalaciona verzija (Dare Software Center 4.2 Setup.exe):
+A) Instalaciona verzija (Dare Software Center 4.3 Setup.exe):
    - Pokrenite Setup.exe i pratite korake čarobnjaka za instalaciju.
    - Program se instalira u sistem sa prečicama u Start meniju i
      (opciono) na radnoj površini.
    - Podešavanja i dnevnici čuvaju se u:
      %LOCALAPPDATA%\Dare Software Center
 
-B) Prenosiva verzija (Dare Software Center 4.2 Portable.zip):
+B) Prenosiva verzija (Dare Software Center 4.3 Portable.zip):
    - Raspakujte ZIP arhivu u željenu fasciklu (npr. na disk ili USB).
    - Pokrenite DareSoftwareCenter.exe bez ikakve instalacije.
    - Zahvaljujući datoteci portable.flag, sva podešavanja, preuzeti

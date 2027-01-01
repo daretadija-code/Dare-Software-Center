@@ -20,7 +20,7 @@ public enum AppPage
     Settings = 6
 }
 
-public sealed class MainViewModel : ViewModelBase
+public sealed partial class MainViewModel : ViewModelBase
 {
     public AppPaths Paths { get; }
     public SettingsService SettingsService { get; }
@@ -33,7 +33,10 @@ public sealed class MainViewModel : ViewModelBase
     public DirectManifestFallbackService FallbackService { get; }
     public OperationQueueService Queue { get; }
     public AppUpdateService AppUpdater { get; }
+    public AppUpdateStatsService AppUpdateStats => AppUpdater.UpdateStats;
     public GitHubDownloadStatsService DownloadStats { get; }
+    public VersionHistoryService VersionHistory { get; }
+    public SettingsTabManager SettingsTabsManager { get; }
     public ScreenReaderAnnouncer Announcer { get; }
     public LocalizationService Loc => LocalizationService.Instance;
 
@@ -80,6 +83,7 @@ public sealed class MainViewModel : ViewModelBase
     private UpdatableApp? _selectedUpdatableApp;
     private string _updatesSummaryText = string.Empty;
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
+    private int _pendingRefreshAfterCurrent;
 
     // Tasks / Log
     private string _logOutputText = string.Empty;
@@ -141,12 +145,15 @@ public sealed class MainViewModel : ViewModelBase
         Queue = new OperationQueueService(WinGet, FallbackService, CatalogDb, importer, Paths, SettingsService, Logger);
         AppUpdater = new AppUpdateService(Paths, Logger);
         DownloadStats = new GitHubDownloadStatsService(Paths, Logger);
+        VersionHistory = new VersionHistoryService();
+        SettingsTabsManager = new SettingsTabManager(SettingsService.Current.DisabledSettingsTabs);
         Announcer = new ScreenReaderAnnouncer { Enabled = SettingsService.Current.AnnounceProgressUpdates };
 
         LoadSettingsIntoProperties();
         var normalizedLang = LocalizationService.NormalizeLanguageCode(SettingsService.Current.Language);
         _selectedLanguageCode = normalizedLang;
         Loc.LoadLanguage(normalizedLang);
+        InitializeVersion43State();
 
         Queue.AnnouncementRequested += (msg, assertive) =>
         {
@@ -749,44 +756,58 @@ public sealed class MainViewModel : ViewModelBase
     {
         if (!await _refreshLock.WaitAsync(0))
         {
+            // Never silently drop a post-install/post-upgrade refresh while another scan is running!
+            Interlocked.Exchange(ref _pendingRefreshAfterCurrent, 1);
             var busyMsg = Loc["Updates.AlreadyRefreshing"];
             StatusBarText = busyMsg;
             if (announce) Announcer.Announce(busyMsg, assertive: true);
             return;
         }
 
-        IsLoading = true;
-        StatusBarText = Loc["Updates.RefreshingAnnounce"];
-        if (announce) Announcer.Announce(StatusBarText);
-
         try
         {
-            var wgStatus = await WinGet.CheckAvailabilityAsync();
-            IsWinGetAvailable = wgStatus.IsAvailable;
-            WinGetStatusText = wgStatus.IsAvailable
-                ? Loc.Format("Home.WinGetReady", wgStatus.Version)
-                : Loc["Home.WinGetMissing"];
+            bool runAgain;
+            do
+            {
+                Interlocked.Exchange(ref _pendingRefreshAfterCurrent, 0);
+                IsLoading = true;
+                StatusBarText = Loc["Updates.RefreshingAnnounce"];
+                if (announce) Announcer.Announce(StatusBarText);
 
-            // Fresh re-scan of Windows Registry, official catalog index, and live WinGet without restarting
-            var regTask = Task.Run(() => RegistryApps.GetInstalledApps());
-            var pcMapTask = Task.Run(() => CatalogDb.LoadProductCodeMap());
-            var catalogIndexTask = Task.Run(() => CatalogDb.LoadCatalogVersionIndex());
-            var wgListTask = IsWinGetAvailable ? WinGet.ListInstalledAsync() : Task.FromResult(new List<InstalledApp>());
-            var wgUpgradesTask = IsWinGetAvailable ? WinGet.ListUpgradesAsync() : Task.FromResult(new List<UpdatableApp>());
+                try
+                {
+                    var wgStatus = await WinGet.CheckAvailabilityAsync();
+                    IsWinGetAvailable = wgStatus.IsAvailable;
+                    WinGetStatusText = wgStatus.IsAvailable
+                        ? Loc.Format("Home.WinGetReady", wgStatus.Version)
+                        : Loc["Home.WinGetMissing"];
 
-            await Task.WhenAll(regTask, pcMapTask, catalogIndexTask, wgListTask, wgUpgradesTask);
+                    // Fresh re-scan of Windows Registry, official catalog index, and live WinGet without restarting
+                    var regTask = Task.Run(() => RegistryApps.GetInstalledApps());
+                    var pcMapTask = Task.Run(() => CatalogDb.LoadProductCodeMap());
+                    var catalogIndexTask = Task.Run(() => CatalogDb.LoadCatalogVersionIndex());
+                    var wgListTask = IsWinGetAvailable ? WinGet.ListInstalledAsync() : Task.FromResult(new List<InstalledApp>());
+                    var wgUpgradesTask = IsWinGetAvailable ? WinGet.ListUpgradesAsync() : Task.FromResult(new List<UpdatableApp>());
 
-            var merged = Aggregator.MergeAndDeduplicate(wgListTask.Result, regTask.Result, pcMapTask.Result);
-            var (catalogById, catalogByNormName) = catalogIndexTask.Result;
-            var upgrades = UpdateDetector.DetectAllUpdates(merged, wgUpgradesTask.Result, catalogById, catalogByNormName);
+                    await Task.WhenAll(regTask, pcMapTask, catalogIndexTask, wgListTask, wgUpgradesTask);
 
-            ApplyDetectedStateOnUi(merged, upgrades, announce);
-        }
-        catch (Exception ex)
-        {
-            Logger.Error("Greška pri osvežavanju instaliranih programa.", ex);
-            StatusBarText = Loc.Format("Msg.ErrorPrefix", ex.Message);
-            if (announce) Announcer.Announce(StatusBarText, true);
+                    var merged = Aggregator.MergeAndDeduplicate(wgListTask.Result, regTask.Result, pcMapTask.Result);
+                    var (catalogById, catalogByNormName) = catalogIndexTask.Result;
+                    var upgrades = UpdateDetector.DetectAllUpdates(merged, wgUpgradesTask.Result, catalogById, catalogByNormName);
+
+                    ApplyDetectedStateOnUi(merged, upgrades, announce);
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error("Greška pri osvežavanju instaliranih programa.", ex);
+                    StatusBarText = Loc.Format("Msg.ErrorPrefix", ex.Message);
+                    if (announce) Announcer.Announce(StatusBarText, true);
+                }
+
+                runAgain = Interlocked.Exchange(ref _pendingRefreshAfterCurrent, 0) != 0;
+                announce = false;
+            }
+            while (runAgain);
         }
         finally
         {
@@ -913,13 +934,14 @@ public sealed class MainViewModel : ViewModelBase
         ExecuteCatalogQuery(announce: true);
     }
 
-    public void EnqueueInstall(AppPackage pkg, bool interactive = false)
+    public void EnqueueInstall(AppPackage pkg, bool interactive = false, string? versionOverride = null)
     {
         Queue.Enqueue(new TaskQueueItem
         {
             Kind = OperationKind.Install,
             TargetId = pkg.Id,
             TargetName = pkg.Name,
+            TargetVersion = versionOverride,
             UseInteractiveInstaller = interactive
         });
     }
@@ -1066,6 +1088,7 @@ public sealed class MainViewModel : ViewModelBase
         s.AutoCheckUpdatesOnStartup = AutoCheckUpdates;
         s.AutoCheckAppUpdatesOnStartup = AutoCheckAppUpdates;
         s.UseSystemLanguageForInstalledApps = UseSystemLanguageForApps;
+        ApplyVersion43SettingsToModel(s);
 
         SettingsService.Save();
         Announcer.Enabled = AnnounceProgress;
@@ -1097,6 +1120,7 @@ public sealed class MainViewModel : ViewModelBase
                 : Loc.Format("Updates.SummaryUpToDate", InstalledCount, nowStr);
 
             LanguageApplied?.Invoke();
+            RefreshVersion43Localization();
         }
 
         StatusBarText = langChanged
@@ -1141,6 +1165,7 @@ public sealed class MainViewModel : ViewModelBase
         _autoCheckUpdates = s.AutoCheckUpdatesOnStartup;
         _autoCheckAppUpdates = s.AutoCheckAppUpdatesOnStartup;
         _useSystemLanguageForApps = s.UseSystemLanguageForInstalledApps;
+        LoadVersion43SettingsFromModel(s);
     }
 
     private static void RunOnUi(Action action)

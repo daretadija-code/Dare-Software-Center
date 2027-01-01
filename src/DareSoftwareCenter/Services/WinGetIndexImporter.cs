@@ -305,6 +305,167 @@ public sealed class WinGetIndexImporter
             File.Delete(targetCatalogDbPath);
         File.Move(stagingPath, targetCatalogDbPath);
 
+        EnsureCuratedAdditionsInDatabase(targetCatalogDbPath);
         return packages.Count;
+    }
+
+    /// <summary>
+    /// Ensures curated official catalog additions (Audacity 3.7.9 alongside Audacity 4.0.x,
+    /// and official Microsoft Office 2021 / 2024 packages via legal Microsoft ODT) exist in catalog.db
+    /// without removing any existing WinGet packages.
+    /// </summary>
+    public static void EnsureCuratedAdditionsInDatabase(string catalogDbPath)
+    {
+        if (!File.Exists(catalogDbPath)) return;
+
+        using var conn = new SqliteConnection($"Data Source={catalogDbPath}");
+        conn.Open();
+
+        using var tx = conn.BeginTransaction();
+
+        // Ensure Audacity.Audacity latest version reflects 4.0.2 if catalog still had 3.x
+        using (var checkAud = conn.CreateCommand())
+        {
+            checkAud.Transaction = tx;
+            checkAud.CommandText = "SELECT latest_version FROM packages WHERE id = 'Audacity.Audacity' LIMIT 1;";
+            var curVer = checkAud.ExecuteScalar()?.ToString() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(curVer) || VersionComparer.IsNewer(curVer, "4.0.2"))
+            {
+                using var updAud = conn.CreateCommand();
+                updAud.Transaction = tx;
+                updAud.CommandText = @"
+                    INSERT OR REPLACE INTO packages
+                    (id, name, publisher, latest_version, moniker, tags, commands, category_id, summary, featured_rank, search_blob)
+                    VALUES (
+                        'Audacity.Audacity',
+                        'Audacity',
+                        'Audacity',
+                        '4.0.2',
+                        'audacity',
+                        'audio, editor, recording, sound, podcast, music, audacity 4.0',
+                        'audacity',
+                        'multimedia',
+                        'Besplatan program otvorenog koda za snimanje i obradu zvuka (najnovija verzija 4.x — korisnička prijava Gradimira za probleme pristupačnosti sa NVDA/JAWS; preporuka za čitače ekrana je verzija 3.7.9).',
+                        930,
+                        'audacity audacity.audacity 4.0 4.0.2 audio editor recording sound podcast music'
+                    );";
+                updAud.ExecuteNonQuery();
+            }
+        }
+
+        var curatedRows = new (string Id, string Name, string Publisher, string Version, string Moniker, string Tags, string Commands, string CategoryId, string Summary, int Rank, string SearchBlob)[]
+        {
+            (
+                "Audacity.Audacity.3.7.9",
+                "Audacity 3.7.9 (Prethodna verzija — preporučena za NVDA/JAWS)",
+                "Audacity",
+                "3.7.9",
+                "audacity-3.7.9",
+                "audio, editor, recording, accessibility, nvda, jaws, audacity 3.7.9",
+                "audacity",
+                "multimedia",
+                "Prethodna stabilna verzija programa Audacity (3.7.9) iz zvaničnog GitHub izdanja. Preporučena na osnovu korisničke prijave (Gradimir) za korisnike čitača ekrana NVDA i JAWS.",
+                935,
+                "audacity 3.7.9 audacity.audacity.3.7.9 prethodna verzija previous version accessible nvda jaws audio editor recording"
+            ),
+            (
+                "Microsoft.Office.2021",
+                "Microsoft Office 2021",
+                "Microsoft Corporation",
+                "2021 (16.0)",
+                "office-2021",
+                "office, word, excel, powerpoint, outlook, microsoft office 2021, productivity",
+                "office",
+                "office",
+                "Zvanični Microsoft Office 2021 paket (Word, Excel, PowerPoint, Outlook) instaliran putem zvaničnog Microsoft Office Deployment Tool (ODT) i Microsoft CDN servera. Zahteva važeću Microsoft licencu (bez aktivatora).",
+                965,
+                "microsoft office 2021 microsoft.office.2021 word excel powerpoint outlook office2021 odt productivity"
+            ),
+            (
+                "Microsoft.Office.2021.HomeStudent",
+                "Microsoft Office 2021 Home & Student",
+                "Microsoft Corporation",
+                "2021 (16.0)",
+                "office-2021-home-student",
+                "office, word, excel, powerpoint, microsoft office 2021, home student",
+                "office",
+                "office",
+                "Zvanični Microsoft Office 2021 Home & Student paket (Word, Excel, PowerPoint, OneNote) putem zvaničnog Microsoft ODT instalera. Zahteva važeću Microsoft licencu (bez aktivatora).",
+                955,
+                "microsoft office 2021 home student microsoft.office.2021.homestudent word excel powerpoint office2021"
+            ),
+            (
+                "Microsoft.Office.2021.ProPlus",
+                "Microsoft Office 2021 Professional Plus",
+                "Microsoft Corporation",
+                "2021 (16.0)",
+                "office-2021-proplus",
+                "office, word, excel, powerpoint, outlook, access, publisher, microsoft office 2021",
+                "office",
+                "office",
+                "Zvanični Microsoft Office 2021 Professional Plus paket (Word, Excel, PowerPoint, Outlook, Access, Publisher) putem zvaničnog Microsoft ODT instalera. Zahteva važeću Microsoft licencu (bez aktivatora).",
+                950,
+                "microsoft office 2021 professional plus proplus microsoft.office.2021.proplus word excel powerpoint outlook access"
+            ),
+            (
+                "Microsoft.Office.2024",
+                "Microsoft Office 2024",
+                "Microsoft Corporation",
+                "2024 (16.0)",
+                "office-2024",
+                "office, word, excel, powerpoint, outlook, microsoft office 2024, productivity",
+                "office",
+                "office",
+                "Zvanični Microsoft Office 2024 paket instaliran putem zvaničnog Microsoft Office Deployment Tool (ODT) i Microsoft CDN servera. Zahteva važeću Microsoft licencu (bez aktivatora).",
+                945,
+                "microsoft office 2024 microsoft.office.2024 word excel powerpoint outlook office2024 odt"
+            )
+        };
+
+        using var insert = conn.CreateCommand();
+        insert.Transaction = tx;
+        insert.CommandText = @"
+            INSERT OR REPLACE INTO packages
+            (id, name, publisher, latest_version, moniker, tags, commands, category_id, summary, featured_rank, search_blob)
+            VALUES ($id, $name, $pub, $ver, $mon, $tags, $cmds, $cat, $sum, $rank, $blob);";
+
+        var pId = insert.Parameters.Add("$id", SqliteType.Text);
+        var pName = insert.Parameters.Add("$name", SqliteType.Text);
+        var pPub = insert.Parameters.Add("$pub", SqliteType.Text);
+        var pVer = insert.Parameters.Add("$ver", SqliteType.Text);
+        var pMon = insert.Parameters.Add("$mon", SqliteType.Text);
+        var pTags = insert.Parameters.Add("$tags", SqliteType.Text);
+        var pCmds = insert.Parameters.Add("$cmds", SqliteType.Text);
+        var pCat = insert.Parameters.Add("$cat", SqliteType.Text);
+        var pSum = insert.Parameters.Add("$sum", SqliteType.Text);
+        var pRank = insert.Parameters.Add("$rank", SqliteType.Integer);
+        var pBlob = insert.Parameters.Add("$blob", SqliteType.Text);
+
+        foreach (var row in curatedRows)
+        {
+            pId.Value = row.Id;
+            pName.Value = row.Name;
+            pPub.Value = row.Publisher;
+            pVer.Value = row.Version;
+            pMon.Value = row.Moniker;
+            pTags.Value = row.Tags;
+            pCmds.Value = row.Commands;
+            pCat.Value = row.CategoryId;
+            pSum.Value = row.Summary;
+            pRank.Value = row.Rank;
+            pBlob.Value = row.SearchBlob;
+            insert.ExecuteNonQuery();
+        }
+
+        // Update package_count metadata accurately
+        using (var cntCmd = conn.CreateCommand())
+        {
+            cntCmd.Transaction = tx;
+            cntCmd.CommandText = "UPDATE metadata SET value = (SELECT CAST(COUNT(*) AS TEXT) FROM packages) WHERE key = 'package_count';";
+            cntCmd.ExecuteNonQuery();
+        }
+
+        tx.Commit();
+        SqliteConnection.ClearPool(conn);
     }
 }

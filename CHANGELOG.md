@@ -1,5 +1,28 @@
 # Istorija izmena (Changelog) — Dare Software Center
 
+## [4.3] — 2027-01-01
+
+### Novo i unapređeno u verziji 4.3
+- **Četiri nove opšte kartice u podešavanjima** (uključene u sistem od 30 kartica po uzoru na Dare World Radio):
+  1. **Ažuriranja (8 od 30)**: prikaz trenutne verzije Dare Software Center, pouzdana provera i automatsko ažuriranje preko GitHub Releases (ne prikazuje ažuriranje ako je već instalirana najnovija verzija), SHA-256 verifikacija, rezervna kopija pre ažuriranja i ručno preuzimanje.
+  2. **Šta je novo i izmenjeno (13 od 30)**: pregled novosti, ispravki i izmena za kompletan Dare Software Center, sa dugmetom **Kopiraj** (kopira kompletan uredan tekst uključujući naziv programa, verziju i sekcije), kopiranjem po sekcijama i kopiranjem cele istorije verzija — potpuno dostupno tastaturom i čitačima ekrana NVDA i JAWS.
+  3. **Statistika preuzimanja (14 od 30)**: stvarni GitHub Release podaci o preuzimanju instalacionih paketa (`Setup EXE` i `Portable ZIP`), istorija po verzijama, osvežavanje i kopiranje izveštaja, uz jasno istaknutu napomenu da broj GitHub preuzimanja predstavlja broj preuzimanja paketa, a ne broj različitih ljudi.
+  4. **Statistika ažuriranja (15 od 30)**: potpuno odvojena kartica sa stvarnom lokalnom evidencijom sistema ažuriranja samog programa Dare Software Center (uspešno potvrđena ažuriranja, preuzeti paketi za ažuriranje, neuspešna/vraćena ažuriranja, izvršene provere i istorija događaja), bez izmišljenih podataka i uz jasno razlikovanje preuzimanja paketa od uspešnog ažuriranja.
+- **Sistem od 30 kartica u podešavanjima po uzoru na Dare World Radio**:
+  - Jednoredna horizontalno skrolujuća traka sa svih 30 opštih kartica, striktna navigacija strelicama levo/desno, `Home`/`End` i `Ctrl+Tab`/`Ctrl+Shift+Tab`, pamćenje poslednje izabrane kartice i kartica **Upravljanje karticama (29 od 30)** za uključivanje/isključivanje kartica uz dinamički tačan obračun broja izabranih kartica (`AutomationProperties.PositionInSet` i `SizeOfSet`).
+- **Ispravka greške sa ponavljanjem istih ažuriranja (Microsoft Visual C++ Redistributable, WinRAR i drugi programi)**:
+  - Odvojena detekcija `x64`, `x86` i `ARM64` arhitektura u `RegistryInstalledAppsService` i `InstalledAppsAggregator` (eliminisan sudar Visual C++ x64 i x86 unosa, dodata podrška za novi naziv `Microsoft Visual C++ v14 Redistributable`).
+  - Uvek se čuva najviša stvarno instalirana verzija prilikom spajanja WinGet i Windows Registry unosa; `UpdateDetectionService` unakrsno proverava `winget upgrade` izlaze sa stvarnim verzijama iz Registry-ja i odbacuje nevalidne `< verzija` procene i već ažurirane programe.
+  - Garantovano završno osvežavanje liste nakon serijskog ažuriranja (*Ažuriraj sve*) bez gubljenja zahteva za osvežavanje.
+- **Informacije o pristupačnosti programa (NVDA i JAWS)**:
+  - Dodata proverljiva evidencija pristupačnosti (`ProgramAccessibilityService`) bez izmišljenih ocena: jasno se razlikuju verifikovani zvanični izvori, korisničke prijave (prijava Gradimira za Audacity 4.0) i programi za koje podaci još nisu verifikovani.
+  - Status pristupačnosti prikazuje se tekstualno u listama kataloga i detaljno u dijalogu *Detalji programa* (bez oslanjanja samo na boju).
+- **Audacity 4.0 i Audacity 3.7.9**:
+  - Obe verzije su dostupne u katalogu: **Audacity 4.0** kao najnovija verzija i **Audacity 3.7.9** kao prethodna verzija preporučena za NVDA/JAWS na osnovu korisničke prijave Gradimira (preuzima se iz zvaničnog WinGet/GitHub izdanja uz SHA-256 proveru).
+  - Korisnik može direktno izabrati instalaciju Audacity 4.0 ili 3.7.9; pre instalacije ili ažuriranja sa 3.7.9 na 4.0 prikazuje se jasno upozorenje o prijavljenim problemima pristupačnosti i traži se eksplicitna potvrda.
+- **Zvanični Microsoft Office paketi**:
+  - Proširen katalog legalnim paketima: **Microsoft Office 2021** (Standard, Home & Student, Professional Plus), **Microsoft Office 2024**, **Microsoft 365** i **Microsoft Office Deployment Tool (ODT)** preko zvaničnog Microsoft CDN izvora (`officecdn.microsoft.com`) uz proveru digitalnog potpisa, bez crackova i aktivatora.
+
 ## [4.2] — 2026-12-31
 
 ### Novo i unapređeno u verziji 4.2

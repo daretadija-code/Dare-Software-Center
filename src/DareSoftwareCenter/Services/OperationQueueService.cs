@@ -122,17 +122,29 @@ public sealed class OperationQueueService
                 {
                     case OperationKind.Install:
                         (success, resultMessage) = await ExecuteInstallAsync(item, ct);
-                        if (success) InstalledStateChanged?.Invoke();
+                        if (success)
+                        {
+                            await Task.Delay(1200, ct);
+                            InstalledStateChanged?.Invoke();
+                        }
                         break;
 
                     case OperationKind.Upgrade:
                         (success, resultMessage) = await ExecuteUpgradeAsync(item, ct);
-                        if (success) InstalledStateChanged?.Invoke();
+                        if (success)
+                        {
+                            await Task.Delay(1200, ct);
+                            InstalledStateChanged?.Invoke();
+                        }
                         break;
 
                     case OperationKind.Uninstall:
                         (success, resultMessage) = await ExecuteUninstallAsync(item, ct);
-                        if (success) InstalledStateChanged?.Invoke();
+                        if (success)
+                        {
+                            await Task.Delay(1000, ct);
+                            InstalledStateChanged?.Invoke();
+                        }
                         break;
 
                     case OperationKind.CatalogRefresh:
@@ -212,13 +224,39 @@ public sealed class OperationQueueService
     {
         var silent = !item.UseInteractiveInstaller && _settings.Current.SilentInstall;
 
+        // 1. Official Microsoft Office 2021 / 2024 packages via legal Microsoft ODT (no cracks/activators)
+        if (MicrosoftOfficeInstallerService.TryGetEdition(item.TargetId, out var officeSpec))
+        {
+            var officeInstaller = new MicrosoftOfficeInstallerService();
+            return await officeInstaller.InstallOfficialEditionAsync(
+                officeSpec,
+                _paths,
+                silent,
+                _settings.Current.UseSystemLanguageForInstalledApps,
+                line =>
+                {
+                    EmitOutput(line);
+                    RunOnUi(() => item.StatusMessage = line);
+                },
+                ct);
+        }
+
+        // 2. Map Audacity 3.7.9 catalog entry to official WinGet package Audacity.Audacity --version 3.7.9
+        var effectiveId = item.TargetId;
+        var effectiveVersion = item.TargetVersion;
+        if (ProgramAccessibilityService.IsAudacityPrevious379(item.TargetId))
+        {
+            effectiveId = ProgramAccessibilityService.AudacityLatestId;
+            effectiveVersion = ProgramAccessibilityService.AudacityRecommendedVersion;
+        }
+
         if (!_winGet.CurrentStatus.IsAvailable)
             await _winGet.CheckAvailabilityAsync(ct);
 
         if (_winGet.CurrentStatus.IsAvailable)
         {
             var (ok, _, summary) = await _winGet.InstallPackageAsync(
-                item.TargetId,
+                effectiveId,
                 silent,
                 _settings.Current.InstallScope,
                 line =>
@@ -227,16 +265,20 @@ public sealed class OperationQueueService
                     RunOnUi(() => item.StatusMessage = line);
                 },
                 ct,
-                _settings.Current.UseSystemLanguageForInstalledApps);
+                _settings.Current.UseSystemLanguageForInstalledApps,
+                effectiveVersion);
             return (ok, summary);
         }
 
         // Fallback mode without WinGet: official microsoft/winget-pkgs manifest + SHA256 verified installer!
-        var pkg = _catalogDb.GetPackageById(item.TargetId) ?? new AppPackage
+        var pkg = _catalogDb.GetPackageById(effectiveId) ?? new AppPackage
         {
-            Id = item.TargetId,
-            Name = item.TargetName
+            Id = effectiveId,
+            Name = item.TargetName,
+            LatestVersion = effectiveVersion ?? string.Empty
         };
+        if (!string.IsNullOrWhiteSpace(effectiveVersion))
+            pkg.LatestVersion = effectiveVersion;
 
         return await _fallback.DownloadAndInstallDirectAsync(
             pkg,

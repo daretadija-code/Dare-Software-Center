@@ -16,11 +16,12 @@ public sealed class InstalledApp : INotifyPropertyChanged
     public string QuietUninstallString { get; set; } = string.Empty;
     public string ProductCode { get; set; } = string.Empty;
     public string InstallLocation { get; set; } = string.Empty;
+    public string Architecture { get; set; } = string.Empty; // x64 | x86 | arm64 | ""
     public bool FromWinGet { get; set; }
     public bool FromRegistry { get; set; }
 
     public bool HasUpdate => !string.IsNullOrWhiteSpace(AvailableVersion)
-                             && !string.Equals(AvailableVersion.Trim(), Version.Trim(), StringComparison.OrdinalIgnoreCase);
+                             && Services.VersionComparer.IsNewer(Version, AvailableVersion);
 
     public bool CanUninstall => !string.IsNullOrWhiteSpace(WingetId)
                                 || !string.IsNullOrWhiteSpace(QuietUninstallString)

@@ -11,11 +11,12 @@ public sealed class CatalogVersionRecord
 }
 
 /// <summary>
-/// Unified, multi-source update detection engine for Dare Software Center 2.2.
+/// Unified, multi-source update detection engine for Dare Software Center 4.3.
 /// Combines:
-///   1. Live WinGet upgrade checks (official WinGet source),
-///   2. Expanded curated database of 200+ well-known Windows programs
-///      (catching localized / Registry installs such as Mozilla Thunderbird (x86 sr)),
+///   1. Live WinGet upgrade checks (cross-verified against real Windows Registry versions & VersionComparer
+///      so stale WinGet ARP cache, "&lt; version" estimates, x86/x64 collisions, and already-updated packages
+///      like Microsoft Visual C++ Redistributable or WinRAR NEVER repeat as phantom updates),
+///   2. Expanded curated database of 250+ well-known Windows programs,
 ///   3. Full 17,700+ official Microsoft WinGet catalog cross-matching by Package ID,
 ///      ProductCode, and strict normalized Name + Publisher verification.
 /// </summary>
@@ -46,47 +47,144 @@ public sealed class UpdateDetectionService
     {
         var results = new List<UpdatableApp>();
         var addedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var addedNormNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var addedNormKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        // 1. Add all live WinGet upgrades first (highest authority)
+        // Pre-pass: Resolve canonical IDs and determine the HIGHEST REAL installed version
+        // per canonical package ID and per normalized name + architecture.
+        var resolvedPerApp = new Dictionary<InstalledApp, (CatalogVersionRecord? Catalog, KnownSoftwareEntry? Known, bool OriginallyTrackedByWinGet)>();
+        var highestInstalledById = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var highestInstalledByNormKey = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        void RecordHighestVersion(IDictionary<string, string> dict, string key, string version)
+        {
+            if (string.IsNullOrWhiteSpace(key) || !VersionComparer.TryParse(version, out _))
+                return;
+
+            if (!dict.TryGetValue(key, out var existing) || VersionComparer.IsNewer(existing, version))
+                dict[key] = version.Trim();
+        }
+
+        foreach (var app in installedApps)
+        {
+            if (string.IsNullOrWhiteSpace(app.Name))
+                continue;
+
+            var appArch = !string.IsNullOrWhiteSpace(app.Architecture)
+                ? app.Architecture
+                : InstalledAppsAggregator.DetectArchitecture(app.Name, app.WingetId);
+
+            bool originallyTrackedByWinGet = app.FromWinGet && !IsSyntheticId(app.WingetId);
+
+            CatalogVersionRecord? catalogMatch = null;
+            KnownSoftwareEntry? knownEntry = null;
+
+            if (!IsSyntheticId(app.WingetId) && catalogById.TryGetValue(app.WingetId.Trim(), out var byIdRec))
+            {
+                catalogMatch = byIdRec;
+                knownEntry = SoftwareUpdateDatabase.TryGetByWingetId(byIdRec.Id);
+            }
+
+            if (catalogMatch == null)
+            {
+                knownEntry = SoftwareUpdateDatabase.MatchInstalledApp(app);
+                if (knownEntry != null)
+                {
+                    if (catalogById.TryGetValue(knownEntry.WingetId, out var knownCatRec))
+                        catalogMatch = knownCatRec;
+                    if (IsSyntheticId(app.WingetId))
+                        app.WingetId = knownEntry.WingetId;
+                }
+            }
+
+            if (catalogMatch == null && !ShouldSkipGenericCatalogMatch(app.Name))
+            {
+                catalogMatch = TryStrictCatalogNameMatch(app, catalogByNormName);
+                if (catalogMatch != null && IsSyntheticId(app.WingetId))
+                    app.WingetId = catalogMatch.Id;
+            }
+
+            resolvedPerApp[app] = (catalogMatch, knownEntry, originallyTrackedByWinGet);
+
+            var canonicalId = catalogMatch?.Id ?? (!IsSyntheticId(app.WingetId) ? app.WingetId.Trim() : string.Empty);
+            if (!string.IsNullOrWhiteSpace(canonicalId))
+                RecordHighestVersion(highestInstalledById, canonicalId, app.Version);
+
+            var norm = SoftwareUpdateDatabase.NormalizeForMatch(app.Name);
+            if (!string.IsNullOrWhiteSpace(norm))
+            {
+                RecordHighestVersion(highestInstalledByNormKey, BuildArchNormKey(norm, appArch), app.Version);
+                if (!IsMultiArchSideBySideId(canonicalId, app.Name))
+                    RecordHighestVersion(highestInstalledByNormKey, norm, app.Version);
+            }
+        }
+
+        // 1. Validate and add live WinGet upgrades (cross-verified against real Registry/installed versions!)
         foreach (var wg in wingetUpgrades)
         {
             if (string.IsNullOrWhiteSpace(wg.Id) || string.IsNullOrWhiteSpace(wg.AvailableVersion))
                 continue;
-            if (!addedIds.Add(wg.Id))
+
+            var wgId = wg.Id.Trim();
+            var availVer = wg.AvailableVersion.Trim();
+
+            if (addedIds.Contains(wgId))
                 continue;
 
-            var known = SoftwareUpdateDatabase.TryGetByWingetId(wg.Id);
+            // Skip Dare Software Center itself (handled by dedicated self-updater)
+            if (wg.Name.Contains("Dare Software Center", StringComparison.OrdinalIgnoreCase) ||
+                wgId.Equals("DareSoftwareCenter", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var known = SoftwareUpdateDatabase.TryGetByWingetId(wgId);
             var cleanName = !string.IsNullOrWhiteSpace(wg.Name)
                 ? wg.Name.Trim()
-                : (known?.DisplayName ?? wg.Id);
+                : (known?.DisplayName ?? wgId);
 
-            // Replace truncated WinGet names ending with '…' using curated or catalog name
             if (cleanName.EndsWith('…'))
             {
                 if (known != null)
                     cleanName = known.DisplayName;
-                else if (catalogById.TryGetValue(wg.Id, out var catRec) && !string.IsNullOrWhiteSpace(catRec.Name))
+                else if (catalogById.TryGetValue(wgId, out var catRec) && !string.IsNullOrWhiteSpace(catRec.Name))
                     cleanName = catRec.Name;
             }
+
+            var wgArch = InstalledAppsAggregator.DetectArchitecture(cleanName, wgId);
+            var effectiveCurrent = ResolveEffectiveInstalledVersion(
+                wg.CurrentVersion,
+                wgId,
+                cleanName,
+                wgArch,
+                highestInstalledById,
+                highestInstalledByNormKey);
+
+            // CRITICAL ROOT-CAUSE FIX:
+            // Never accept unparseable ("< 7.30.0", "Unknown") or already-updated versions where
+            // real installed version >= AvailableVersion (fixes repeated VC++, WinRAR, etc.)!
+            if (string.IsNullOrWhiteSpace(effectiveCurrent) || !VersionComparer.IsNewer(effectiveCurrent, availVer))
+                continue;
+
+            addedIds.Add(wgId);
+            var normKey = BuildArchNormKey(SoftwareUpdateDatabase.NormalizeForMatch(cleanName), wgArch);
+            if (!string.IsNullOrWhiteSpace(normKey))
+                addedNormKeys.Add(normKey);
+
+            var (hasA11yWarn, a11yWarnNote) = EvaluateUpdateAccessibilityWarning(wgId, effectiveCurrent, availVer);
 
             results.Add(new UpdatableApp
             {
                 Name = cleanName,
-                Id = wg.Id.Trim(),
+                Id = wgId,
                 Publisher = !string.IsNullOrWhiteSpace(wg.Publisher)
                     ? wg.Publisher.Trim()
-                    : (catalogById.TryGetValue(wg.Id, out var cRec) ? cRec.Publisher : string.Empty),
-                CurrentVersion = wg.CurrentVersion.Trim(),
-                AvailableVersion = wg.AvailableVersion.Trim(),
+                    : (catalogById.TryGetValue(wgId, out var cRec) ? cRec.Publisher : string.Empty),
+                CurrentVersion = effectiveCurrent,
+                AvailableVersion = availVer,
                 Source = string.IsNullOrWhiteSpace(wg.Source) ? "WinGet" : wg.Source.Trim(),
                 OfficialSourceUrl = known?.OfficialUrl ?? string.Empty,
-                IsTrackedByWinGet = true
+                IsTrackedByWinGet = true,
+                HasAccessibilityWarning = hasA11yWarn,
+                AccessibilityWarningNote = a11yWarnNote
             });
-
-            var norm = SoftwareUpdateDatabase.NormalizeForMatch(cleanName);
-            if (!string.IsNullOrWhiteSpace(norm))
-                addedNormNames.Add(norm);
         }
 
         // 2. Scan ALL installed apps (Registry + WinGet) against Expanded Database + Full 17,700+ Official Catalog
@@ -95,88 +193,149 @@ public sealed class UpdateDetectionService
             if (string.IsNullOrWhiteSpace(app.Name) || string.IsNullOrWhiteSpace(app.Version))
                 continue;
 
-            // Skip Windows Store MSIX packages (managed by Microsoft Store, not WinGet/classic installers)
             if (app.WingetId.StartsWith("MSIX\\", StringComparison.OrdinalIgnoreCase) && !app.FromRegistry)
                 continue;
 
-            // Skip Dare Software Center itself (handled by dedicated self-updater)
             if (app.Name.Contains("Dare Software Center", StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            CatalogVersionRecord? catalogMatch = null;
-            KnownSoftwareEntry? knownEntry = null;
-            bool trackedByWinGet = app.FromWinGet && !IsSyntheticId(app.WingetId);
+            if (!resolvedPerApp.TryGetValue(app, out var resolved))
+                continue;
 
-            // Step 2A: Already has canonical WingetId (from WinGet list or ProductCode map)
-            if (!IsSyntheticId(app.WingetId) && catalogById.TryGetValue(app.WingetId.Trim(), out var byIdRec))
-            {
-                catalogMatch = byIdRec;
-                knownEntry = SoftwareUpdateDatabase.TryGetByWingetId(byIdRec.Id);
-            }
-
-            // Step 2B: Match against our expanded 200+ Known Windows Software Database
-            if (catalogMatch == null)
-            {
-                knownEntry = SoftwareUpdateDatabase.MatchInstalledApp(app);
-                if (knownEntry != null && catalogById.TryGetValue(knownEntry.WingetId, out var knownCatRec))
-                {
-                    catalogMatch = knownCatRec;
-                    // Enrich the InstalledApp with its official WingetId so Catalog & Installed tabs recognize it!
-                    if (IsSyntheticId(app.WingetId))
-                        app.WingetId = knownEntry.WingetId;
-                }
-            }
-
-            // Step 2C: Strict safe match against ALL 17,700+ packages in official catalog.db
-            if (catalogMatch == null && !ShouldSkipGenericCatalogMatch(app.Name))
-            {
-                catalogMatch = TryStrictCatalogNameMatch(app, catalogByNormName);
-                if (catalogMatch != null && IsSyntheticId(app.WingetId))
-                {
-                    app.WingetId = catalogMatch.Id;
-                }
-            }
-
+            var catalogMatch = resolved.Catalog;
+            var knownEntry = resolved.Known;
             if (catalogMatch == null || string.IsNullOrWhiteSpace(catalogMatch.LatestVersion))
                 continue;
 
             if (addedIds.Contains(catalogMatch.Id))
                 continue;
 
-            // Compare versions strictly to prevent false positives
-            if (!VersionComparer.IsNewer(app.Version, catalogMatch.LatestVersion))
+            // Always compare against the HIGHEST installed version of this exact canonical package ID
+            // so a leftover/duplicate older Registry key never triggers a repeated update when the latest is already installed!
+            var effectiveCurrent = highestInstalledById.TryGetValue(catalogMatch.Id, out var highestForId)
+                ? highestForId
+                : app.Version.Trim();
+
+            if (!VersionComparer.IsNewer(effectiveCurrent, catalogMatch.LatestVersion))
+            {
+                // Clear any stale AvailableVersion on this InstalledApp
+                app.AvailableVersion = string.Empty;
                 continue;
+            }
 
             var displayName = knownEntry?.DisplayName
                               ?? (!string.IsNullOrWhiteSpace(catalogMatch.Name) ? catalogMatch.Name : SoftwareUpdateDatabase.CleanDisplayName(app.Name));
 
+            var arch = !string.IsNullOrWhiteSpace(app.Architecture)
+                ? app.Architecture
+                : InstalledAppsAggregator.DetectArchitecture(displayName, catalogMatch.Id);
+
             var normDisplay = SoftwareUpdateDatabase.NormalizeForMatch(displayName);
-            if (!string.IsNullOrWhiteSpace(normDisplay) && addedNormNames.Contains(normDisplay))
+            var normKey = BuildArchNormKey(normDisplay, arch);
+            if (!string.IsNullOrWhiteSpace(normKey) && addedNormKeys.Contains(normKey))
                 continue;
 
             addedIds.Add(catalogMatch.Id);
-            if (!string.IsNullOrWhiteSpace(normDisplay))
-                addedNormNames.Add(normDisplay);
+            if (!string.IsNullOrWhiteSpace(normKey))
+                addedNormKeys.Add(normKey);
 
-            // Enrich InstalledApp so badges across all pages reflect the available update
+            bool trackedByWinGet = resolved.OriginallyTrackedByWinGet;
             app.AvailableVersion = catalogMatch.LatestVersion;
+
+            var (hasA11yWarn, a11yWarnNote) = EvaluateUpdateAccessibilityWarning(catalogMatch.Id, effectiveCurrent, catalogMatch.LatestVersion);
 
             results.Add(new UpdatableApp
             {
                 Name = displayName,
                 Id = catalogMatch.Id,
                 Publisher = !string.IsNullOrWhiteSpace(app.Publisher) ? app.Publisher : catalogMatch.Publisher,
-                CurrentVersion = app.Version.Trim(),
+                CurrentVersion = effectiveCurrent,
                 AvailableVersion = catalogMatch.LatestVersion.Trim(),
                 Source = trackedByWinGet ? "WinGet" : "WinGet Catalog",
                 OfficialSourceUrl = knownEntry?.OfficialUrl ?? string.Empty,
-                IsTrackedByWinGet = trackedByWinGet
+                IsTrackedByWinGet = trackedByWinGet,
+                HasAccessibilityWarning = hasA11yWarn,
+                AccessibilityWarningNote = a11yWarnNote
             });
         }
 
         return results
             .OrderBy(u => u.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
+    }
+
+    private static string ResolveEffectiveInstalledVersion(
+        string? wingetReportedCurrent,
+        string packageId,
+        string displayName,
+        string arch,
+        IReadOnlyDictionary<string, string> highestInstalledById,
+        IReadOnlyDictionary<string, string> highestInstalledByNormKey)
+    {
+        var best = string.Empty;
+
+        if (!string.IsNullOrWhiteSpace(wingetReportedCurrent) &&
+            VersionComparer.TryParse(wingetReportedCurrent, out _))
+        {
+            best = wingetReportedCurrent.Trim();
+        }
+
+        void Consider(string? candidate)
+        {
+            if (string.IsNullOrWhiteSpace(candidate) || !VersionComparer.TryParse(candidate, out _))
+                return;
+            if (string.IsNullOrEmpty(best) || VersionComparer.IsNewer(best, candidate))
+                best = candidate.Trim();
+        }
+
+        if (highestInstalledById.TryGetValue(packageId, out var byIdVer))
+            Consider(byIdVer);
+
+        var norm = SoftwareUpdateDatabase.NormalizeForMatch(displayName);
+        if (!string.IsNullOrWhiteSpace(norm))
+        {
+            var archKey = BuildArchNormKey(norm, arch);
+            if (highestInstalledByNormKey.TryGetValue(archKey, out var byArchVer))
+                Consider(byArchVer);
+
+            if (!IsMultiArchSideBySideId(packageId, displayName) &&
+                highestInstalledByNormKey.TryGetValue(norm, out var byNameVer))
+            {
+                Consider(byNameVer);
+            }
+        }
+
+        return best;
+    }
+
+    public static (bool HasWarning, string Note) EvaluateUpdateAccessibilityWarning(
+        string packageId,
+        string currentVersion,
+        string availableVersion)
+    {
+        if (packageId.Equals("Audacity.Audacity", StringComparison.OrdinalIgnoreCase) &&
+            VersionComparer.TryParse(availableVersion, out var avail) &&
+            avail.Segments.Length > 0 && avail.Segments[0] >= 4)
+        {
+            var loc = Localization.LocalizationService.Instance;
+            return (true, loc["A11y.Audacity4WarningShort"]);
+        }
+
+        return (false, string.Empty);
+    }
+
+    private static string BuildArchNormKey(string normName, string? arch)
+    {
+        if (string.IsNullOrWhiteSpace(normName)) return string.Empty;
+        return string.IsNullOrWhiteSpace(arch) ? normName : $"{normName}|{arch.Trim().ToLowerInvariant()}";
+    }
+
+    private static bool IsMultiArchSideBySideId(string? id, string? name)
+    {
+        var combined = $"{id} {name}";
+        return combined.Contains("VCRedist", StringComparison.OrdinalIgnoreCase)
+               || combined.Contains("Visual C++", StringComparison.OrdinalIgnoreCase)
+               || combined.Contains("Redistributable", StringComparison.OrdinalIgnoreCase);
     }
 
     private static CatalogVersionRecord? TryStrictCatalogNameMatch(
@@ -200,7 +359,6 @@ public sealed class UpdateDetectionService
             if (string.IsNullOrWhiteSpace(cand.LatestVersion))
                 continue;
 
-            // Skip prerelease / nightly / beta / canary / alpha catalog variants unless installed app explicitly has it
             if (IsPrereleasePackageIdOrName(cand.Id, cand.Name) && !IsPrereleasePackageIdOrName(app.WingetId, app.Name))
                 continue;
 
@@ -209,8 +367,6 @@ public sealed class UpdateDetectionService
                             && candPubTokens.Count > 0
                             && appPubTokens.Any(t => candPubTokens.Contains(t));
 
-            // Require publisher confirmation when multiple candidates share the same name
-            // or when the name is short (< 7 chars)
             if (candidates.Count > 1 || normName.Length < 7)
             {
                 if (!pubMatch)
@@ -218,7 +374,6 @@ public sealed class UpdateDetectionService
             }
             else if (appPubTokens.Count > 0 && candPubTokens.Count > 0 && !pubMatch)
             {
-                // Publisher is known on both sides and disagrees completely -> reject to avoid false positive
                 continue;
             }
 

@@ -15,6 +15,18 @@ public sealed class InstalledAppsAggregator
 
     private static readonly Regex NonAlnumRegex = new(@"[^a-z0-9]+", RegexOptions.Compiled);
 
+    private static readonly Regex ArchX64Regex = new(
+        @"(?:\bx64\b|\bamd64\b|\bwin64\b|\b64-?bit\b|\.x64\b)",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex ArchX86Regex = new(
+        @"(?:\bx86\b|\bwin32\b|\b32-?bit\b|\.x86\b)",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private static readonly Regex ArchArm64Regex = new(
+        @"(?:\barm64\b|\.arm64\b)",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     public List<InstalledApp> MergeAndDeduplicate(
         IEnumerable<InstalledApp> wingetApps,
         IEnumerable<InstalledApp> registryApps,
@@ -23,12 +35,45 @@ public sealed class InstalledAppsAggregator
         var merged = new List<InstalledApp>();
         var byWingetId = new Dictionary<string, InstalledApp>(StringComparer.OrdinalIgnoreCase);
         var byProductCode = new Dictionary<string, InstalledApp>(StringComparer.OrdinalIgnoreCase);
-        var byNormalizedName = new Dictionary<string, InstalledApp>(StringComparer.OrdinalIgnoreCase);
+        var byNormName = new Dictionary<string, List<InstalledApp>>(StringComparer.OrdinalIgnoreCase);
+
+        void IndexNormName(string normName, InstalledApp item)
+        {
+            if (string.IsNullOrWhiteSpace(normName)) return;
+            if (!byNormName.TryGetValue(normName, out var list))
+            {
+                list = new List<InstalledApp>(2);
+                byNormName[normName] = list;
+            }
+            if (!list.Contains(item))
+                list.Add(item);
+        }
+
+        InstalledApp? FindByNormNameAndArch(string normName, string candidateArch)
+        {
+            if (string.IsNullOrWhiteSpace(normName)) return null;
+            if (!byNormName.TryGetValue(normName, out var list) || list.Count == 0) return null;
+
+            // 1. Exact architecture match first
+            if (!string.IsNullOrEmpty(candidateArch))
+            {
+                var exact = list.FirstOrDefault(a =>
+                    a.Architecture.Equals(candidateArch, StringComparison.OrdinalIgnoreCase));
+                if (exact != null) return exact;
+            }
+
+            // 2. Compatible architecture (one side unspecified)
+            return list.FirstOrDefault(a => AreArchitecturesCompatible(a.Architecture, candidateArch));
+        }
 
         // 1. Add all WinGet apps first (they carry canonical WingetId and update metadata)
         foreach (var w in wingetApps)
         {
             if (string.IsNullOrWhiteSpace(w.Name)) continue;
+
+            var arch = !string.IsNullOrWhiteSpace(w.Architecture)
+                ? w.Architecture.Trim().ToLowerInvariant()
+                : DetectArchitecture(w.Name, w.WingetId);
 
             var clone = new InstalledApp
             {
@@ -39,25 +84,31 @@ public sealed class InstalledAppsAggregator
                 AvailableVersion = w.AvailableVersion.Trim(),
                 Source = string.IsNullOrWhiteSpace(w.Source) ? "winget" : w.Source.Trim(),
                 ProductCode = ExtractProductCodeFromWingetId(w.WingetId),
+                Architecture = arch,
                 FromWinGet = true,
                 FromRegistry = w.FromRegistry
             };
 
-            if (!string.IsNullOrWhiteSpace(clone.WingetId) && byWingetId.ContainsKey(clone.WingetId))
+            if (!string.IsNullOrWhiteSpace(clone.WingetId) && byWingetId.TryGetValue(clone.WingetId, out var sameIdDup))
+            {
+                MergeVersionIntoExisting(sameIdDup, clone.Version, clone.AvailableVersion);
                 continue;
+            }
 
             var normName = NormalizeName(clone.Name);
-            if (!string.IsNullOrWhiteSpace(normName) && byNormalizedName.TryGetValue(normName, out var dup))
+            var dup = FindByNormNameAndArch(normName, clone.Architecture);
+            if (dup != null)
             {
                 // Prefer the one with an official winget source ID (not ARP\...)
                 if (IsArpId(dup.WingetId) && !IsArpId(clone.WingetId))
                 {
                     dup.WingetId = clone.WingetId;
                     dup.Source = clone.Source;
-                    if (!string.IsNullOrWhiteSpace(clone.AvailableVersion))
-                        dup.AvailableVersion = clone.AvailableVersion;
                     byWingetId[dup.WingetId] = dup;
                 }
+                if (string.IsNullOrEmpty(dup.Architecture) && !string.IsNullOrEmpty(clone.Architecture))
+                    dup.Architecture = clone.Architecture;
+                MergeVersionIntoExisting(dup, clone.Version, clone.AvailableVersion);
                 continue;
             }
 
@@ -66,14 +117,17 @@ public sealed class InstalledAppsAggregator
                 byWingetId[clone.WingetId] = clone;
             if (!string.IsNullOrWhiteSpace(clone.ProductCode))
                 byProductCode[clone.ProductCode] = clone;
-            if (!string.IsNullOrWhiteSpace(normName))
-                byNormalizedName[normName] = clone;
+            IndexNormName(normName, clone);
         }
 
-        // 2. Merge Windows Registry apps without duplicating
+        // 2. Merge Windows Registry apps without duplicating and without conflating x64/x86 or losing newer versions
         foreach (var r in registryApps)
         {
             if (string.IsNullOrWhiteSpace(r.Name)) continue;
+
+            var rArch = !string.IsNullOrWhiteSpace(r.Architecture)
+                ? r.Architecture.Trim().ToLowerInvariant()
+                : DetectArchitecture(r.Name, r.ProductCode);
 
             InstalledApp? existing = null;
 
@@ -87,17 +141,18 @@ public sealed class InstalledAppsAggregator
                 }
                 else if (productCodeToWingetId != null &&
                          productCodeToWingetId.TryGetValue(pcKey.ToLowerInvariant(), out var mappedWingetId) &&
-                         byWingetId.TryGetValue(mappedWingetId, out existing))
+                         byWingetId.TryGetValue(mappedWingetId, out var mappedExisting) &&
+                         AreArchitecturesCompatible(mappedExisting.Architecture, rArch))
                 {
-                    // Matched via catalog ProductCode -> WingetId mapping
+                    existing = mappedExisting;
                 }
             }
 
-            // Match B: normalized name match
+            // Match B: normalized name + compatible architecture match
             var normName = NormalizeName(r.Name);
             if (existing == null && !string.IsNullOrWhiteSpace(normName))
             {
-                byNormalizedName.TryGetValue(normName, out existing);
+                existing = FindByNormNameAndArch(normName, rArch);
             }
 
             // Match C: WinGet truncated name prefix match (WinGet sometimes truncates long names with '…')
@@ -106,6 +161,7 @@ public sealed class InstalledAppsAggregator
                 foreach (var item in merged)
                 {
                     if (!item.FromWinGet) continue;
+                    if (!AreArchitecturesCompatible(item.Architecture, rArch)) continue;
                     var itemNorm = NormalizeName(item.Name);
                     if (itemNorm.Length >= 8 &&
                         (normName.StartsWith(itemNorm, StringComparison.Ordinal) || itemNorm.StartsWith(normName, StringComparison.Ordinal)) &&
@@ -119,14 +175,18 @@ public sealed class InstalledAppsAggregator
 
             if (existing != null)
             {
-                // Enrich existing entry with Registry metadata (full untruncated name, publisher, uninstall commands)
+                // Enrich existing entry with Registry metadata (full untruncated name, publisher, uninstall commands, and HIGHEST valid version!)
                 existing.FromRegistry = true;
                 if (existing.Name.EndsWith('…') && r.Name.Length >= existing.Name.Length)
                     existing.Name = r.Name.Trim();
                 if (string.IsNullOrWhiteSpace(existing.Publisher) && !string.IsNullOrWhiteSpace(r.Publisher))
                     existing.Publisher = r.Publisher.Trim();
-                if (string.IsNullOrWhiteSpace(existing.Version) && !string.IsNullOrWhiteSpace(r.Version))
-                    existing.Version = r.Version.Trim();
+                if (string.IsNullOrWhiteSpace(existing.Architecture) && !string.IsNullOrWhiteSpace(rArch))
+                    existing.Architecture = rArch;
+
+                // CRITICAL FIX: Always keep the highest valid installed version (never keep stale/unparseable version over a newer Registry version)
+                MergeVersionIntoExisting(existing, r.Version, availableCandidate: null);
+
                 if (string.IsNullOrWhiteSpace(existing.UninstallString))
                     existing.UninstallString = r.UninstallString;
                 if (string.IsNullOrWhiteSpace(existing.QuietUninstallString))
@@ -165,6 +225,7 @@ public sealed class InstalledAppsAggregator
                     QuietUninstallString = r.QuietUninstallString,
                     ProductCode = r.ProductCode,
                     InstallLocation = r.InstallLocation,
+                    Architecture = rArch,
                     FromRegistry = true,
                     FromWinGet = false,
                     Source = "Registry"
@@ -173,8 +234,7 @@ public sealed class InstalledAppsAggregator
                 merged.Add(added);
                 if (!string.IsNullOrWhiteSpace(added.ProductCode))
                     byProductCode[added.ProductCode] = added;
-                if (!string.IsNullOrWhiteSpace(normName))
-                    byNormalizedName[normName] = added;
+                IndexNormName(normName, added);
                 if (!string.IsNullOrWhiteSpace(mappedId))
                     byWingetId[mappedId] = added;
             }
@@ -183,6 +243,65 @@ public sealed class InstalledAppsAggregator
         return merged
             .OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
+    }
+
+    private static void MergeVersionIntoExisting(InstalledApp existing, string? candidateVersion, string? availableCandidate)
+    {
+        var cand = candidateVersion?.Trim() ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(cand))
+        {
+            var existingValid = VersionComparer.TryParse(existing.Version, out _);
+            var candValid = VersionComparer.TryParse(cand, out _);
+
+            if (string.IsNullOrWhiteSpace(existing.Version))
+            {
+                existing.Version = cand;
+            }
+            else if (!existingValid && candValid)
+            {
+                // Replace unparseable version like "Unknown" or "< 7.30.0" with real Registry version
+                existing.Version = cand;
+            }
+            else if (existingValid && candValid && VersionComparer.IsNewer(existing.Version, cand))
+            {
+                // Keep the higher actually-installed version
+                existing.Version = cand;
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(availableCandidate) &&
+            string.IsNullOrWhiteSpace(existing.AvailableVersion))
+        {
+            existing.AvailableVersion = availableCandidate.Trim();
+        }
+
+        // Clear stale AvailableVersion if installed version already meets or exceeds it
+        if (!string.IsNullOrWhiteSpace(existing.AvailableVersion) &&
+            !VersionComparer.IsNewer(existing.Version, existing.AvailableVersion))
+        {
+            existing.AvailableVersion = string.Empty;
+        }
+    }
+
+    public static string DetectArchitecture(string? name, string? idOrKey = null)
+    {
+        var combined = $"{name} {idOrKey}";
+        if (string.IsNullOrWhiteSpace(combined)) return string.Empty;
+
+        if (ArchArm64Regex.IsMatch(combined)) return "arm64";
+
+        var has64 = ArchX64Regex.IsMatch(combined);
+        var has86 = ArchX86Regex.IsMatch(combined);
+        if (has64 && !has86) return "x64";
+        if (has86 && !has64) return "x86";
+        return string.Empty;
+    }
+
+    public static bool AreArchitecturesCompatible(string? arch1, string? arch2)
+    {
+        if (string.IsNullOrWhiteSpace(arch1) || string.IsNullOrWhiteSpace(arch2))
+            return true;
+        return arch1.Trim().Equals(arch2.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
     public static string NormalizeName(string name)
@@ -198,7 +317,6 @@ public sealed class InstalledAppsAggregator
     private static string ExtractProductCodeFromWingetId(string wingetId)
     {
         if (string.IsNullOrWhiteSpace(wingetId)) return string.Empty;
-        // e.g. ARP\Machine\X64\{GUID} or ARP\User\X64\SomeKey
         if (wingetId.StartsWith("ARP\\", StringComparison.OrdinalIgnoreCase))
         {
             var lastSlash = wingetId.LastIndexOf('\\');

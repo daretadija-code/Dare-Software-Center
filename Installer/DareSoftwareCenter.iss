@@ -1,5 +1,5 @@
 ; ============================================================================
-; Dare Software Center 4.2 — Inno Setup 6 Script
+; Dare Software Center 4.3 — Inno Setup 6 Script
 ; Autor: Darko Tadić
 ; Licenca: GNU GPL-3.0-only
 ; - Supports interactive installation AND 100% silent wizard-free automatic
@@ -7,7 +7,7 @@
 ; ============================================================================
 
 #define MyAppName "Dare Software Center"
-#define MyAppVersion "4.2"
+#define MyAppVersion "4.3"
 #define MyAppPublisher "Darko Tadić"
 #define MyAppExeName "DareSoftwareCenter.exe"
 
@@ -43,11 +43,11 @@ WizardStyle=modern
 CloseApplications=force
 CloseApplicationsFilter=*.exe,*.dll
 RestartApplications=no
-VersionInfoVersion=4.2.0.0
+VersionInfoVersion=4.3.0.0
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoCompany={#MyAppPublisher}
-VersionInfoDescription=Instalacioni paket za Dare Software Center 4.2 (self-contained x64)
+VersionInfoDescription=Instalacioni paket za Dare Software Center 4.3 (self-contained x64)
 VersionInfoCopyright=Copyright (c) 2026 Darko Tadić — GNU GPL-3.0-only
 
 [Languages]

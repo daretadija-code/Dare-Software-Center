@@ -19,6 +19,14 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        var applyCatalogPath = ExtractNamedArg(e.Args, "--apply-curated-catalog");
+        if (!string.IsNullOrWhiteSpace(applyCatalogPath))
+        {
+            WinGetIndexImporter.EnsureCuratedAdditionsInDatabase(applyCatalogPath);
+            Shutdown(0);
+            return;
+        }
+
         var updatedFromVersion = ExtractNamedArg(e.Args, "--updated-from");
         var updatedToVersion = ExtractNamedArg(e.Args, "--updated-to");
         var isPostUpdateRelaunch = !string.IsNullOrWhiteSpace(updatedFromVersion);

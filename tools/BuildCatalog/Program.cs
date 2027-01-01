@@ -7,6 +7,14 @@ var projectRoot = args.Length > 0
     : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
 
 var outputDb = Path.Combine(projectRoot, "src", "DareSoftwareCenter", "Data", "catalog.db");
+if (args.Contains("--curated-only", StringComparer.OrdinalIgnoreCase))
+{
+    Console.WriteLine($"Applying curated 4.3 additions (Audacity 3.7.9/4.0, Microsoft Office 2021/2024) to {outputDb}...");
+    WinGetIndexImporter.EnsureCuratedAdditionsInDatabase(outputDb);
+    Console.WriteLine("Curated additions applied successfully.");
+    return;
+}
+
 var localIndexDb = Path.Combine(Path.GetTempPath(), "dsc_winget_check", "extracted2", "Public", "index.db");
 
 var importer = new WinGetIndexImporter();

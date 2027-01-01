@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "application": "Dare Software Center",
+  "releases": [
+    {
+      "version": "4.3",
+      "releaseDate": "2027-01-01",
+      "title": {
+        "sr": "Sistem od 30 kartica u podešavanjima, 4 nove opšte kartice, ispravka ponovljenih ažuriranja, pristupačnost programa, Audacity 3.7.9/4.0 i Microsoft Office 2021",
+        "en": "30-tab Settings system, 4 new general tabs, fixed repeated updates, program accessibility info, Audacity 3.7.9/4.0, and Microsoft Office 2021"
+      },
+      "summary": {
+        "sr": "Veliko izdanje 4.3 donosi kompletan sistem od 30 kartica u podešavanjima po uzoru na Dare World Radio, četiri nove opšte kartice (Ažuriranja, Šta je novo i izmenjeno, Statistika preuzimanja, Statistika ažuriranja), stvarnu ispravku detekcije instaliranih verzija, informacije o pristupačnosti programa, dostupnost Audacity 3.7.9 i 4.0 i zvanične Microsoft Office pakete.",
+        "en": "Major release 4.3 introduces the complete 30-tab Settings system modeled after Dare World Radio, four new general tabs (Updates, What's New & Changed, Download Statistics, Update Statistics), real installed-version detection fixes, program accessibility information, side-by-side Audacity 3.7.9 & 4.0 support, and official Microsoft Office packages."
+      },
+      "entries": [
+        {
+          "category": "added",
+          "sr": "Dodate četiri nove opšte kartice u podešavanjima: Ažuriranja (8 od 30), Šta je novo i izmenjeno (13 od 30) sa dugmetom Kopiraj, Statistika preuzimanja (14 od 30) i odvojena Statistika ažuriranja (15 od 30).",
+          "en": "Added four new general Settings tabs: Updates (8 of 30), What's New & Changed (13 of 30) with Copy button, Download Statistics (14 of 30), and separate Update Statistics (15 of 30)."
+        },
+        {
+          "category": "added",
+          "sr": "Uveden kompletan sistem od 30 kartica u podešavanjima po principu Dare World Radio — jednoredna navigacija strelicama levo/desno, pamćenje poslednje izabrane kartice, uključivanje/isključivanje kartica i dinamički tačan obračun izabranih kartica za NVDA i JAWS.",
+          "en": "Added complete 30-tab Settings system matching Dare World Radio — single-row Left/Right keyboard navigation, last-tab persistence, per-tab enable/disable toggles, and dynamically accurate tab counts for NVDA and JAWS."
+        },
+        {
+          "category": "added",
+          "sr": "Odvojena kartica Statistika ažuriranja sa stvarnom lokalnom evidencijom provera, preuzetih paketa za ažuriranje, uspešno potvrđenih ažuriranja i vraćanja verzije (rollback), jasno razdvojena od GitHub statistike preuzimanja paketa.",
+          "en": "Dedicated Update Statistics tab tracking real update checks, downloaded update packages, verified successful updates, and rollbacks — clearly separated from GitHub package download statistics."
+        },
+        {
+          "category": "added",
+          "sr": "Dodate proverljive informacije o pristupačnosti programa za NVDA i JAWS sa jasnim označavanjem izvora i korisničkih prijava (uključujući prijavu Gradimira za Audacity 4.0).",
+          "en": "Added verifiable program accessibility metadata for NVDA and JAWS with clear source and user-report labeling (including Gradimir's report for Audacity 4.0)."
+        },
+        {
+          "category": "added",
+          "sr": "Audacity 3.7.9 dodat u katalog kao prethodna verzija preporučena za čitače ekrana, dok Audacity 4.0 ostaje dostupan kao najnovija verzija uz obavezno upozorenje i potvrdu pre instalacije ili nadogradnje na 4.0.",
+          "en": "Added Audacity 3.7.9 to the catalog as a previous version recommended for screen readers while keeping Audacity 4.0 available as latest, with mandatory accessibility warning and confirmation before installing or upgrading to 4.0."
+        },
+        {
+          "category": "added",
+          "sr": "Proširen katalog zvaničnim, legalnim Microsoft Office paketima: Microsoft Office 2021 (Standard, Home & Student, Professional Plus), Microsoft Office 2024, Microsoft 365 i Microsoft Office Deployment Tool (ODT), bez crackova i aktivatora.",
+          "en": "Expanded catalog with official, legal Microsoft Office packages: Microsoft Office 2021 (Standard, Home & Student, Professional Plus), Microsoft Office 2024, Microsoft 365, and Microsoft Office Deployment Tool (ODT), with zero cracks or activators."
+        },
+        {
+          "category": "fixed",
+          "sr": "Ispravljena greška sa ponavljanjem istih ažuriranja (Microsoft Visual C++ Redistributable 2015-2022/v14 x64 i x86, WinRAR i drugi programi): odvojena detekcija x64/x86 arhitektura, izbor najviše stvarno instalirane verzije iz Windows Registry i WinGet izvora, odbacivanje nevalidnih '< verzija' procena i garantovano osvežavanje liste nakon serijskog ažuriranja.",
+          "en": "Fixed repeated software updates bug (Microsoft Visual C++ Redistributable 2015-2022/v14 x64 & x86, WinRAR, and other apps): separated x64/x86 architecture tracking, highest-real-version resolution across Registry and WinGet, filtering of unparseable '< version' estimates, and guaranteed post-batch list refresh."
+        },
+        {
+          "category": "changed",
+          "sr": "U kartici Statistika preuzimanja jasno istaknuta transparentna napomena da broj GitHub preuzimanja predstavlja broj preuzimanja instalacionih paketa, a ne broj različitih ljudi.",
+          "en": "Added clear transparency notice in Download Statistics stating that GitHub download counts represent package downloads, not unique individuals."
+        },
+        {
+          "category": "changed",
+          "sr": "Unapređena pristupačnost celog programa za NVDA i JAWS: svi statusi sadrže jasne tekstualne oznake bez oslanjanja samo na boju, sva polja za čitanje podržavaju kretanje strelicama i dugme Kopiraj najavljuje potvrdu čitaču ekrana.",
+          "en": "Improved application-wide NVDA and JAWS accessibility: all statuses include descriptive text (never color-only), all read-only areas support arrow-key reading, and Copy buttons announce confirmations to screen readers."
+        }
+      ]
+    },
+    {
+      "version": "4.2",
+      "releaseDate": "2026-12-31",
+      "title": {
+        "sr": "Kompletan sistem automatskog ažuriranja po uzoru na Dare World Radio",
+        "en": "Complete Dare World Radio-parity automatic update system"
+      },
+      "summary": {
+        "sr": "Uveden višeslojni sistem automatskog ažuriranja preko GitHub Releases sa SHA-256 verifikacijom, tihom instalacijom bez čarobnjaka, automatskim vraćanjem verzije (rollback) i pristupačnim dijalozima za NVDA i JAWS na 27 jezika.",
+        "en": "Introduced multi-tier GitHub Releases auto-updater with SHA-256 verification, wizard-free silent setup, automatic rollback, and accessible NVDA/JAWS dialogs across 27 languages."
+      },
+      "entries": [
+        {
+          "category": "added",
+          "sr": "Višeslojna provera ažuriranja preko direktnog update-manifest.json (bez trošenja GitHub API kvote), GitHub API i redirect rezervnog režima.",
+          "en": "Multi-tier update checking via rate-limit-free direct update-manifest.json, GitHub Releases API, and redirect fallback."
+        },
+        {
+          "category": "added",
+          "sr": "Nastavljivo preuzimanje sa obaveznom SHA-256 i PE/ZIP proverom, sigurnosnom kopijom i automatskim rollback-om u slučaju greške.",
+          "en": "Resumable downloads with mandatory SHA-256 and PE/ZIP validation, pre-update backups, and automatic rollback on failure."
+        },
+        {
+          "category": "added",
+          "sr": "Novi pristupačni dijalozi UpdatePromptWindow, unapređeni AppUpdateDialog i UpdateResultWindow na svih 27 jezika.",
+          "en": "New accessible UpdatePromptWindow, upgraded AppUpdateDialog, and UpdateResultWindow across all 27 languages."
+        }
+      ]
+    },
+    {
+      "version": "3.2",
+      "releaseDate": "2026-12-30",
+      "title": {
+        "sr": "Potpuna podrška za 27 jezika, RTL podrška i napredno filtriranje kataloga",
+        "en": "Complete 27-language localization, RTL support, and advanced catalog filtering"
+      },
+      "summary": {
+        "sr": "Dodati kompletni prevodi za 27 jezika usklađeni sa Dare World Radio, RTL podrška za arapski jezik, bolja organizacija kategorija i filteri statusa.",
+        "en": "Added full 27-language localization matching Dare World Radio, Arabic RTL support, improved category sorting, and status filters."
+      },
+      "entries": [
+        {
+          "category": "added",
+          "sr": "27 kompletnih jezika sa automatskim prepoznavanjem jezika Windows sistema i trenutnim prebacivanjem bez ponovnog pokretanja.",
+          "en": "27 complete interface languages with Windows system language detection and live switching without restart."
+        },
+        {
+          "category": "added",
+          "sr": "Sortiranje kategorija, filter statusa (svi / instalirani / sa ažuriranjem) i prečice Ctrl+C i Ctrl+S.",
+          "en": "Category sorting, status filters (all / installed / updates), and Ctrl+C / Ctrl+S shortcuts."
+        }
+      ]
+    },
+    {
+      "version": "2.2",
+      "releaseDate": "2026-12-29",
+      "title": {
+        "sr": "Proširena baza za proveru ažuriranja i dugme Osveži listu",
+        "en": "Expanded software update detection database and Refresh List button"
+      },
+      "summary": {
+        "sr": "Dodata ugrađena baza od 210+ programa, podrška za lokalizovane Registry instalacije i dugme Osveži listu sa potvrdom pre ažuriranja.",
+        "en": "Added built-in database of 210+ apps, localized Registry detection, Refresh List button, and update confirmation."
+      },
+      "entries": [
+        {
+          "category": "added",
+          "sr": "UpdateDetectionService koji objedinjuje WinGet, proširenu bazu programa i 17.700+ paketa iz zvaničnog kataloga.",
+          "en": "UpdateDetectionService combining WinGet, expanded database, and 17,700+ official catalog packages."
+        },
+        {
+          "category": "added",
+          "sr": "Dugme Osveži listu (F5) i unapređene UIA najave za NVDA i JAWS.",
+          "en": "Refresh List button (F5) and upgraded UIA announcements for NVDA and JAWS."
+        }
+      ]
+    },
+    {
+      "version": "2.1",
+      "releaseDate": "2026-12-28",
+      "title": {
+        "sr": "Automatsko ažuriranje programa i statistika preuzimanja sa GitHub-a",
+        "en": "Automatic self-update and GitHub download statistics"
+      },
+      "summary": {
+        "sr": "Prvo javno izdanje sa automatskim ažuriranjem programa, statistikom preuzimanja sa GitHub Releases i prepoznavanjem jezika sistema za instalirane programe.",
+        "en": "Initial public release with automatic self-updater, GitHub Releases download stats, and system language installer matching."
+      },
+      "entries": [
+        {
+          "category": "added",
+          "sr": "Automatsko ažuriranje aplikacije za Setup EXE i Portable ZIP režim uz SHA-256 proveru.",
+          "en": "Automatic app self-updater for Setup EXE and Portable ZIP modes with SHA-256 verification."
+        },
+        {
+          "category": "added",
+          "sr": "Statistika preuzimanja sa GitHub-a koja broji isključivo instalacione pakete.",
+          "en": "GitHub download statistics counting only real installer packages."
+        }
+      ]
+    }
+  ]
+}

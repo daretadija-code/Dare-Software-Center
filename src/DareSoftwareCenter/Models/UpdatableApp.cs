@@ -14,8 +14,19 @@ public sealed class UpdatableApp : INotifyPropertyChanged
     public string Source { get; set; } = "WinGet";
     public string OfficialSourceUrl { get; set; } = string.Empty;
     public bool IsTrackedByWinGet { get; set; } = true;
+    public bool HasAccessibilityWarning { get; set; }
+    public string AccessibilityWarningNote { get; set; } = string.Empty;
 
-    public string StatusText => LocalizationService.Instance["Status.UpdateAvailable"];
+    public string StatusText
+    {
+        get
+        {
+            var loc = LocalizationService.Instance;
+            return HasAccessibilityWarning
+                ? loc["Status.UpdateAvailableWithA11yWarning"]
+                : loc["Status.UpdateAvailable"];
+        }
+    }
 
     public string SourceDisplay
     {

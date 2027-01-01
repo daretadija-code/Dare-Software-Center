@@ -12,4 +12,34 @@ public sealed class AppSettings
     public bool AutoCheckAppUpdatesOnStartup { get; set; } = true;
     public bool UseSystemLanguageForInstalledApps { get; set; } = true;
     public int MaxSearchResults { get; set; } = 500;
+
+    // 30-tab Settings system (modeled after Dare World Radio)
+    public bool RememberLastSettingsTab { get; set; } = true;
+    public int LastSettingsTabIndex { get; set; }
+    public List<string> DisabledSettingsTabs { get; set; } = new();
+
+    // App Updates, What's New & Statistics options
+    public string UpdateCheckInterval { get; set; } = "Startup"; // Startup | Daily | Weekly
+    public bool VerifyUpdateSha256Strict { get; set; } = true;
+    public bool KeepPreUpdateBackup { get; set; } = true;
+    public bool ShowWhatsNewAfterUpdate { get; set; } = true;
+    public bool AutoLoadDownloadStats { get; set; } = true;
+    public bool IncludePrereleasesInStats { get; set; }
+
+    // Accessibility, Safety, Layout & Diagnostics options
+    public bool ShowAccessibilityInfoInLists { get; set; } = true;
+    public bool ConfirmBeforeInstall { get; set; } = true;
+    public bool ConfirmBeforeUninstall { get; set; } = true;
+    public bool ConfirmBeforeExternalLinks { get; set; }
+    public bool AutoCleanOldUpdateArtifacts { get; set; } = true;
+    public bool VerboseDiagnosticLogging { get; set; }
+    public string DefaultStartupPage { get; set; } = "Home";
+    public bool RememberLastPage { get; set; }
+    public bool CompactMode { get; set; }
+    public bool EnhancedFocusIndicator { get; set; } = true;
+    public int NetworkTimeoutSeconds { get; set; } = 18;
+    public string PreferredCatalogSort { get; set; } = "relevance";
+    public string PreferredCategorySort { get; set; } = "default";
+    public bool PreferQuietRegistryUninstall { get; set; } = true;
+    public bool AutoClearCompletedTasks { get; set; }
 }

@@ -33,6 +33,7 @@ public sealed class TaskQueueItem : INotifyPropertyChanged
     public OperationKind Kind { get; set; }
     public string TargetId { get; set; } = string.Empty;
     public string TargetName { get; set; } = string.Empty;
+    public string? TargetVersion { get; set; }
     public string? FallbackUninstallCommand { get; set; }
     public bool UseInteractiveInstaller { get; set; }
     public bool IsTrackedByWinGet { get; set; } = true;

@@ -54,6 +54,24 @@ public partial class PackageDetailsDialog : Window
 
         UninstallBtn.Visibility = package.IsInstalled ? Visibility.Visible : Visibility.Collapsed;
 
+        // Audacity dual-version choice buttons (both 4.0 and 3.7.9 available!)
+        if (Services.ProgramAccessibilityService.IsAudacityLatest(package.Id))
+        {
+            InstallBtn.Content = loc["Audacity.BtnInstall40"];
+            AutomationProperties.SetName(InstallBtn, loc["Audacity.BtnInstall40"]);
+            InstallAudacityAltBtn.Content = loc["Audacity.BtnInstall379"];
+            AutomationProperties.SetName(InstallAudacityAltBtn, loc["Audacity.BtnInstall379"]);
+            InstallAudacityAltBtn.Visibility = Visibility.Visible;
+        }
+        else if (Services.ProgramAccessibilityService.IsAudacityPrevious379(package.Id))
+        {
+            InstallBtn.Content = loc["Audacity.BtnInstall379"];
+            AutomationProperties.SetName(InstallBtn, loc["Audacity.BtnInstall379"]);
+            InstallAudacityAltBtn.Content = loc["Audacity.BtnInstall40"];
+            AutomationProperties.SetName(InstallAudacityAltBtn, loc["Audacity.BtnInstall40"]);
+            InstallAudacityAltBtn.Visibility = Visibility.Visible;
+        }
+
         _details = new PackageDetails
         {
             Id = package.Id,
@@ -142,6 +160,19 @@ public partial class PackageDetailsDialog : Window
         if (!string.IsNullOrWhiteSpace(d.Tags))
             sb.AppendLine($"{loc["Details.Tags"]} {d.Tags}");
         sb.AppendLine($"{loc["Details.Source"]} {d.SourceNote}");
+        if (Services.MicrosoftOfficeInstallerService.TryGetEdition(_package.Id, out var officeSpec))
+        {
+            sb.AppendLine();
+            sb.AppendLine($"Microsoft Office: {officeSpec.DisplayName} ({officeSpec.VersionLabel})");
+            sb.AppendLine($"Aplikacije / Apps: {officeSpec.IncludedAppsSummary}");
+            var isSr = loc.CurrentLanguage is "sr-Latn" or "sr-Cyrl" or "hr" or "bs" or "sl" or "mk";
+            sb.AppendLine($"{loc["Details.License"]} {(isSr ? officeSpec.LicenseNoticeSr : officeSpec.LicenseNoticeEn)}");
+            sb.AppendLine($"{loc["Details.InstallerUrl"]} {Services.MicrosoftOfficeInstallerService.OfficialOdtSetupUrl}");
+            sb.AppendLine($"{loc["Details.Homepage"]} {officeSpec.OfficialUrl}");
+        }
+
+        sb.AppendLine();
+        sb.AppendLine(Services.ProgramAccessibilityService.GetInfo(_package.Id).FormatAccessibleDetailsBlock());
         sb.AppendLine();
         sb.AppendLine(loc["Details.Description"]);
         sb.AppendLine(string.IsNullOrWhiteSpace(d.Description) ? _package.DisplaySummary : d.Description);
@@ -151,13 +182,68 @@ public partial class PackageDetailsDialog : Window
 
     private void InstallBtn_Click(object sender, RoutedEventArgs e)
     {
+        if (Services.ProgramAccessibilityService.RequiresAccessibilityInstallWarning(_package.Id))
+        {
+            var loc = LocalizationService.Instance;
+            var warnRes = MessageBox.Show(
+                this,
+                loc["Msg.Audacity4InstallWarning"],
+                loc["Msg.A11yWarningTitle"],
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+            if (warnRes != MessageBoxResult.Yes)
+                return;
+        }
+
         _vm.EnqueueInstall(_package, interactive: false);
         _vm.ActivePage = AppPage.Tasks;
         Close();
     }
 
+    private void InstallAudacityAltBtn_Click(object sender, RoutedEventArgs e)
+    {
+        var loc = LocalizationService.Instance;
+        if (Services.ProgramAccessibilityService.IsAudacityLatest(_package.Id))
+        {
+            _vm.EnqueueInstallAudacity379(interactive: false);
+            _vm.ActivePage = AppPage.Tasks;
+            Close();
+        }
+        else if (Services.ProgramAccessibilityService.IsAudacityPrevious379(_package.Id))
+        {
+            var warnRes = MessageBox.Show(
+                this,
+                loc["Msg.Audacity4InstallWarning"],
+                loc["Msg.A11yWarningTitle"],
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+            if (warnRes != MessageBoxResult.Yes)
+                return;
+
+            _vm.EnqueueInstallAudacityLatest(interactive: false);
+            _vm.ActivePage = AppPage.Tasks;
+            Close();
+        }
+    }
+
     private void InstallInteractiveBtn_Click(object sender, RoutedEventArgs e)
     {
+        if (Services.ProgramAccessibilityService.RequiresAccessibilityInstallWarning(_package.Id))
+        {
+            var loc = LocalizationService.Instance;
+            var warnRes = MessageBox.Show(
+                this,
+                loc["Msg.Audacity4InstallWarning"],
+                loc["Msg.A11yWarningTitle"],
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+            if (warnRes != MessageBoxResult.Yes)
+                return;
+        }
+
         _vm.EnqueueInstall(_package, interactive: true);
         _vm.ActivePage = AppPage.Tasks;
         Close();

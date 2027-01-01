@@ -8,10 +8,10 @@
     <AssemblyName>DareSoftwareCenter</AssemblyName>
     <RootNamespace>DareSoftwareCenter</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>4.2.0</Version>
-    <AssemblyVersion>4.2.0.0</AssemblyVersion>
-    <FileVersion>4.2.0.0</FileVersion>
-    <InformationalVersion>4.2</InformationalVersion>
+    <Version>4.3.0</Version>
+    <AssemblyVersion>4.3.0.0</AssemblyVersion>
+    <FileVersion>4.3.0.0</FileVersion>
+    <InformationalVersion>4.3</InformationalVersion>
     <Product>Dare Software Center</Product>
     <Authors>Darko Tadić</Authors>
     <Company>Darko Tadić</Company>
@@ -28,6 +28,9 @@
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
     <Content Include="Data\catalog.db" Condition="Exists('Data\catalog.db')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Data\version-history.json" Condition="Exists('Data\version-history.json')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Localization\*.json">

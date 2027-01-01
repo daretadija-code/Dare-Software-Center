@@ -1,4 +1,4 @@
-# Dare Software Center 4.2
+# Dare Software Center 4.3
 
 [![Latest Release](https://img.shields.io/github/v/release/daretadija-code/Dare-Software-Center?label=Najnovija%20verzija)](https://github.com/daretadija-code/Dare-Software-Center/releases/latest)
 [![Total Downloads](https://img.shields.io/github/downloads/daretadija-code/Dare-Software-Center/total?label=Ukupno%20preuzimanja)](https://github.com/daretadija-code/Dare-Software-Center/releases)
@@ -6,7 +6,7 @@
 
 **Dare Software Center** je besplatan, višejezičan (**27 jezika**) i potpuno pristupačan (**NVDA i JAWS**) Windows centar za pronalaženje, instaliranje, ažuriranje i deinstaliranje programa iz zvaničnih izvora.
 
-- **Verzija:** 4.2
+- **Verzija:** 4.3
 - **Autor:** Darko Tadić
 - **Licenca:** GNU GPL-3.0-only (videti fajl `LICENSE`)
 - **Platforma:** Windows 10 / Windows 11 (64-bit, self-contained — ne zahteva zasebnu instalaciju .NET Runtime-a)
@@ -14,6 +14,18 @@
 - **GitHub:** https://github.com/daretadija-code/Dare-Software-Center
 
 ---
+
+## Šta je novo u verziji 4.3
+
+- **Četiri nove opšte kartice u podešavanjima** uključene u kompletan **sistem od 30 kartica** po uzoru na **Dare World Radio**:
+  - **Ažuriranja (8 od 30)**: prikaz trenutne verzije, pouzdano automatsko ažuriranje preko GitHub Releases (ne nudi ažuriranje ako je najnovija verzija već instalirana), SHA-256 i rollback podešavanja.
+  - **Šta je novo i izmenjeno (13 od 30)**: pregled novosti za ceo Dare Software Center sa pristupačnim dugmetom **Kopiraj** (kompletan tekst sa nazivom programa, verzijom i sekcijama, plus kopiranje po sekcijama i cele istorije).
+  - **Statistika preuzimanja (14 od 30)**: stvarni GitHub Release podaci o preuzimanju paketa (`Setup EXE` i `Portable ZIP`), uz jasnu napomenu da broj preuzimanja paketa nije broj različitih ljudi.
+  - **Statistika ažuriranja (15 od 30)**: odvojena kartica sa stvarnom evidencijom sistema ažuriranja samog programa (uspešno potvrđena ažuriranja, preuzeti paketi, neuspešna/vraćena ažuriranja, provere — bez izmišljenih podataka).
+- **Sistem od 30 kartica u podešavanjima**: uključivanje/isključivanje kartica (kartica 29), pamćenje poslednje izabrane kartice i dinamički tačan obračun izabranih kartica za tastaturu, **NVDA** i **JAWS**.
+- **Ispravka ponovljenih ažuriranja (Microsoft Visual C++ Redistributable, WinRAR i drugi programi)**: odvojena detekcija `x64`/`x86` arhitektura, podrška za `Microsoft Visual C++ v14 Redistributable`, izbor najviše stvarno instalirane verzije iz Registry + WinGet izvora, filtriranje netačnih `< verzija` procena i pouzdano osvežavanje nakon serijskog ažuriranja.
+- **Pristupačnost programa (NVDA i JAWS) i Audacity 4.0 / 3.7.9**: proverljive informacije o pristupačnosti sa jasno označenim korisničkim prijavama (prijava Gradimira za Audacity 4.0); u katalogu su dostupni i **Audacity 4.0** (najnovija verzija) i **Audacity 3.7.9** (prethodna verzija preporučena za NVDA/JAWS) uz upozorenje i potvrdu pre instalacije ili prelaska na 4.0.
+- **Zvanični Microsoft Office paketi**: dodati legalni paketi **Microsoft Office 2021** (Standard, Home & Student, Professional Plus), **Microsoft Office 2024** i **Microsoft 365** putem zvaničnog Microsoft Office Deployment Tool (ODT), bez crackova i aktivatora.
 
 ## Šta je novo u verziji 4.2
 
@@ -68,8 +80,8 @@
 
 Posetite [stranicu najnovijeg izdanja](https://github.com/daretadija-code/Dare-Software-Center/releases/latest) i izaberite željenu verziju:
 
-1. **`Dare Software Center 4.2 Setup.exe`** — klasični Windows instalacioni program (Inno Setup), self-contained x64.
-2. **`Dare Software Center 4.2 Portable.zip`** — prenosiva verzija bez instalacije (`portable.flag`, podaci u `UserData\`), self-contained x64.
+1. **`Dare Software Center 4.3 Setup.exe`** — klasični Windows instalacioni program (Inno Setup), self-contained x64.
+2. **`Dare Software Center 4.3 Portable.zip`** — prenosiva verzija bez instalacije (`portable.flag`, podaci u `UserData\`), self-contained x64.
 
 ---
 

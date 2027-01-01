@@ -39,6 +39,8 @@
         <WrapPanel Grid.Row="3" Margin="0,14,0,0" HorizontalAlignment="Right">
             <Button x:Name="InstallBtn" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,4"
                     Click="InstallBtn_Click" />
+            <Button x:Name="InstallAudacityAltBtn" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4"
+                    Visibility="Collapsed" Click="InstallAudacityAltBtn_Click" />
             <Button x:Name="InstallInteractiveBtn" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4"
                     Click="InstallInteractiveBtn_Click" />
             <Button x:Name="UninstallBtn" Style="{StaticResource DangerButtonStyle}" Margin="0,0,8,4"

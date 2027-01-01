@@ -204,10 +204,13 @@ public sealed class WinGetService
         string scope,
         Action<string> onOutput,
         CancellationToken ct = default,
-        bool useSystemLocale = true)
+        bool useSystemLocale = true,
+        string? version = null)
     {
         var baseArgs = new StringBuilder();
         baseArgs.Append($"install --id {EscapeArg(packageId)} --exact --accept-package-agreements --accept-source-agreements");
+        if (!string.IsNullOrWhiteSpace(version))
+            baseArgs.Append($" --version {EscapeArg(version.Trim())}");
         baseArgs.Append(silent ? " --silent --disable-interactivity" : " --interactive");
         if (scope is "user" or "machine")
             baseArgs.Append($" --scope {scope}");

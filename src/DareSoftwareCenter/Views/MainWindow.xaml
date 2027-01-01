@@ -1,6 +1,7 @@
 <Window x:Class="DareSoftwareCenter.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:DareSoftwareCenter.Views"
         Title="{Binding Loc[App.Title]}"
         Width="1220" Height="780"
         MinWidth="920" MinHeight="620"
@@ -221,11 +222,12 @@
                     </ListView.ContextMenu>
                     <ListView.View>
                         <GridView>
-                            <GridViewColumn Header="{Binding Loc[Col.Name]}" Width="220" DisplayMemberBinding="{Binding Name}" />
-                            <GridViewColumn Header="{Binding Loc[Col.Version]}" Width="110" DisplayMemberBinding="{Binding LatestVersion}" />
-                            <GridViewColumn Header="{Binding Loc[Col.Category]}" Width="180" DisplayMemberBinding="{Binding CategoryName}" />
-                            <GridViewColumn Header="{Binding Loc[Col.Status]}" Width="145" DisplayMemberBinding="{Binding StatusText}" />
-                            <GridViewColumn Header="{Binding Loc[Col.Details]}" Width="300" DisplayMemberBinding="{Binding DisplaySummary}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Name]}" Width="210" DisplayMemberBinding="{Binding Name}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Version]}" Width="105" DisplayMemberBinding="{Binding LatestVersion}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Category]}" Width="160" DisplayMemberBinding="{Binding CategoryName}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Status]}" Width="135" DisplayMemberBinding="{Binding StatusText}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Accessibility]}" Width="155" DisplayMemberBinding="{Binding AccessibilityStatusText}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Details]}" Width="240" DisplayMemberBinding="{Binding DisplaySummary}" />
                         </GridView>
                     </ListView.View>
                 </ListView>
@@ -346,12 +348,13 @@
                     </ListView.ContextMenu>
                     <ListView.View>
                         <GridView>
-                            <GridViewColumn Header="{Binding Loc[Col.Name]}" Width="220" DisplayMemberBinding="{Binding Name}" />
-                            <GridViewColumn Header="{Binding Loc[Col.Id]}" Width="210" DisplayMemberBinding="{Binding Id}" />
-                            <GridViewColumn Header="{Binding Loc[Col.Version]}" Width="105" DisplayMemberBinding="{Binding LatestVersion}" />
-                            <GridViewColumn Header="{Binding Loc[Col.Publisher]}" Width="155" DisplayMemberBinding="{Binding Publisher}" />
-                            <GridViewColumn Header="{Binding Loc[Col.Category]}" Width="165" DisplayMemberBinding="{Binding CategoryName}" />
-                            <GridViewColumn Header="{Binding Loc[Col.Status]}" Width="130" DisplayMemberBinding="{Binding StatusText}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Name]}" Width="210" DisplayMemberBinding="{Binding Name}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Id]}" Width="195" DisplayMemberBinding="{Binding Id}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Version]}" Width="95" DisplayMemberBinding="{Binding LatestVersion}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Publisher]}" Width="140" DisplayMemberBinding="{Binding Publisher}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Category]}" Width="145" DisplayMemberBinding="{Binding CategoryName}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Status]}" Width="120" DisplayMemberBinding="{Binding StatusText}" />
+                            <GridViewColumn Header="{Binding Loc[Col.Accessibility]}" Width="145" DisplayMemberBinding="{Binding AccessibilityStatusText}" />
                         </GridView>
                     </ListView.View>
                 </ListView>
@@ -508,11 +511,12 @@
                             </ListView.ContextMenu>
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="{Binding Loc[Col.Name]}" Width="210" DisplayMemberBinding="{Binding Name}" />
-                                    <GridViewColumn Header="{Binding Loc[Col.Version]}" Width="105" DisplayMemberBinding="{Binding LatestVersion}" />
-                                    <GridViewColumn Header="{Binding Loc[Col.Publisher]}" Width="150" DisplayMemberBinding="{Binding Publisher}" />
-                                    <GridViewColumn Header="{Binding Loc[Col.Status]}" Width="130" DisplayMemberBinding="{Binding StatusText}" />
-                                    <GridViewColumn Header="{Binding Loc[Col.Id]}" Width="190" DisplayMemberBinding="{Binding Id}" />
+                                    <GridViewColumn Header="{Binding Loc[Col.Name]}" Width="200" DisplayMemberBinding="{Binding Name}" />
+                                    <GridViewColumn Header="{Binding Loc[Col.Version]}" Width="95" DisplayMemberBinding="{Binding LatestVersion}" />
+                                    <GridViewColumn Header="{Binding Loc[Col.Publisher]}" Width="135" DisplayMemberBinding="{Binding Publisher}" />
+                                    <GridViewColumn Header="{Binding Loc[Col.Status]}" Width="120" DisplayMemberBinding="{Binding StatusText}" />
+                                    <GridViewColumn Header="{Binding Loc[Col.Accessibility]}" Width="145" DisplayMemberBinding="{Binding AccessibilityStatusText}" />
+                                    <GridViewColumn Header="{Binding Loc[Col.Id]}" Width="175" DisplayMemberBinding="{Binding Id}" />
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -749,143 +753,10 @@
                          AutomationProperties.HelpText="{Binding Loc[A11y.LogBoxHelp]}" />
             </Grid>
 
-            <!-- ==================== PAGE 7: SETTINGS ==================== -->
-            <ScrollViewer x:Name="SettingsPage" Visibility="{Binding IsSettingsVisible}" VerticalScrollBarVisibility="Auto">
-                <StackPanel MaxWidth="820" HorizontalAlignment="Left">
-                    <TextBlock Text="{Binding Loc[Settings.Title]}" FontSize="22" FontWeight="Bold" Margin="0,0,0,14" />
-
-                    <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
-                            BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,14">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <Label Grid.Column="0" Content="{Binding Loc[Settings.LanguageLabel]}"
-                                       Target="{Binding ElementName=LanguageCombo}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                                <ComboBox x:Name="LanguageCombo" Grid.Column="1" Padding="6,5"
-                                          ItemsSource="{Binding AvailableLanguages}"
-                                          DisplayMemberPath="DisplayName"
-                                          SelectedValuePath="Code"
-                                          SelectedValue="{Binding SelectedLanguageCode}"
-                                          AutomationProperties.Name="{Binding Loc[Settings.LanguageLabel]}" />
-                                <Button Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0"
-                                        Content="{Binding Loc[Settings.BtnDetectSystemLanguage]}"
-                                        Click="DetectSystemLanguageBtn_Click"
-                                        AutomationProperties.Name="{Binding Loc[Settings.BtnDetectSystemLanguage]}" />
-                            </Grid>
-
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Label Grid.Column="0" Content="{Binding Loc[Settings.FontScaleLabel]}"
-                                       Target="{Binding ElementName=FontScaleCombo}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                                <ComboBox x:Name="FontScaleCombo" Grid.Column="1" Padding="6,5"
-                                          SelectedValuePath="Tag"
-                                          SelectedValue="{Binding SelectedFontScale}"
-                                          AutomationProperties.Name="{Binding Loc[Settings.FontScaleLabel]}">
-                                    <ComboBoxItem Content="{Binding Loc[Settings.FontNormal]}">
-                                        <ComboBoxItem.Tag><sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib">1.0</sys:Double></ComboBoxItem.Tag>
-                                    </ComboBoxItem>
-                                    <ComboBoxItem Content="{Binding Loc[Settings.FontLarge]}">
-                                        <ComboBoxItem.Tag><sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib">1.15</sys:Double></ComboBoxItem.Tag>
-                                    </ComboBoxItem>
-                                    <ComboBoxItem Content="{Binding Loc[Settings.FontExtraLarge]}">
-                                        <ComboBoxItem.Tag><sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib">1.3</sys:Double></ComboBoxItem.Tag>
-                                    </ComboBoxItem>
-                                </ComboBox>
-                            </Grid>
-
-                            <Grid Margin="0,0,0,12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="260" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Label Grid.Column="0" Content="{Binding Loc[Settings.ScopeLabel]}"
-                                       Target="{Binding ElementName=ScopeCombo}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                                <ComboBox x:Name="ScopeCombo" Grid.Column="1" Padding="6,5"
-                                          SelectedValuePath="Tag"
-                                          SelectedValue="{Binding SelectedInstallScope}"
-                                          AutomationProperties.Name="{Binding Loc[Settings.ScopeLabel]}">
-                                    <ComboBoxItem Tag="default" Content="{Binding Loc[Settings.ScopeDefault]}" />
-                                    <ComboBoxItem Tag="user" Content="{Binding Loc[Settings.ScopeUser]}" />
-                                    <ComboBoxItem Tag="machine" Content="{Binding Loc[Settings.ScopeMachine]}" />
-                                </ComboBox>
-                            </Grid>
-
-                            <CheckBox x:Name="SilentInstallCheck" IsChecked="{Binding SilentInstall}" Margin="0,4,0,8"
-                                      Content="{Binding Loc[Settings.SilentInstall]}"
-                                      AutomationProperties.Name="{Binding Loc[Settings.SilentInstall]}" />
-                            <CheckBox x:Name="AnnounceProgressCheck" IsChecked="{Binding AnnounceProgress}" Margin="0,4,0,8"
-                                      Content="{Binding Loc[Settings.AnnounceProgress]}"
-                                      AutomationProperties.Name="{Binding Loc[Settings.AnnounceProgress]}" />
-                            <CheckBox x:Name="AutoCheckUpdatesCheck" IsChecked="{Binding AutoCheckUpdates}" Margin="0,4,0,8"
-                                      Content="{Binding Loc[Settings.AutoCheckUpdates]}"
-                                      AutomationProperties.Name="{Binding Loc[Settings.AutoCheckUpdates]}" />
-                            <CheckBox x:Name="AutoCheckAppUpdatesCheck" IsChecked="{Binding AutoCheckAppUpdates}" Margin="0,4,0,8"
-                                      Content="{Binding Loc[Settings.AutoCheckAppUpdates]}"
-                                      AutomationProperties.Name="{Binding Loc[Settings.AutoCheckAppUpdates]}" />
-                            <CheckBox x:Name="UseSystemLangCheck" IsChecked="{Binding UseSystemLanguageForApps}" Margin="0,4,0,14"
-                                      Content="{Binding Loc[Settings.UseSystemLangForApps]}"
-                                      AutomationProperties.Name="{Binding Loc[Settings.UseSystemLangForApps]}" />
-
-                            <WrapPanel>
-                                <Button Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,6"
-                                        Content="{Binding Loc[Settings.BtnSave]}" Click="SaveSettingsBtn_Click"
-                                        AutomationProperties.Name="{Binding Loc[Settings.BtnSave]}"
-                                        AutomationProperties.AcceleratorKey="Ctrl+S" />
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
-                                        Content="{Binding Loc[Home.BtnCheckAppUpdate]}" Click="OpenAppUpdateDialogBtn_Click"
-                                        AutomationProperties.Name="{Binding Loc[Home.BtnCheckAppUpdate]}" />
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
-                                        Content="{Binding Loc[AppUpdate.BtnManualDownload]}" Click="ManualDownloadAppBtn_Click"
-                                        AutomationProperties.Name="{Binding Loc[AppUpdate.BtnManualDownload]}" />
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
-                                        Content="{Binding Loc[Home.BtnDownloadStats]}" Click="OpenDownloadStatsDialogBtn_Click"
-                                        AutomationProperties.Name="{Binding Loc[Home.BtnDownloadStats]}" />
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
-                                        Content="{Binding Loc[Home.BtnRefreshCatalog]}" Click="RefreshCatalogBtn_Click"
-                                        AutomationProperties.Name="{Binding Loc[Home.BtnRefreshCatalog]}" />
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
-                                        Content="{Binding Loc[Home.BtnSetupWinGet]}" Click="OpenWinGetDialogBtn_Click"
-                                        AutomationProperties.Name="{Binding Loc[Home.BtnSetupWinGet]}" />
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6"
-                                        Content="{Binding Loc[Tasks.BtnOpenLogs]}" Click="OpenLogsBtn_Click"
-                                        AutomationProperties.Name="{Binding Loc[Tasks.BtnOpenLogs]}" />
-                            </WrapPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- System & About Info -->
-                    <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
-                            BorderThickness="1" CornerRadius="8" Padding="16">
-                        <StackPanel>
-                            <TextBlock Text="{Binding Loc[Settings.AboutHeading]}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
-                            <TextBlock Text="{Binding CatalogInfoText}" TextWrapping="Wrap" Margin="0,0,0,6" />
-                            <TextBlock Margin="0,0,0,6" TextWrapping="Wrap">
-                                <Run FontWeight="SemiBold" Text="{Binding Loc[Settings.ModeLabel], Mode=OneWay}" />
-                                <Run Text=" " />
-                                <Run Text="{Binding RunModeDisplay, Mode=OneWay}" />
-                            </TextBlock>
-                            <TextBlock Margin="0,0,0,10" TextWrapping="Wrap">
-                                <Run FontWeight="SemiBold" Text="{Binding Loc[Settings.DataDirLabel], Mode=OneWay}" />
-                                <Run Text=" " />
-                                <Run Text="{Binding DataDirectoryPath, Mode=OneWay}" />
-                            </TextBlock>
-                            <TextBox IsReadOnly="True" TextWrapping="Wrap" BorderThickness="1"
-                                     BorderBrush="{DynamicResource CardBorderBrush}" Padding="10"
-                                     Background="{DynamicResource AppBackgroundBrush}"
-                                     Foreground="{DynamicResource PrimaryTextBrush}"
-                                     Text="{Binding Loc[Settings.AboutText], Mode=OneWay}"
-                                     AutomationProperties.Name="{Binding Loc[A11y.AboutBox]}" />
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
+            <!-- ==================== PAGE 7: SETTINGS (30-TAB SYSTEM — DARE WORLD RADIO PARITY) ==================== -->
+            <Grid x:Name="SettingsPage" Visibility="{Binding IsSettingsVisible}">
+                <views:SettingsTabsView x:Name="SettingsTabsControl" />
+            </Grid>
         </Grid>
 
         <!-- BOTTOM STATUS BAR + NVDA & JAWS UIA LIVE REGIONS -->

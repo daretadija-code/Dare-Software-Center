@@ -36,6 +36,12 @@ public partial class MainWindow : Window
         _vm.ExitApplicationRequested += (_, _) => Application.Current.Shutdown();
         _vm.LanguageApplied += OnLanguageApplied;
 
+        SettingsTabsControl.AttachViewModel(_vm);
+        SettingsTabsControl.OpenAppUpdateDialogRequested += (_, _) => OpenAppUpdateDialogBtn_Click(this, new RoutedEventArgs());
+        SettingsTabsControl.OpenWinGetDialogRequested += (_, _) => OpenWinGetDialogBtn_Click(this, new RoutedEventArgs());
+        SettingsTabsControl.RefreshCatalogRequested += (_, _) => RefreshCatalogBtn_Click(this, new RoutedEventArgs());
+        SettingsTabsControl.ExportInstalledJsonRequested += (_, _) => ExportInstalledBtn_Click(this, new RoutedEventArgs());
+
         _searchDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
         _searchDebounceTimer.Tick += (_, _) =>
         {
@@ -73,8 +79,7 @@ public partial class MainWindow : Window
             }
         }
 
-        RefreshCombo(FontScaleCombo);
-        RefreshCombo(ScopeCombo);
+        SettingsTabsControl.RefreshComboDisplays();
         RefreshCombo(CatalogSortCombo);
         RefreshCombo(CatalogStatusCombo);
         RefreshCombo(CategorySortCombo);
@@ -130,7 +135,7 @@ public partial class MainWindow : Window
                     TasksListView.Focus();
                     break;
                 case AppPage.Settings:
-                    LanguageCombo.Focus();
+                    SettingsTabsControl.FocusActiveTabHeader();
                     break;
             }
         }));
@@ -558,6 +563,24 @@ public partial class MainWindow : Window
 
     private void ConfirmAndInstall(AppPackage pkg, bool interactive)
     {
+        if (Services.ProgramAccessibilityService.RequiresAccessibilityInstallWarning(pkg.Id))
+        {
+            var warnRes = MessageBox.Show(
+                this,
+                _vm.Loc["Msg.Audacity4InstallWarning"],
+                _vm.Loc["Msg.A11yWarningTitle"],
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+
+            if (warnRes != MessageBoxResult.Yes)
+                return;
+
+            _vm.EnqueueInstall(pkg, interactive);
+            _vm.ActivePage = AppPage.Tasks;
+            return;
+        }
+
         var res = MessageBox.Show(
             this,
             _vm.Loc.Format("Msg.ConfirmInstall", pkg.Name, pkg.Id),
@@ -694,6 +717,24 @@ public partial class MainWindow : Window
         var app = _vm.SelectedUpdatableApp;
         if (app == null) { AnnounceNoSelection(); return; }
 
+        if (app.HasAccessibilityWarning)
+        {
+            var warnRes = MessageBox.Show(
+                this,
+                _vm.Loc.Format("Msg.Audacity4UpgradeWarning", app.CurrentVersion, app.AvailableVersion),
+                _vm.Loc["Msg.A11yWarningTitle"],
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+
+            if (warnRes != MessageBoxResult.Yes)
+                return;
+
+            _vm.EnqueueUpgrade(app);
+            _vm.ActivePage = AppPage.Tasks;
+            return;
+        }
+
         var res = MessageBox.Show(
             this,
             _vm.Loc.Format("Msg.ConfirmUpdateSingle", app.Name, app.CurrentVersion, app.AvailableVersion, app.SourceDisplay, app.Id),
@@ -715,6 +756,30 @@ public partial class MainWindow : Window
             var msg = _vm.Loc["Updates.NoneAvailable"];
             _vm.StatusBarText = msg;
             _vm.Announcer.Announce(msg);
+            return;
+        }
+
+        var warnedApps = _vm.UpdatableApps.Where(u => u.HasAccessibilityWarning).ToList();
+        if (warnedApps.Count > 0)
+        {
+            var warnChoice = MessageBox.Show(
+                this,
+                _vm.Loc["Msg.Audacity4UpdateAllWarning"],
+                _vm.Loc["Msg.A11yWarningTitle"],
+                MessageBoxButton.YesNoCancel,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+
+            if (warnChoice == MessageBoxResult.Cancel)
+                return;
+
+            bool includeWarned = warnChoice == MessageBoxResult.Yes;
+            var toQueue = _vm.UpdatableApps.Where(u => includeWarned || !u.HasAccessibilityWarning).ToList();
+            foreach (var u in toQueue)
+                _vm.EnqueueUpgrade(u);
+
+            if (toQueue.Count > 0)
+                _vm.ActivePage = AppPage.Tasks;
             return;
         }
 

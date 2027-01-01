@@ -79,6 +79,12 @@ public sealed class AppPackage : INotifyPropertyChanged
         }
     }
 
+    public Services.ProgramAccessibilityInfo AccessibilityInfo => Services.ProgramAccessibilityService.GetInfo(Id);
+
+    public string AccessibilityStatusText => AccessibilityInfo.GetRatingLabel();
+
+    public bool HasAccessibilityWarning => AccessibilityInfo.RequiresWarningBeforeInstall;
+
     /// <summary>
     /// Returns a language-appropriate summary for the UI so Serbian database summaries
     /// never leak into other languages when the user switches interface language.
@@ -121,7 +127,11 @@ public sealed class AppPackage : INotifyPropertyChanged
                 : Publisher;
             var ver = string.IsNullOrWhiteSpace(LatestVersion) ? loc["Common.Unknown"] : LatestVersion;
             var cat = string.IsNullOrWhiteSpace(CategoryName) ? loc[$"Cat.{CategoryId}"] : CategoryName;
-            return $"{Name}, {loc["Col.Version"]} {ver}, {loc["Col.Publisher"]} {pub}, {loc["Col.Category"]} {cat}, {loc["Col.Status"]} {StatusText}. ID: {Id}";
+            var a11yInfo = AccessibilityInfo;
+            var a11yPart = a11yInfo.Rating != Services.ProgramAccessibilityRating.NotVerified
+                ? $", {loc["Col.Accessibility"]} {a11yInfo.GetRatingLabel()}"
+                : string.Empty;
+            return $"{Name}, {loc["Col.Version"]} {ver}, {loc["Col.Publisher"]} {pub}, {loc["Col.Category"]} {cat}, {loc["Col.Status"]} {StatusText}{a11yPart}. ID: {Id}";
         }
     }
 
@@ -129,6 +139,7 @@ public sealed class AppPackage : INotifyPropertyChanged
     {
         CategoryName = LocalizationService.Instance[$"Cat.{CategoryId}"];
         OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(AccessibilityStatusText));
         OnPropertyChanged(nameof(CategoryName));
         OnPropertyChanged(nameof(DisplaySummary));
         OnPropertyChanged(nameof(AccessibleSummary));

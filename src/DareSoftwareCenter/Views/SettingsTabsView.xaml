@@ -1,0 +1,1035 @@
+<UserControl x:Class="DareSoftwareCenter.Views.SettingsTabsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             Loaded="UserControl_Loaded"
+             PreviewKeyDown="UserControl_PreviewKeyDown">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <Border DockPanel.Dock="Right"
+                    Background="{DynamicResource CardBackgroundBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}"
+                    BorderThickness="1" CornerRadius="6" Padding="10,4"
+                    VerticalAlignment="Center">
+                <TextBlock x:Name="ActiveTabsCounterText"
+                           Text="{Binding EnabledTabsSummaryText}"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource AccentBrush}"
+                           AutomationProperties.LiveSetting="Polite" />
+            </Border>
+            <StackPanel>
+                <TextBlock Text="{Binding Loc[Settings.Title]}" FontSize="22" FontWeight="Bold" />
+                <TextBlock Text="{Binding Loc[SettingsTabs.NavigationHint]}"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Single-Row Scrollable 30-Tab TabControl (Dare World Radio parity: never wraps rows, strict Left/Right nav) -->
+        <TabControl x:Name="SettingsTabControl"
+                    Grid.Row="1"
+                    Padding="14"
+                    Background="{DynamicResource CardBackgroundBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}"
+                    AutomationProperties.Name="{Binding Loc[Settings.Title]}"
+                    PreviewKeyDown="SettingsTabControl_PreviewKeyDown"
+                    SelectionChanged="SettingsTabControl_SelectionChanged">
+            <TabControl.Template>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid KeyboardNavigation.TabNavigation="Local">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <ScrollViewer x:Name="TabHeaderScrollViewer"
+                                      Grid.Row="0"
+                                      HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled"
+                                      Focusable="False"
+                                      CanContentScroll="False"
+                                      Padding="0,0,0,4">
+                            <StackPanel x:Name="HeaderPanel"
+                                        Orientation="Horizontal"
+                                        IsItemsHost="True"
+                                        KeyboardNavigation.TabNavigation="Local"
+                                        KeyboardNavigation.DirectionalNavigation="None" />
+                        </ScrollViewer>
+                        <Border Grid.Row="1"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="0,6,6,6"
+                                Padding="{TemplateBinding Padding}"
+                                KeyboardNavigation.TabNavigation="Local"
+                                KeyboardNavigation.DirectionalNavigation="Contained">
+                            <ContentPresenter x:Name="PART_SelectedContentHost"
+                                              ContentSource="SelectedContent"
+                                              Focusable="False" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </TabControl.Template>
+
+            <!-- 1. OPŠTA PODEŠAVANJA -->
+            <TabItem x:Name="Tab01General" Tag="general"
+                     Header="{Binding Loc[SetTab.01.General]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.01.General]}"
+                     AutomationProperties.PositionInSet="1" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.01.General]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="240" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Label Grid.Column="0" Content="{Binding Loc[Settings.LanguageLabel]}" Target="{Binding ElementName=LanguageCombo}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                            <ComboBox x:Name="LanguageCombo" Grid.Column="1" Padding="6,5"
+                                      ItemsSource="{Binding AvailableLanguages}" DisplayMemberPath="DisplayName"
+                                      SelectedValuePath="Code" SelectedValue="{Binding SelectedLanguageCode}"
+                                      AutomationProperties.Name="{Binding Loc[Settings.LanguageLabel]}" />
+                            <Button Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0"
+                                    Content="{Binding Loc[Settings.BtnDetectSystemLanguage]}"
+                                    Click="DetectSystemLanguageBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[Settings.BtnDetectSystemLanguage]}" />
+                        </Grid>
+                        <CheckBox IsChecked="{Binding RememberLastSettingsTab}" Margin="0,4,0,8"
+                                  Content="{Binding Loc[SetOpt.RememberLastTab]}"
+                                  AutomationProperties.Name="{Binding Loc[SetOpt.RememberLastTab]}" />
+                        <CheckBox IsChecked="{Binding AutoCheckUpdates}" Margin="0,4,0,8"
+                                  Content="{Binding Loc[Settings.AutoCheckUpdates]}"
+                                  AutomationProperties.Name="{Binding Loc[Settings.AutoCheckUpdates]}" />
+                        <CheckBox IsChecked="{Binding AutoCheckAppUpdates}" Margin="0,4,0,8"
+                                  Content="{Binding Loc[Settings.AutoCheckAppUpdates]}"
+                                  AutomationProperties.Name="{Binding Loc[Settings.AutoCheckAppUpdates]}" />
+                        <CheckBox IsChecked="{Binding ConfirmBeforeInstall}" Margin="0,4,0,8"
+                                  Content="{Binding Loc[SetOpt.ConfirmBeforeInstall]}"
+                                  AutomationProperties.Name="{Binding Loc[SetOpt.ConfirmBeforeInstall]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 2. INSTALACIJA PROGRAMA -->
+            <TabItem x:Name="Tab02Installation" Tag="installation"
+                     Header="{Binding Loc[SetTab.02.Installation]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.02.Installation]}"
+                     AutomationProperties.PositionInSet="2" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.02.Installation]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="240" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Label Grid.Column="0" Content="{Binding Loc[Settings.ScopeLabel]}" Target="{Binding ElementName=ScopeCombo}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                            <ComboBox x:Name="ScopeCombo" Grid.Column="1" Padding="6,5"
+                                      SelectedValuePath="Tag" SelectedValue="{Binding SelectedInstallScope}"
+                                      AutomationProperties.Name="{Binding Loc[Settings.ScopeLabel]}">
+                                <ComboBoxItem Tag="default" Content="{Binding Loc[Settings.ScopeDefault]}" />
+                                <ComboBoxItem Tag="user" Content="{Binding Loc[Settings.ScopeUser]}" />
+                                <ComboBoxItem Tag="machine" Content="{Binding Loc[Settings.ScopeMachine]}" />
+                            </ComboBox>
+                        </Grid>
+                        <CheckBox IsChecked="{Binding SilentInstall}" Margin="0,4,0,8"
+                                  Content="{Binding Loc[Settings.SilentInstall]}"
+                                  AutomationProperties.Name="{Binding Loc[Settings.SilentInstall]}" />
+                        <CheckBox IsChecked="{Binding UseSystemLanguageForApps}" Margin="0,4,0,8"
+                                  Content="{Binding Loc[Settings.UseSystemLangForApps]}"
+                                  AutomationProperties.Name="{Binding Loc[Settings.UseSystemLangForApps]}" />
+                        <CheckBox IsChecked="{Binding ConfirmBeforeInstall}" Margin="0,4,0,8"
+                                  Content="{Binding Loc[SetOpt.ConfirmBeforeInstall]}"
+                                  AutomationProperties.Name="{Binding Loc[SetOpt.ConfirmBeforeInstall]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 3. KATALOG I IZVORI -->
+            <TabItem x:Name="Tab03Catalog" Tag="catalog"
+                     Header="{Binding Loc[SetTab.03.Catalog]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.03.Catalog]}"
+                     AutomationProperties.PositionInSet="3" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.03.Catalog]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <TextBlock Text="{Binding CatalogInfoText}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,12" />
+                        <TextBlock Text="{Binding Loc[SetOpt.CatalogDesc]}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,12" />
+                        <WrapPanel>
+                            <Button Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[Home.BtnRefreshCatalog]}" Click="RefreshCatalogBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[Home.BtnRefreshCatalog]}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 4. IZGLED I PRIKAZ -->
+            <TabItem x:Name="Tab04Appearance" Tag="appearance"
+                     Header="{Binding Loc[SetTab.04.Appearance]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.04.Appearance]}"
+                     AutomationProperties.PositionInSet="4" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.04.Appearance]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Label Grid.Column="0" Content="{Binding Loc[Settings.FontScaleLabel]}" Target="{Binding ElementName=FontScaleCombo}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                            <ComboBox x:Name="FontScaleCombo" Grid.Column="1" Padding="6,5"
+                                      SelectedValuePath="Tag" SelectedValue="{Binding SelectedFontScale}"
+                                      AutomationProperties.Name="{Binding Loc[Settings.FontScaleLabel]}">
+                                <ComboBoxItem Content="{Binding Loc[Settings.FontNormal]}">
+                                    <ComboBoxItem.Tag><sys:Double>1.0</sys:Double></ComboBoxItem.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="{Binding Loc[Settings.FontLarge]}">
+                                    <ComboBoxItem.Tag><sys:Double>1.15</sys:Double></ComboBoxItem.Tag>
+                                </ComboBoxItem>
+                                <ComboBoxItem Content="{Binding Loc[Settings.FontExtraLarge]}">
+                                    <ComboBoxItem.Tag><sys:Double>1.3</sys:Double></ComboBoxItem.Tag>
+                                </ComboBoxItem>
+                            </ComboBox>
+                        </Grid>
+                        <CheckBox IsChecked="{Binding CompactMode}" Margin="0,4,0,8"
+                                  Content="{Binding Loc[SetOpt.CompactMode]}"
+                                  AutomationProperties.Name="{Binding Loc[SetOpt.CompactMode]}" />
+                        <CheckBox IsChecked="{Binding EnhancedFocusIndicator}" Margin="0,4,0,8"
+                                  Content="{Binding Loc[SetOpt.EnhancedFocus]}"
+                                  AutomationProperties.Name="{Binding Loc[SetOpt.EnhancedFocus]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 5. PRISTUPAČNOST (NVDA I JAWS) -->
+            <TabItem x:Name="Tab05Accessibility" Tag="accessibility"
+                     Header="{Binding Loc[SetTab.05.Accessibility]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.05.Accessibility]}"
+                     AutomationProperties.PositionInSet="5" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.05.Accessibility]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <CheckBox IsChecked="{Binding AnnounceProgress}" Margin="0,4,0,8"
+                                  Content="{Binding Loc[Settings.AnnounceProgress]}"
+                                  AutomationProperties.Name="{Binding Loc[Settings.AnnounceProgress]}" />
+                        <CheckBox IsChecked="{Binding ShowAccessibilityInfoInLists}" Margin="0,4,0,8"
+                                  Content="{Binding Loc[SetOpt.ShowA11yInfo]}"
+                                  AutomationProperties.Name="{Binding Loc[SetOpt.ShowA11yInfo]}" />
+                        <CheckBox IsChecked="{Binding EnhancedFocusIndicator}" Margin="0,4,0,12"
+                                  Content="{Binding Loc[SetOpt.EnhancedFocus]}"
+                                  AutomationProperties.Name="{Binding Loc[SetOpt.EnhancedFocus]}" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left"
+                                Content="{Binding Loc[SetOpt.BtnTestScreenReader]}"
+                                Click="TestScreenReaderBtn_Click"
+                                AutomationProperties.Name="{Binding Loc[SetOpt.BtnTestScreenReader]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 6. PRIVATNOST I BEZBEDNOST -->
+            <TabItem x:Name="Tab06Privacy" Tag="privacy"
+                     Header="{Binding Loc[SetTab.06.Privacy]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.06.Privacy]}"
+                     AutomationProperties.PositionInSet="6" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.06.Privacy]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <TextBlock Text="{Binding Loc[SetOpt.SecurityDesc]}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,12" />
+                        <CheckBox IsChecked="{Binding VerifyUpdateSha256Strict}" Margin="0,4,0,8"
+                                  Content="{Binding Loc[SetOpt.StrictSha256]}"
+                                  AutomationProperties.Name="{Binding Loc[SetOpt.StrictSha256]}" />
+                        <CheckBox IsChecked="{Binding ConfirmBeforeExternalLinks}" Margin="0,4,0,8"
+                                  Content="{Binding Loc[SetOpt.ConfirmExternalLinks]}"
+                                  AutomationProperties.Name="{Binding Loc[SetOpt.ConfirmExternalLinks]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 7. PREUZIMANJA I FASCIKLE -->
+            <TabItem x:Name="Tab07Downloads" Tag="downloads"
+                     Header="{Binding Loc[SetTab.07.Downloads]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.07.Downloads]}"
+                     AutomationProperties.PositionInSet="7" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.07.Downloads]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <TextBlock Margin="0,0,0,8" TextWrapping="Wrap">
+                            <Run FontWeight="SemiBold" Text="{Binding Loc[Settings.DataDirLabel], Mode=OneWay}" />
+                            <Run Text=" " />
+                            <Run Text="{Binding DataDirectoryPath, Mode=OneWay}" />
+                        </TextBlock>
+                        <CheckBox IsChecked="{Binding AutoCleanOldUpdateArtifacts}" Margin="0,4,0,12"
+                                  Content="{Binding Loc[SetOpt.AutoCleanArtifacts]}"
+                                  AutomationProperties.Name="{Binding Loc[SetOpt.AutoCleanArtifacts]}" />
+                        <WrapPanel>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[Tasks.BtnOpenLogs]}" Click="OpenLogsBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[Tasks.BtnOpenLogs]}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6"
+                                    Content="{Binding Loc[Storage.BtnCleanUpdates]}" Click="CleanUpdateArtifactsBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[Storage.BtnCleanUpdates]}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 8. AŽURIRANJA (NOVA OPŠTA KARTICA 1/4 — PO UZORU NA DARE WORLD RADIO 8 OD 30) -->
+            <TabItem x:Name="Tab08Updates" Tag="updates"
+                     Header="{Binding Loc[SetTab.08.Updates]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.08.Updates]}"
+                     AutomationProperties.PositionInSet="8" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.08.Updates]}" FontSize="18" FontWeight="Bold" Margin="0,0,0,8" AutomationProperties.HeadingLevel="Level2" />
+
+                        <Border Background="{DynamicResource AppBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock FontWeight="Bold" FontSize="15" Text="{Binding CurrentAppVersionDisplay}" Margin="0,0,0,4" />
+                                <TextBlock TextWrapping="Wrap" Margin="0,0,0,4">
+                                    <Run FontWeight="SemiBold" Text="{Binding Loc[Settings.ModeLabel], Mode=OneWay}" />
+                                    <Run Text=" " />
+                                    <Run Text="{Binding RunModeDisplay, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock Text="{Binding Loc[Update_AutoSeamlessNote]}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <CheckBox IsChecked="{Binding AutoCheckAppUpdates}" Margin="0,4,0,6"
+                                  Content="{Binding Loc[Settings.AutoCheckAppUpdates]}"
+                                  AutomationProperties.Name="{Binding Loc[Settings.AutoCheckAppUpdates]}" />
+                        <CheckBox IsChecked="{Binding VerifyUpdateSha256Strict}" Margin="0,4,0,6"
+                                  Content="{Binding Loc[SetOpt.StrictSha256]}"
+                                  AutomationProperties.Name="{Binding Loc[SetOpt.StrictSha256]}" />
+                        <CheckBox IsChecked="{Binding KeepPreUpdateBackup}" Margin="0,4,0,12"
+                                  Content="{Binding Loc[SetOpt.KeepPreUpdateBackup]}"
+                                  AutomationProperties.Name="{Binding Loc[SetOpt.KeepPreUpdateBackup]}" />
+
+                        <WrapPanel Margin="0,0,0,10">
+                            <Button x:Name="TabUpdatesCheckNowBtn" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[AppUpdate.BtnCheckNow]}"
+                                    Click="CheckAppUpdatesNowBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[AppUpdate.BtnCheckNow]}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[Home.BtnCheckAppUpdate]}"
+                                    Click="OpenAppUpdateDialogBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[Home.BtnCheckAppUpdate]}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[AppUpdate.BtnManualDownload]}"
+                                    Click="ManualDownloadBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[AppUpdate.BtnManualDownload]}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[SetTab.13.WhatsNew]}"
+                                    Click="JumpToWhatsNewTabBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[SetTab.13.WhatsNew]}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6"
+                                    Content="{Binding Loc[SetTab.15.UpdateStats]}"
+                                    Click="JumpToUpdateStatsTabBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[SetTab.15.UpdateStats]}" />
+                        </WrapPanel>
+
+                        <TextBox Text="{Binding AppUpdateTabStatusText, Mode=OneWay}"
+                                 IsReadOnly="True" IsReadOnlyCaretVisible="True" TextWrapping="Wrap"
+                                 BorderThickness="1" BorderBrush="{DynamicResource CardBorderBrush}"
+                                 Background="{DynamicResource AppBackgroundBrush}" Padding="10" Margin="0,0,0,10"
+                                 AutomationProperties.Name="{Binding Loc[SetTab.08.Updates]}"
+                                 AutomationProperties.LiveSetting="Polite" />
+
+                        <TextBlock Text="{Binding Loc[AppUpdate.OfficialRepoLabel]}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" />
+                        <TextBox Text="{Binding OfficialReleasesUrlDisplay, Mode=OneWay}"
+                                 IsReadOnly="True" IsReadOnlyCaretVisible="True" BorderThickness="0"
+                                 Background="Transparent" Foreground="{DynamicResource AccentBrush}"
+                                 AutomationProperties.Name="{Binding Loc[AppUpdate.OfficialRepoLabel]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 9. POMOĆ I UPUTSTVO -->
+            <TabItem x:Name="Tab09Help" Tag="help"
+                     Header="{Binding Loc[SetTab.09.Help]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.09.Help]}"
+                     AutomationProperties.PositionInSet="9" AutomationProperties.SizeOfSet="30">
+                <Grid Margin="4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="{Binding Loc[SetTab.09.Help]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,8" AutomationProperties.HeadingLevel="Level2" />
+                    <TextBox Grid.Row="1" Text="{Binding Loc[Msg.ShortcutsBody], Mode=OneWay}"
+                             IsReadOnly="True" IsReadOnlyCaretVisible="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" Padding="10"
+                             Background="{DynamicResource AppBackgroundBrush}"
+                             BorderBrush="{DynamicResource CardBorderBrush}"
+                             AutomationProperties.Name="{Binding Loc[Msg.ShortcutsTitle]}" />
+                    <WrapPanel Grid.Row="2" Margin="0,10,0,0">
+                        <Button Style="{StaticResource SecondaryButtonStyle}"
+                                Content="{Binding Loc[WhatsNew.BtnCopy]}" Click="CopyHelpGuideBtn_Click"
+                                AutomationProperties.Name="{Binding Loc[SetOpt.CopyHelpGuide]}" />
+                    </WrapPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- 10. TASTATURNE PREČICE -->
+            <TabItem x:Name="Tab10Shortcuts" Tag="shortcuts"
+                     Header="{Binding Loc[SetTab.10.Shortcuts]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.10.Shortcuts]}"
+                     AutomationProperties.PositionInSet="10" AutomationProperties.SizeOfSet="30">
+                <Grid Margin="4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="{Binding Loc[Msg.ShortcutsTitle]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,8" AutomationProperties.HeadingLevel="Level2" />
+                    <TextBox Grid.Row="1" Text="{Binding Loc[Msg.ShortcutsBody], Mode=OneWay}"
+                             IsReadOnly="True" IsReadOnlyCaretVisible="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" Padding="10"
+                             Background="{DynamicResource AppBackgroundBrush}"
+                             BorderBrush="{DynamicResource CardBorderBrush}"
+                             AutomationProperties.Name="{Binding Loc[SetTab.10.Shortcuts]}" />
+                    <WrapPanel Grid.Row="2" Margin="0,10,0,0">
+                        <Button Style="{StaticResource SecondaryButtonStyle}"
+                                Content="{Binding Loc[SetOpt.CopyShortcuts]}" Click="CopyHelpGuideBtn_Click"
+                                AutomationProperties.Name="{Binding Loc[SetOpt.CopyShortcuts]}" />
+                    </WrapPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- 11. WINGET UPRAVLJANJE -->
+            <TabItem x:Name="Tab11WinGet" Tag="winget"
+                     Header="{Binding Loc[SetTab.11.WinGet]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.11.WinGet]}"
+                     AutomationProperties.PositionInSet="11" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[WinGetDialog.Title]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,8" AutomationProperties.HeadingLevel="Level2" />
+                        <TextBlock Text="{Binding WinGetStatusText}" FontWeight="SemiBold" Margin="0,0,0,8" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Loc[WinGetDialog.Description]}" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                        <Button Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left"
+                                Content="{Binding Loc[Home.BtnSetupWinGet]}" Click="OpenWinGetDialogBtn_Click"
+                                AutomationProperties.Name="{Binding Loc[Home.BtnSetupWinGet]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 12. AŽURIRANJE INSTALIRANIH PROGRAMA -->
+            <TabItem x:Name="Tab12SoftwareUpdates" Tag="software_upd"
+                     Header="{Binding Loc[SetTab.12.SoftwareUpdates]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.12.SoftwareUpdates]}"
+                     AutomationProperties.PositionInSet="12" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.12.SoftwareUpdates]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,8" AutomationProperties.HeadingLevel="Level2" />
+                        <TextBlock Text="{Binding UpdatesSummaryText}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <CheckBox IsChecked="{Binding AutoCheckUpdates}" Margin="0,4,0,10"
+                                  Content="{Binding Loc[Settings.AutoCheckUpdates]}"
+                                  AutomationProperties.Name="{Binding Loc[Settings.AutoCheckUpdates]}" />
+                        <Button Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left"
+                                Content="{Binding Loc[Updates.BtnRefreshList]}" Click="RefreshSoftwareUpdatesBtn_Click"
+                                AutomationProperties.Name="{Binding Loc[Updates.BtnRefreshList]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 13. ŠTA JE NOVO I IZMENJENO (NOVA OPŠTA KARTICA 2/4 — PO UZORU NA DARE WORLD RADIO 13 OD 30) -->
+            <TabItem x:Name="Tab13WhatsNew" Tag="whats_new"
+                     Header="{Binding Loc[SetTab.13.WhatsNew]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.13.WhatsNew]}"
+                     AutomationProperties.PositionInSet="13" AutomationProperties.SizeOfSet="30">
+                <Grid Margin="4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Latest Release Highlight Banner -->
+                    <Border Grid.Row="0" Background="{DynamicResource AppBackgroundBrush}"
+                            BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5"
+                            CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                        <StackPanel>
+                            <WrapPanel Margin="0,0,0,4">
+                                <Border Background="{DynamicResource AccentBrush}" CornerRadius="4" Padding="8,2" Margin="0,0,10,2">
+                                    <TextBlock Text="{Binding Loc[WhatsNew.BadgeLatest]}" Foreground="White" FontWeight="Bold" FontSize="12" />
+                                </Border>
+                                <TextBlock Text="{Binding LatestVersionBannerTitle}" FontWeight="Bold" FontSize="16"
+                                           VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding LatestVersionBannerSummary}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource SecondaryTextBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Copy & Toggle All Versions Controls (Dare World Radio parity) -->
+                    <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+                        <Button x:Name="WhatsNewCopyCurrentBtn" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,4"
+                                Content="{Binding Loc[WhatsNew.BtnCopy]}"
+                                Click="WhatsNewCopyCurrentBtn_Click"
+                                AutomationProperties.Name="{Binding Loc[WhatsNew.BtnCopyCurrentA11y]}" />
+                        <Button x:Name="WhatsNewCopyAllBtn" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4"
+                                Content="{Binding Loc[WhatsNew.BtnCopyAll]}"
+                                Click="WhatsNewCopyAllBtn_Click"
+                                AutomationProperties.Name="{Binding Loc[WhatsNew.BtnCopyAll]}" />
+                        <Button x:Name="WhatsNewToggleAllBtn" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4"
+                                Content="{Binding ToggleAllVersionHistoryButtonText}"
+                                Click="WhatsNewToggleAllBtn_Click"
+                                AutomationProperties.Name="{Binding ToggleAllVersionHistoryButtonText}" />
+                        <CheckBox IsChecked="{Binding ShowWhatsNewAfterUpdate}" VerticalAlignment="Center" Margin="6,0,0,4"
+                                  Content="{Binding Loc[WhatsNew.ShowAfterUpdate]}"
+                                  AutomationProperties.Name="{Binding Loc[WhatsNew.ShowAfterUpdate]}" />
+                    </WrapPanel>
+
+                    <!-- Accordion List of Releases with Per-Section Copy Buttons -->
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <ItemsControl x:Name="VersionHistoryItemsControl" ItemsSource="{Binding VersionHistoryItems}"
+                                      AutomationProperties.Name="{Binding Loc[WhatsNew.AllVersionsHeading]}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource AppBackgroundBrush}"
+                                            BorderBrush="{DynamicResource CardBorderBrush}"
+                                            BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,4,8">
+                                        <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                                                  AutomationProperties.Name="{Binding AccessibleLabel}">
+                                            <Expander.Header>
+                                                <StackPanel Margin="4,2,0,2">
+                                                    <TextBlock Text="{Binding ListDisplayTitle}" FontWeight="Bold" TextWrapping="Wrap" />
+                                                    <TextBlock Text="{Binding Title}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Expander.Header>
+                                            <StackPanel Margin="0,8,0,2">
+                                                <WrapPanel Margin="0,0,0,8">
+                                                    <Button Style="{StaticResource SecondaryButtonStyle}"
+                                                            Content="{Binding DataContext.Loc[WhatsNew.BtnCopy], RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            Click="WhatsNewCopyItemBtn_Click"
+                                                            Tag="{Binding}"
+                                                            AutomationProperties.Name="{Binding CopyVersionAccessibleName}" />
+                                                </WrapPanel>
+                                                <ItemsControl ItemsSource="{Binding Sections}" Focusable="False">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Background="{DynamicResource CardBackgroundBrush}"
+                                                                    BorderBrush="{DynamicResource CardBorderBrush}"
+                                                                    BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,8">
+                                                                <StackPanel>
+                                                                    <Grid Margin="0,0,0,6">
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="*" />
+                                                                            <ColumnDefinition Width="Auto" />
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <TextBlock Grid.Column="0" Text="{Binding Heading}" FontWeight="Bold"
+                                                                                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"
+                                                                                   AutomationProperties.HeadingLevel="Level3" />
+                                                                        <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}"
+                                                                                Padding="10,4" Content="{Binding CopyButtonText}"
+                                                                                Click="WhatsNewCopySectionBtn_Click" Tag="{Binding}"
+                                                                                AutomationProperties.Name="{Binding CopyButtonAccessibleName}" />
+                                                                    </Grid>
+                                                                    <TextBox Text="{Binding BodyText, Mode=OneWay}"
+                                                                             IsReadOnly="True" IsReadOnlyCaretVisible="True"
+                                                                             TextWrapping="Wrap" BorderThickness="0" Background="Transparent"
+                                                                             Foreground="{DynamicResource PrimaryTextBrush}"
+                                                                             AutomationProperties.Name="{Binding SectionAccessibleName}" />
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Expander>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <TextBlock Grid.Row="3" Text="{Binding WhatsNewStatusText}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource SuccessBrush}" Margin="0,6,0,0"
+                               AutomationProperties.LiveSetting="Polite" />
+                </Grid>
+            </TabItem>
+
+            <!-- 14. STATISTIKA PREUZIMANJA (NOVA OPŠTA KARTICA 3/4 — PO UZORU NA DARE WORLD RADIO 14 OD 30) -->
+            <TabItem x:Name="Tab14DownloadStats" Tag="download_stats"
+                     Header="{Binding Loc[SetTab.14.DownloadStats]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.14.DownloadStats]}"
+                     AutomationProperties.PositionInSet="14" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel Margin="4">
+                        <TextBlock Text="{Binding Loc[Stats.Title]}" FontSize="18" FontWeight="Bold" Margin="0,0,0,8" AutomationProperties.HeadingLevel="Level2" />
+
+                        <WrapPanel Margin="0,0,0,8" VerticalAlignment="Center">
+                            <Button x:Name="TabStatsRefreshBtn" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[Stats.BtnRefresh]}" Click="RefreshDownloadStatsBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[Stats.BtnRefresh]}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[Stats.BtnCopyReport]}" Click="CopyDownloadStatsBtn_Click"
+                                    IsEnabled="{Binding HasDownloadStatsData}"
+                                    AutomationProperties.Name="{Binding Loc[Stats.BtnCopyReport]}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,6"
+                                    Content="{Binding Loc[AppUpdate.BtnOpenGitHub]}" Click="ManualDownloadBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[AppUpdate.BtnOpenGitHub]}" />
+                            <TextBlock VerticalAlignment="Center" Margin="0,0,0,6" Foreground="{DynamicResource SecondaryTextBrush}">
+                                <Run FontWeight="SemiBold" Text="{Binding Loc[Stats.LastRefreshedLabel], Mode=OneWay}" />
+                                <Run Text=" " />
+                                <Run Text="{Binding StatsLastRefreshedDisplay, Mode=OneWay}" />
+                            </TextBlock>
+                        </WrapPanel>
+
+                        <TextBlock Text="{Binding StatsTabStatusText}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10"
+                                   Foreground="{DynamicResource AccentBrush}" AutomationProperties.LiveSetting="Polite" />
+
+                        <!-- Summary Cards -->
+                        <UniformGrid Columns="4" Margin="0,0,0,10">
+                            <Border Style="{StaticResource StatCardStyle}" Focusable="True" FocusVisualStyle="{StaticResource AccessibleFocusVisual}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Loc[Stats.TotalDownloads]}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding StatsTotalDownloadsDisplay}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatCardStyle}" Focusable="True" FocusVisualStyle="{StaticResource AccessibleFocusVisual}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Loc[Stats.SetupDownloads]}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding StatsSetupDownloadsDisplay}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatCardStyle}" Focusable="True" FocusVisualStyle="{StaticResource AccessibleFocusVisual}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Loc[Stats.PortableDownloads]}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding StatsPortableDownloadsDisplay}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatCardStyle}" Margin="0,0,0,10" Focusable="True" FocusVisualStyle="{StaticResource AccessibleFocusVisual}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Loc[Stats.LatestVersion]}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding StatsLatestVersionDisplay}" FontSize="15" FontWeight="Bold" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <TextBlock Text="{Binding Loc[Stats.HistoryHeading]}" FontWeight="Bold" Margin="0,0,0,6" AutomationProperties.HeadingLevel="Level3" />
+                        <ListView x:Name="TabDownloadStatsListView" ItemsSource="{Binding StatsReleases}" MaxHeight="200" Margin="0,0,0,10"
+                                  ItemContainerStyle="{StaticResource AccessibleListViewItemStyle}"
+                                  AutomationProperties.Name="{Binding Loc[A11y.StatsList]}">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="{Binding Loc[Stats.ColVersion]}" Width="100" DisplayMemberBinding="{Binding Version}" />
+                                    <GridViewColumn Header="{Binding Loc[Stats.ColDate]}" Width="130" DisplayMemberBinding="{Binding PublishedDateDisplay}" />
+                                    <GridViewColumn Header="{Binding Loc[Stats.SetupDownloads]}" Width="120" DisplayMemberBinding="{Binding SetupDownloads, StringFormat={}{0:N0}}" />
+                                    <GridViewColumn Header="{Binding Loc[Stats.PortableDownloads]}" Width="120" DisplayMemberBinding="{Binding PortableDownloads, StringFormat={}{0:N0}}" />
+                                    <GridViewColumn Header="{Binding Loc[Stats.ColTotal]}" Width="120" DisplayMemberBinding="{Binding TotalPackageDownloads, StringFormat={}{0:N0}}" />
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+
+                        <!-- Mandatory Transparency Disclaimer (Downloads != Unique People) -->
+                        <Border Background="{DynamicResource AppBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Loc[Stats.AccuracyHeading]}" FontWeight="Bold" Margin="0,0,0,4" AutomationProperties.HeadingLevel="Level3" />
+                                <TextBox Text="{Binding Loc[Stats.AccuracyDisclaimer], Mode=OneWay}"
+                                         IsReadOnly="True" IsReadOnlyCaretVisible="True" TextWrapping="Wrap"
+                                         BorderThickness="0" Background="Transparent"
+                                         Foreground="{DynamicResource SecondaryTextBrush}"
+                                         AutomationProperties.Name="{Binding Loc[Stats.AccuracyHeading]}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 15. STATISTIKA AŽURIRANJA (NOVA OPŠTA KARTICA 4/4 — ODVOJENA OD STATISTIKE PREUZIMANJA, 15 OD 30) -->
+            <TabItem x:Name="Tab15UpdateStats" Tag="update_stats"
+                     Header="{Binding Loc[SetTab.15.UpdateStats]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.15.UpdateStats]}"
+                     AutomationProperties.PositionInSet="15" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel Margin="4">
+                        <TextBlock Text="{Binding Loc[UpdateStats.Title]}" FontSize="18" FontWeight="Bold" Margin="0,0,0,8" AutomationProperties.HeadingLevel="Level2" />
+
+                        <WrapPanel Margin="0,0,0,8">
+                            <Button Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[Common.Refresh]}" Click="RefreshUpdateStatsBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[Common.Refresh]}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[UpdateStats.BtnCopyReport]}" Click="CopyUpdateStatsBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[UpdateStats.BtnCopyReport]}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6"
+                                    Content="{Binding Loc[SetTab.08.Updates]}" Click="JumpToUpdatesTabBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[SetTab.08.Updates]}" />
+                        </WrapPanel>
+
+                        <TextBlock Text="{Binding UpdateStatsTabStatusText}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,10" AutomationProperties.LiveSetting="Polite" />
+
+                        <UniformGrid Columns="4" Margin="0,0,0,10">
+                            <Border Style="{StaticResource StatCardStyle}" Focusable="True" FocusVisualStyle="{StaticResource AccessibleFocusVisual}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Loc[UpdateStats.SuccessfulUpdates]}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding UpdateStatsSuccessfulDisplay}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatCardStyle}" Focusable="True" FocusVisualStyle="{StaticResource AccessibleFocusVisual}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Loc[UpdateStats.PackagesDownloaded]}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding UpdateStatsPackagesDownloadedDisplay}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatCardStyle}" Focusable="True" FocusVisualStyle="{StaticResource AccessibleFocusVisual}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Loc[UpdateStats.FailedOrRolledBack]}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding UpdateStatsFailedDisplay}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource StatCardStyle}" Margin="0,0,0,10" Focusable="True" FocusVisualStyle="{StaticResource AccessibleFocusVisual}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Loc[UpdateStats.ChecksPerformed]}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding UpdateStatsChecksDisplay}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <Border Background="{DynamicResource AppBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Margin="0,0,0,4">
+                                    <Run FontWeight="SemiBold" Text="{Binding Loc[UpdateStats.LastSuccessful], Mode=OneWay}" />
+                                    <Run Text=": " />
+                                    <Run Text="{Binding UpdateStatsLastSuccessfulDisplay, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock>
+                                    <Run FontWeight="SemiBold" Text="{Binding Loc[UpdateStats.LastCheck], Mode=OneWay}" />
+                                    <Run Text=": " />
+                                    <Run Text="{Binding UpdateStatsLastCheckDisplay, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="{Binding Loc[UpdateStats.HistoryHeading]}" FontWeight="Bold" Margin="0,0,0,6" AutomationProperties.HeadingLevel="Level3" />
+                        <ListView x:Name="UpdateStatsEventsListView" ItemsSource="{Binding UpdateStatsEvents}" MaxHeight="190" Margin="0,0,0,10"
+                                  ItemContainerStyle="{StaticResource AccessibleListViewItemStyle}"
+                                  AutomationProperties.Name="{Binding Loc[UpdateStats.HistoryHeading]}">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="{Binding Loc[Stats.ColDate]}" Width="140" DisplayMemberBinding="{Binding TimestampDisplay}" />
+                                    <GridViewColumn Header="{Binding Loc[Col.Action]}" Width="200" DisplayMemberBinding="{Binding KindDisplay}" />
+                                    <GridViewColumn Header="{Binding Loc[Col.CurrentVersion]}" Width="95" DisplayMemberBinding="{Binding FromVersion}" />
+                                    <GridViewColumn Header="{Binding Loc[Col.AvailableVersion]}" Width="95" DisplayMemberBinding="{Binding ToVersion}" />
+                                    <GridViewColumn Header="{Binding Loc[Col.Details]}" Width="210" DisplayMemberBinding="{Binding Detail}" />
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+
+                        <!-- Explicit distinction: Package download vs Verified App Update -->
+                        <Border Background="{DynamicResource AppBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Loc[UpdateStats.DistinctionHeading]}" FontWeight="Bold" Margin="0,0,0,4" AutomationProperties.HeadingLevel="Level3" />
+                                <TextBox Text="{Binding Loc[UpdateStats.DistinctionNote], Mode=OneWay}"
+                                         IsReadOnly="True" IsReadOnlyCaretVisible="True" TextWrapping="Wrap"
+                                         BorderThickness="0" Background="Transparent"
+                                         Foreground="{DynamicResource SecondaryTextBrush}"
+                                         AutomationProperties.Name="{Binding Loc[UpdateStats.DistinctionHeading]}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 16. UVOZ I IZVOZ -->
+            <TabItem x:Name="Tab16ImportExport" Tag="import_export" Header="{Binding Loc[SetTab.16.ImportExport]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.16.ImportExport]}" AutomationProperties.PositionInSet="16" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.16.ImportExport]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <WrapPanel>
+                            <Button Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[ImportExport.BtnExportSettings]}" Click="ExportSettingsBackupBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[ImportExport.BtnExportSettings]}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[ImportExport.BtnImportSettings]}" Click="ImportSettingsBackupBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[ImportExport.BtnImportSettings]}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6"
+                                    Content="{Binding Loc[Installed.BtnExport]}" Click="ExportInstalledJsonBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[Installed.BtnExport]}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 17. RASPORED I NAVIGACIJA -->
+            <TabItem x:Name="Tab17Layout" Tag="layout" Header="{Binding Loc[SetTab.17.Layout]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.17.Layout]}" AutomationProperties.PositionInSet="17" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.17.Layout]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <CheckBox IsChecked="{Binding RememberLastPage}" Margin="0,4,0,8" Content="{Binding Loc[SetOpt.RememberLastPage]}" AutomationProperties.Name="{Binding Loc[SetOpt.RememberLastPage]}" />
+                        <CheckBox IsChecked="{Binding RememberLastSettingsTab}" Margin="0,4,0,8" Content="{Binding Loc[SetOpt.RememberLastTab]}" AutomationProperties.Name="{Binding Loc[SetOpt.RememberLastTab]}" />
+                        <CheckBox IsChecked="{Binding CompactMode}" Margin="0,4,0,8" Content="{Binding Loc[SetOpt.CompactMode]}" AutomationProperties.Name="{Binding Loc[SetOpt.CompactMode]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 18. RED ZADATAKA -->
+            <TabItem x:Name="Tab18TaskQueue" Tag="task_queue" Header="{Binding Loc[SetTab.18.TaskQueue]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.18.TaskQueue]}" AutomationProperties.PositionInSet="18" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.18.TaskQueue]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <CheckBox IsChecked="{Binding AutoClearCompletedTasks}" Margin="0,4,0,8" Content="{Binding Loc[SetOpt.AutoClearTasks]}" AutomationProperties.Name="{Binding Loc[SetOpt.AutoClearTasks]}" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left"
+                                Content="{Binding Loc[Tasks.BtnClearFinished]}" Click="ClearFinishedTasksBtn_Click"
+                                AutomationProperties.Name="{Binding Loc[Tasks.BtnClearFinished]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 19. OBAVEŠTENJA -->
+            <TabItem x:Name="Tab19Notifications" Tag="notifications" Header="{Binding Loc[SetTab.19.Notifications]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.19.Notifications]}" AutomationProperties.PositionInSet="19" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.19.Notifications]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <CheckBox IsChecked="{Binding AnnounceProgress}" Margin="0,4,0,8" Content="{Binding Loc[Settings.AnnounceProgress]}" AutomationProperties.Name="{Binding Loc[Settings.AnnounceProgress]}" />
+                        <CheckBox IsChecked="{Binding ShowWhatsNewAfterUpdate}" Margin="0,4,0,8" Content="{Binding Loc[WhatsNew.ShowAfterUpdate]}" AutomationProperties.Name="{Binding Loc[WhatsNew.ShowAfterUpdate]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 20. O PROGRAMU I AUTORU -->
+            <TabItem x:Name="Tab20About" Tag="about" Header="{Binding Loc[SetTab.20.About]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.20.About]}" AutomationProperties.PositionInSet="20" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[Settings.AboutHeading]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,8" AutomationProperties.HeadingLevel="Level2" />
+                        <TextBlock Text="{Binding CatalogInfoText}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                        <TextBox IsReadOnly="True" IsReadOnlyCaretVisible="True" TextWrapping="Wrap"
+                                 BorderThickness="1" BorderBrush="{DynamicResource CardBorderBrush}" Padding="10"
+                                 Background="{DynamicResource AppBackgroundBrush}"
+                                 Text="{Binding Loc[Settings.AboutText], Mode=OneWay}"
+                                 AutomationProperties.Name="{Binding Loc[A11y.AboutBox]}" Margin="0,0,0,10" />
+                        <WrapPanel>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[AppUpdate.BtnOpenGitHub]}" Click="ManualDownloadBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[AppUpdate.BtnOpenGitHub]}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6"
+                                    Content="{Binding Loc[SetTab.13.WhatsNew]}" Click="JumpToWhatsNewTabBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[SetTab.13.WhatsNew]}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 21. KATEGORIJE I FILTERI -->
+            <TabItem x:Name="Tab21Categories" Tag="categories" Header="{Binding Loc[SetTab.21.Categories]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.21.Categories]}" AutomationProperties.PositionInSet="21" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.21.Categories]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <CheckBox IsChecked="{Binding ShowAccessibilityInfoInLists}" Margin="0,4,0,8" Content="{Binding Loc[SetOpt.ShowA11yInfo]}" AutomationProperties.Name="{Binding Loc[SetOpt.ShowA11yInfo]}" />
+                        <TextBlock Text="{Binding CatalogInfoText}" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 22. REZERVNI REŽIM BEZ WINGET-A -->
+            <TabItem x:Name="Tab22FallbackMode" Tag="fallback_mode" Header="{Binding Loc[SetTab.22.FallbackMode]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.22.FallbackMode]}" AutomationProperties.PositionInSet="22" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.22.FallbackMode]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,8" AutomationProperties.HeadingLevel="Level2" />
+                        <TextBlock Text="{Binding Loc[WinGetDialog.FallbackNotice]}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,10" />
+                        <CheckBox IsChecked="{Binding VerifyUpdateSha256Strict}" Margin="0,4,0,8" Content="{Binding Loc[SetOpt.StrictSha256]}" AutomationProperties.Name="{Binding Loc[SetOpt.StrictSha256]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 23. PERSONALIZACIJA -->
+            <TabItem x:Name="Tab23Personalization" Tag="personalization" Header="{Binding Loc[SetTab.23.Personalization]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.23.Personalization]}" AutomationProperties.PositionInSet="23" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.23.Personalization]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <CheckBox IsChecked="{Binding RememberLastSettingsTab}" Margin="0,4,0,8" Content="{Binding Loc[SetOpt.RememberLastTab]}" AutomationProperties.Name="{Binding Loc[SetOpt.RememberLastTab]}" />
+                        <CheckBox IsChecked="{Binding AutoLoadDownloadStats}" Margin="0,4,0,8" Content="{Binding Loc[SetOpt.AutoLoadStats]}" AutomationProperties.Name="{Binding Loc[SetOpt.AutoLoadStats]}" />
+                        <CheckBox IsChecked="{Binding ShowWhatsNewAfterUpdate}" Margin="0,4,0,8" Content="{Binding Loc[WhatsNew.ShowAfterUpdate]}" AutomationProperties.Name="{Binding Loc[WhatsNew.ShowAfterUpdate]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 24. MREŽA I VEZA -->
+            <TabItem x:Name="Tab24Network" Tag="network" Header="{Binding Loc[SetTab.24.Network]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.24.Network]}" AutomationProperties.PositionInSet="24" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.24.Network]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <Label Content="{Binding Loc[SetOpt.NetworkTimeout]}" Target="{Binding ElementName=NetTimeoutSlider}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,12">
+                            <Slider x:Name="NetTimeoutSlider" Width="240" Minimum="5" Maximum="60" SmallChange="1" LargeChange="5"
+                                    Value="{Binding NetworkTimeoutSeconds, Mode=TwoWay}"
+                                    AutomationProperties.Name="{Binding Loc[SetOpt.NetworkTimeout]}" />
+                            <TextBlock Text="{Binding NetworkTimeoutSeconds, StringFormat='{}{0} s'}" Margin="12,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 25. DEINSTALACIJA PROGRAMA -->
+            <TabItem x:Name="Tab25Uninstall" Tag="uninstall" Header="{Binding Loc[SetTab.25.Uninstall]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.25.Uninstall]}" AutomationProperties.PositionInSet="25" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.25.Uninstall]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <CheckBox IsChecked="{Binding ConfirmBeforeUninstall}" Margin="0,4,0,8" Content="{Binding Loc[SetOpt.ConfirmBeforeUninstall]}" AutomationProperties.Name="{Binding Loc[SetOpt.ConfirmBeforeUninstall]}" />
+                        <CheckBox IsChecked="{Binding PreferQuietRegistryUninstall}" Margin="0,4,0,8" Content="{Binding Loc[SetOpt.PreferQuietUninstall]}" AutomationProperties.Name="{Binding Loc[SetOpt.PreferQuietUninstall]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 26. POZADINSKI RAD I PERFORMANSE -->
+            <TabItem x:Name="Tab26Performance" Tag="performance" Header="{Binding Loc[SetTab.26.Performance]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.26.Performance]}" AutomationProperties.PositionInSet="26" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.26.Performance]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <CheckBox IsChecked="{Binding AutoLoadDownloadStats}" Margin="0,4,0,8" Content="{Binding Loc[SetOpt.AutoLoadStats]}" AutomationProperties.Name="{Binding Loc[SetOpt.AutoLoadStats]}" />
+                        <CheckBox IsChecked="{Binding AutoCleanOldUpdateArtifacts}" Margin="0,4,0,8" Content="{Binding Loc[SetOpt.AutoCleanArtifacts]}" AutomationProperties.Name="{Binding Loc[SetOpt.AutoCleanArtifacts]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 27. SKLADIŠTE I KEŠ -->
+            <TabItem x:Name="Tab27StorageCache" Tag="storage_cache" Header="{Binding Loc[SetTab.27.StorageCache]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.27.StorageCache]}" AutomationProperties.PositionInSet="27" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.27.StorageCache]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <TextBlock Text="{Binding StorageSummaryText}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,12" />
+                        <WrapPanel>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,6"
+                                    Content="{Binding Loc[Common.Refresh]}" Click="RefreshStorageBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[Common.Refresh]}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6"
+                                    Content="{Binding Loc[Storage.BtnCleanUpdates]}" Click="CleanUpdateArtifactsBtn_Click"
+                                    AutomationProperties.Name="{Binding Loc[Storage.BtnCleanUpdates]}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 28. REZERVNE KOPIJE I VRAĆANJE -->
+            <TabItem x:Name="Tab28BackupRollback" Tag="backup_rollback" Header="{Binding Loc[SetTab.28.BackupRollback]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.28.BackupRollback]}" AutomationProperties.PositionInSet="28" AutomationProperties.SizeOfSet="30">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel MaxWidth="780" HorizontalAlignment="Left" Margin="4">
+                        <TextBlock Text="{Binding Loc[SetTab.28.BackupRollback]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,10" AutomationProperties.HeadingLevel="Level2" />
+                        <CheckBox IsChecked="{Binding KeepPreUpdateBackup}" Margin="0,4,0,8" Content="{Binding Loc[SetOpt.KeepPreUpdateBackup]}" AutomationProperties.Name="{Binding Loc[SetOpt.KeepPreUpdateBackup]}" />
+                        <CheckBox IsChecked="{Binding AutoCleanOldUpdateArtifacts}" Margin="0,4,0,12" Content="{Binding Loc[SetOpt.AutoCleanArtifacts]}" AutomationProperties.Name="{Binding Loc[SetOpt.AutoCleanArtifacts]}" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left"
+                                Content="{Binding Loc[ImportExport.BtnExportSettings]}" Click="ExportSettingsBackupBtn_Click"
+                                AutomationProperties.Name="{Binding Loc[ImportExport.BtnExportSettings]}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 29. UPRAVLJANJE KARTICAMA (30-TAB ENABLE/DISABLE + ACCURATE DYNAMIC COUNT) -->
+            <TabItem x:Name="Tab29TabVisibility" Tag="tab_visibility" Header="{Binding Loc[SetTab.29.TabVisibility]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.29.TabVisibility]}" AutomationProperties.PositionInSet="29" AutomationProperties.SizeOfSet="30">
+                <Grid Margin="4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                        <TextBlock Text="{Binding Loc[SetTab.29.TabVisibility]}" FontSize="17" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" />
+                        <TextBlock Text="{Binding Loc[SettingsTabs.ManageDesc]}" Foreground="{DynamicResource SecondaryTextBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <WrapPanel Grid.Row="1" Margin="0,0,0,8" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding EnabledTabsSummaryText}" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,14,4" />
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,4"
+                                Content="{Binding Loc[SettingsTabs.BtnEnableAll]}" Click="EnableAllTabsBtn_Click"
+                                AutomationProperties.Name="{Binding Loc[SettingsTabs.BtnEnableAll]}" />
+                    </WrapPanel>
+                    <ListBox x:Name="TabVisibilityListBox" Grid.Row="2" ItemsSource="{Binding SettingsTabs}"
+                             KeyboardNavigation.TabNavigation="Once"
+                             AutomationProperties.Name="{Binding Loc[SetTab.29.TabVisibility]}">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleLabel}" />
+                                <Setter Property="Padding" Value="6,4" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding PositionSummary}"
+                                               Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                    <CheckBox IsChecked="{Binding IsEnabled, Mode=TwoWay}"
+                                              IsEnabled="{Binding CanDisable}"
+                                              Content="{Binding DisplayTitle}"
+                                              Click="TabVisibilityCheckBox_Click"
+                                              Tag="{Binding Key}"
+                                              AutomationProperties.Name="{Binding AccessibleLabel}" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </TabItem>
+
+            <!-- 30. DIJAGNOSTIKA I DNEVNICI -->
+            <TabItem x:Name="Tab30Diagnostics" Tag="diagnostics" Header="{Binding Loc[SetTab.30.Diagnostics]}"
+                     AutomationProperties.Name="{Binding Loc[SetTab.30.Diagnostics]}" AutomationProperties.PositionInSet="30" AutomationProperties.SizeOfSet="30">
+                <Grid Margin="4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="{Binding Loc[SetTab.30.Diagnostics]}" FontSize="17" FontWeight="Bold" Margin="0,0,0,8" AutomationProperties.HeadingLevel="Level2" />
+                    <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,4"
+                                Content="{Binding Loc[Diag.BtnRunSelfCheck]}" Click="RunSelfCheckBtn_Click"
+                                AutomationProperties.Name="{Binding Loc[Diag.BtnRunSelfCheck]}" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4"
+                                Content="{Binding Loc[Diag.BtnCopyReport]}" Click="CopyDiagnosticsBtn_Click"
+                                AutomationProperties.Name="{Binding Loc[Diag.BtnCopyReport]}" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,4"
+                                Content="{Binding Loc[Tasks.BtnOpenLogs]}" Click="OpenLogsBtn_Click"
+                                AutomationProperties.Name="{Binding Loc[Tasks.BtnOpenLogs]}" />
+                        <CheckBox IsChecked="{Binding VerboseDiagnosticLogging}" VerticalAlignment="Center"
+                                  Content="{Binding Loc[Diag.VerboseLogging]}"
+                                  AutomationProperties.Name="{Binding Loc[Diag.VerboseLogging]}" />
+                    </WrapPanel>
+                    <TextBox Grid.Row="2" Text="{Binding DiagnosticsSelfCheckText, Mode=OneWay}"
+                             IsReadOnly="True" IsReadOnlyCaretVisible="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" Padding="10"
+                             Background="{DynamicResource AppBackgroundBrush}"
+                             BorderBrush="{DynamicResource CardBorderBrush}"
+                             AutomationProperties.Name="{Binding Loc[SetTab.30.Diagnostics]}" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Footer Save Bar -->
+        <DockPanel Grid.Row="2" Margin="0,12,0,0">
+            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}"
+                    Content="{Binding Loc[Settings.BtnSave]}" Click="SaveSettingsBtn_Click"
+                    AutomationProperties.Name="{Binding Loc[Settings.BtnSave]}"
+                    AutomationProperties.AcceleratorKey="Ctrl+S" />
+            <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"
+                       Text="{Binding CurrentAppVersionDisplay}" />
+        </DockPanel>
+    </Grid>
+</UserControl>
