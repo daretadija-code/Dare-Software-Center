@@ -1,5 +1,14 @@
 # Istorija izmena (Changelog) — Dare Software Center
 
+## [4.4] — 2027-01-02
+
+### Kritična izmena — Engleski jezik kao trajni podrazumevani jezik
+- **Trajno pravilo (`ENGLISH IS THE DEFAULT LANGUAGE OF DARE SOFTWARE CENTER`)**:
+  - **Instalacioni program (`Dare Software Center 4.4 Setup.exe`)**: uvek se pokreće i završava na **engleskom jeziku** (`english` prvi u `[Languages]`, `ShowLanguageDialog=no`, `LanguageDetectionMethod=none`, `UsePreviousLanguage=no`), uključujući završni ekran sa engleskim uputstvom (`USER_GUIDE.txt`) i engleskim Start meni prečicama — bez obzira na državu ili jezik Windows-a.
+  - **Prvo pokretanje aplikacije**: kada ne postoji prethodno sačuvano podešavanje jezika (`settings.json`), Dare Software Center automatski pokreće interfejs na **engleskom jeziku (`en`)**.
+  - **Čuvanje postojećeg izbora i svih 27 jezika**: nijedan jezik nije uklonjen; svih 27 jezika ostaju dostupni u **Settings → General → Language** sa engleskim na prvom mestu, a korisnici koji već imaju sačuvan drugi jezik zadržavaju svoj izbor bez automatskog prepisivanja.
+  - **Očuvane sve funkcionalnosti** iz verzije 4.3 (katalog od 17.708 programa, 30 kartica podešavanja, automatsko ažuriranje sa SHA-256 i rollback-om, statistika preuzimanja i ažuriranja, NVDA/JAWS pristupačnost).
+
 ## [4.3] — 2027-01-01
 
 ### Novo i unapređeno u verziji 4.3

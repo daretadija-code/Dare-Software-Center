@@ -10,6 +10,7 @@ using Xunit;
 
 namespace DareSoftwareCenter.Tests;
 
+[Collection("Localization")]
 public sealed class LocalizationAndClassifierTests
 {
     private static readonly string[] Expected27LanguageCodes =
@@ -112,8 +113,68 @@ public sealed class LocalizationAndClassifierTests
         }
         finally
         {
-            loc.LoadLanguage("sr-Latn");
+            loc.LoadLanguage("en");
         }
+    }
+
+    [Fact]
+    public void PermanentRule_EnglishIsDefaultOnFirstLaunch_RegardlessOfWindowsCulture()
+    {
+        Assert.Equal("en", LocalizationService.DefaultLanguageCode);
+        Assert.Equal("en", LocalizationService.SupportedLanguages[0].Code);
+        Assert.Equal("English", LocalizationService.SupportedLanguages[0].DisplayName);
+        Assert.Equal("en", LocalizationService.NormalizeLanguageCode(null));
+        Assert.Equal("en", LocalizationService.NormalizeLanguageCode(""));
+        Assert.Equal("en", LocalizationService.NormalizeLanguageCode("not-a-real-lang-999"));
+
+        var tempDir = Path.Combine(Path.GetTempPath(), $"dsc_en_default_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        File.WriteAllText(Path.Combine(tempDir, "portable.flag"), "test");
+
+        var originalUiCulture = CultureInfo.CurrentUICulture;
+        try
+        {
+            // Even on Serbian or German Windows, fresh first launch MUST default to English ("en")
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("sr-Latn-RS");
+            var paths = new AppPaths(tempDir);
+            var freshSettings = new SettingsService(paths);
+            Assert.Equal("en", freshSettings.Current.Language);
+
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
+            var freshSettingsDe = new SettingsService(paths);
+            Assert.Equal("en", freshSettingsDe.Current.Language);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = originalUiCulture;
+            try { Directory.Delete(tempDir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void InstallerScript_EnforcesEnglishAsDefaultFromStartToFinish()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        string? issPath = null;
+        for (var i = 0; i < 8 && dir is not null; i++)
+        {
+            var candidate = Path.Combine(dir.FullName, "Installer", "DareSoftwareCenter.iss");
+            if (File.Exists(candidate)) { issPath = candidate; break; }
+            dir = dir.Parent;
+        }
+        Assert.NotNull(issPath);
+        var iss = File.ReadAllText(issPath!);
+
+        Assert.Contains("#define MyAppVersion \"4.4\"", iss);
+        Assert.Contains("ShowLanguageDialog=no", iss);
+        Assert.Contains("LanguageDetectionMethod=none", iss);
+        Assert.Contains("UsePreviousLanguage=no", iss);
+        Assert.Contains("InfoAfterFile=..\\USER_GUIDE.txt", iss);
+
+        var enIdx = iss.IndexOf("Name: \"english\"", StringComparison.OrdinalIgnoreCase);
+        var srIdx = iss.IndexOf("Name: \"serbian\"", StringComparison.OrdinalIgnoreCase);
+        Assert.True(enIdx > 0, "English language entry missing in DareSoftwareCenter.iss");
+        Assert.True(srIdx < 0 || enIdx < srIdx, "English must appear BEFORE Serbian in [Languages] so English is always default.");
     }
 
     [Theory]

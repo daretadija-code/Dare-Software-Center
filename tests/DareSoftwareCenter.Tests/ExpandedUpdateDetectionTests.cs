@@ -186,7 +186,7 @@ public sealed class ExpandedUpdateDetectionTests
     [Fact]
     public void AppVersion_IsUpdatedTo4_3()
     {
-        Assert.Equal("4.3", AppUpdateService.AppVersion);
+        Assert.Equal("4.4", AppUpdateService.AppVersion);
     }
 
     [Fact]

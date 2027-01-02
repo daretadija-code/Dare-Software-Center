@@ -88,8 +88,8 @@ public sealed partial class MainViewModel : ViewModelBase
     // Tasks / Log
     private string _logOutputText = string.Empty;
 
-    // Settings
-    private string _selectedLanguageCode = "sr-Latn";
+    // Settings (PERMANENT RULE: English is always the default language)
+    private string _selectedLanguageCode = LocalizationService.DefaultLanguageCode;
     private double _selectedFontScale = 1.0;
     private bool _silentInstall = true;
     private string _selectedInstallScope = "default";

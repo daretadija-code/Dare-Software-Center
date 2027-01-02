@@ -1,13 +1,15 @@
 ; ============================================================================
-; Dare Software Center 4.3 — Inno Setup 6 Script
-; Autor: Darko Tadić
-; Licenca: GNU GPL-3.0-only
+; Dare Software Center 4.4 — Inno Setup 6 Script
+; Author: Darko Tadić
+; License: GNU GPL-3.0-only
+; PERMANENT RULE: ENGLISH IS THE DEFAULT LANGUAGE OF DARE SOFTWARE CENTER.
+; - Setup always starts and finishes in English regardless of Windows OS language or country.
 ; - Supports interactive installation AND 100% silent wizard-free automatic
-;   updates via /VERYSILENT /AUTOUPDATE=1 (matching Dare World Radio)
+;   updates via /VERYSILENT /AUTOUPDATE=1 (matching Dare World Radio).
 ; ============================================================================
 
 #define MyAppName "Dare Software Center"
-#define MyAppVersion "4.3"
+#define MyAppVersion "4.4"
 #define MyAppPublisher "Darko Tadić"
 #define MyAppExeName "DareSoftwareCenter.exe"
 
@@ -22,12 +24,14 @@ DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 UsePreviousAppDir=yes
 UsePreviousLanguage=no
+ShowLanguageDialog=no
+LanguageDetectionMethod=none
 UsePreviousGroup=yes
 UsePreviousTasks=yes
 DirExistsWarning=no
 AllowNoIcons=yes
 LicenseFile=..\LICENSE
-InfoAfterFile=..\UPUTSTVO_ZA_KORISNIKE.txt
+InfoAfterFile=..\USER_GUIDE.txt
 SetupIconFile=..\src\DareSoftwareCenter\Assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName} {#MyAppVersion}
@@ -43,22 +47,23 @@ WizardStyle=modern
 CloseApplications=force
 CloseApplicationsFilter=*.exe,*.dll
 RestartApplications=no
-VersionInfoVersion=4.3.0.0
+VersionInfoVersion=4.4.0.0
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 VersionInfoCompany={#MyAppPublisher}
-VersionInfoDescription=Instalacioni paket za Dare Software Center 4.3 (self-contained x64)
-VersionInfoCopyright=Copyright (c) 2026 Darko Tadić — GNU GPL-3.0-only
+VersionInfoDescription=Installer package for Dare Software Center 4.4 (self-contained x64)
+VersionInfoCopyright=Copyright (c) 2026-2027 Darko Tadić — GNU GPL-3.0-only
 
 [Languages]
-Name: "serbian"; MessagesFile: "compiler:Default.isl,SerbianCustom.isl"
+; PERMANENT RULE: English MUST remain first so Setup always starts and finishes in English.
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "serbian"; MessagesFile: "compiler:Default.isl,SerbianCustom.isl"
 
 [CustomMessages]
 english.AdditionalIcons=Additional shortcuts:
 english.CreateDesktopIcon=Create a &desktop shortcut
 english.LaunchProgram=Launch %1
-english.OpenUserGuide=Open User Guide (UPUTSTVO_ZA_KORISNIKE.txt)
+english.OpenUserGuide=Open User Guide (USER_GUIDE.txt)
 english.RemoveUserDataPrompt=Do you also want to remove Dare Software Center user settings and logs (%LOCALAPPDATA%\Dare Software Center)?
 
 [Tasks]
@@ -69,8 +74,8 @@ Source: "Payload\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs creat
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
-Name: "{group}\Uputstvo za korisnike"; Filename: "{app}\UPUTSTVO_ZA_KORISNIKE.txt"
-Name: "{group}\Licenca (GNU GPL-3.0)"; Filename: "{app}\LICENSE"
+Name: "{group}\User Guide"; Filename: "{app}\USER_GUIDE.txt"
+Name: "{group}\License (GNU GPL-3.0)"; Filename: "{app}\LICENSE"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 

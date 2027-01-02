@@ -6,6 +6,7 @@ using Xunit;
 
 namespace DareSoftwareCenter.Tests;
 
+[Collection("Localization")]
 public sealed class Version43Tests
 {
     // ==================== 1. REPEATED UPDATES BUG FIX (VC++ x64/x86, WinRAR, < version) ====================
@@ -153,14 +154,15 @@ public sealed class Version43Tests
         var svc = new VersionHistoryService();
         Assert.NotEmpty(svc.Releases);
         Assert.NotNull(svc.LatestRelease);
-        Assert.Equal("4.3", svc.LatestRelease!.Version);
+        Assert.Equal("4.4", svc.LatestRelease!.Version);
 
         var singleCopy = svc.FormatSingleVersionForCopy(svc.LatestRelease, loc);
-        Assert.Contains("Dare Software Center 4.3", singleCopy);
+        Assert.Contains("Dare Software Center 4.4", singleCopy);
         Assert.Contains("Šta je novo", singleCopy);
 
         var allCopy = svc.FormatAllVersionsForCopy(loc);
         Assert.Contains("Dare Software Center", allCopy);
+        Assert.Contains("4.4", allCopy);
         Assert.Contains("4.3", allCopy);
         Assert.Contains("4.2", allCopy);
 

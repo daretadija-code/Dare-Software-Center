@@ -1,0 +1,37 @@
+====================================================================
+Dare Software Center 4.4 — User Guide (English)
+License: GNU GPL-3.0-only | Platform: Windows 10 / 11 (64-bit)
+GitHub: https://github.com/daretadija-code/Dare-Software-Center
+====================================================================
+
+Welcome to Dare Software Center 4.4!
+
+1. DEFAULT LANGUAGE (ENGLISH) & CHANGING LANGUAGES
+   - English is the primary and default language of Dare Software Center
+     during installation, on the finish screen, and on first launch.
+   - To switch to any of the 27 supported languages at any time:
+     Open Settings (Alt+7) -> General -> Language, choose your preferred
+     language, and click Save (Ctrl+S).
+   - Your chosen language is saved permanently and preserved across
+     restarts and future updates.
+
+2. QUICK KEYBOARD NAVIGATION (NVDA, JAWS & KEYBOARD)
+   - Alt+1 : Home
+   - Alt+2 : Software Catalog (17,700+ official Windows packages)
+   - Alt+3 : Categories
+   - Alt+4 : Installed Programs
+   - Alt+5 : Available Updates (F5 / Ctrl+R to refresh)
+   - Alt+6 : Tasks & Activity Log
+   - Alt+7 : Settings (30 accessible tabs; Left/Right arrows switch tabs)
+   - Ctrl+F: Search
+   - Ctrl+I: Install selected program (with confirmation)
+   - Ctrl+U: Update selected program (with confirmation)
+   - Ctrl+C: Copy package ID
+
+3. PORTABLE MODE & USER DATA
+   - Installed mode stores settings and logs in:
+     %LOCALAPPDATA%\Dare Software Center
+   - Portable mode stores settings and logs in the local UserData\ folder
+     next to portable.flag.
+
+Thank you for using Dare Software Center!

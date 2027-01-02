@@ -47,11 +47,16 @@ public sealed class LocalizationService : INotifyPropertyChanged
         new("sq", "Shqip")
     ];
 
+    /// <summary>
+    /// PERMANENT RULE: ENGLISH IS THE DEFAULT LANGUAGE OF DARE SOFTWARE CENTER.
+    /// </summary>
+    public const string DefaultLanguageCode = "en";
+
     private Dictionary<string, string> _strings = new(StringComparer.OrdinalIgnoreCase);
     private Dictionary<string, string> _englishFallbackStrings = new(StringComparer.OrdinalIgnoreCase);
     private Dictionary<string, string> _serbianFallbackStrings = new(StringComparer.OrdinalIgnoreCase);
 
-    public string CurrentLanguage { get; private set; } = "sr-Latn";
+    public string CurrentLanguage { get; private set; } = DefaultLanguageCode;
     public bool IsRightToLeft => IsRightToLeftLanguage(CurrentLanguage);
     public FlowDirection CurrentFlowDirection =>
         IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
@@ -67,7 +72,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
     private LocalizationService()
     {
         DiscoverLanguages();
-        LoadLanguage("sr-Latn");
+        LoadLanguage(DefaultLanguageCode);
     }
 
     public static bool IsRightToLeftLanguage(string? languageCode)
@@ -154,7 +159,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
 
     public static string NormalizeLanguageCode(string? languageCode)
     {
-        if (string.IsNullOrWhiteSpace(languageCode)) return "sr-Latn";
+        if (string.IsNullOrWhiteSpace(languageCode)) return DefaultLanguageCode;
         var trimmed = languageCode.Trim();
         var exact = SupportedLanguages.FirstOrDefault(l => l.Code.Equals(trimmed, StringComparison.OrdinalIgnoreCase));
         if (exact is not null) return exact.Code;
@@ -165,7 +170,7 @@ public sealed class LocalizationService : INotifyPropertyChanged
         }
         catch
         {
-            return "sr-Latn";
+            return DefaultLanguageCode;
         }
     }
 

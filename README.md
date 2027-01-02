@@ -1,4 +1,4 @@
-# Dare Software Center 4.3
+# Dare Software Center 4.4
 
 [![Latest Release](https://img.shields.io/github/v/release/daretadija-code/Dare-Software-Center?label=Najnovija%20verzija)](https://github.com/daretadija-code/Dare-Software-Center/releases/latest)
 [![Total Downloads](https://img.shields.io/github/downloads/daretadija-code/Dare-Software-Center/total?label=Ukupno%20preuzimanja)](https://github.com/daretadija-code/Dare-Software-Center/releases)
@@ -6,14 +6,21 @@
 
 **Dare Software Center** je besplatan, višejezičan (**27 jezika**) i potpuno pristupačan (**NVDA i JAWS**) Windows centar za pronalaženje, instaliranje, ažuriranje i deinstaliranje programa iz zvaničnih izvora.
 
-- **Verzija:** 4.3
+- **Verzija:** 4.4
 - **Autor:** Darko Tadić
 - **Licenca:** GNU GPL-3.0-only (videti fajl `LICENSE`)
 - **Platforma:** Windows 10 / Windows 11 (64-bit, self-contained — ne zahteva zasebnu instalaciju .NET Runtime-a)
-- **Jezici:** 27 jezika (usklađeno 1:1 sa aplikacijom **Dare World Radio**)
+- **Podrazumevani jezik:** **English (`en`)** — trajno pravilo za Setup instalaciju, završni ekran i prvo pokretanje aplikacije (uz svih **27 jezika** dostupnih u podešavanjima)
 - **GitHub:** https://github.com/daretadija-code/Dare-Software-Center
 
 ---
+
+## Šta je novo u verziji 4.4
+
+- **ENGLISH IS THE DEFAULT LANGUAGE OF DARE SOFTWARE CENTER (trajno pravilo)**:
+  - **Instalacija i završni ekran**: `Dare Software Center 4.4 Setup.exe` se uvek pokreće i završava na **engleskom jeziku** (uključujući `USER_GUIDE.txt` i Start meni prečice), bez obzira na državu ili jezik Windows sistema.
+  - **Prvo pokretanje**: prilikom prvog pokretanja (bez postojećeg `settings.json`), aplikacija automatski postavlja **English (`en`)** kao aktivni jezik.
+  - **Promena jezika i očuvanje postojećih podešavanja**: svih **27 jezika** ostaje potpuno dostupno u **Settings → General → Language** sa engleskim na prvom mestu. Postojeća sačuvana korisnička podešavanja drugog jezika se strogo čuvaju i ne prepisuju.
 
 ## Šta je novo u verziji 4.3
 
@@ -80,8 +87,8 @@
 
 Posetite [stranicu najnovijeg izdanja](https://github.com/daretadija-code/Dare-Software-Center/releases/latest) i izaberite željenu verziju:
 
-1. **`Dare Software Center 4.3 Setup.exe`** — klasični Windows instalacioni program (Inno Setup), self-contained x64.
-2. **`Dare Software Center 4.3 Portable.zip`** — prenosiva verzija bez instalacije (`portable.flag`, podaci u `UserData\`), self-contained x64.
+1. **`Dare Software Center 4.4 Setup.exe`** — klasični Windows instalacioni program (Inno Setup, podrazumevano na engleskom), self-contained x64.
+2. **`Dare Software Center 4.4 Portable.zip`** — prenosiva verzija bez instalacije (`portable.flag`, podaci u `UserData\`), self-contained x64.
 
 ---
 

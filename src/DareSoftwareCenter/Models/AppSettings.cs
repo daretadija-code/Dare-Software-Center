@@ -2,7 +2,10 @@ namespace DareSoftwareCenter.Models;
 
 public sealed class AppSettings
 {
-    public string Language { get; set; } = "sr-Latn";
+    // PERMANENT RULE: ENGLISH IS THE DEFAULT LANGUAGE OF DARE SOFTWARE CENTER.
+    // On first launch (when no existing settings.json specifies another language),
+    // Dare Software Center always starts in English regardless of OS locale or country.
+    public string Language { get; set; } = "en";
     public bool SilentInstall { get; set; } = true;
     public string InstallScope { get; set; } = "default"; // default | user | machine
     public double FontScale { get; set; } = 1.0; // 1.0 | 1.15 | 1.3

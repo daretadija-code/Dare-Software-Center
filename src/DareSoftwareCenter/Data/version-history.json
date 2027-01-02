@@ -3,6 +3,40 @@
   "application": "Dare Software Center",
   "releases": [
     {
+      "version": "4.4",
+      "releaseDate": "2027-01-02",
+      "title": {
+        "en": "English as the primary and default language across Setup, finish screen, and first launch",
+        "sr": "Engleski jezik kao primarni i podrazumevani jezik tokom instalacije, završnog ekrana i prvog pokretanja"
+      },
+      "summary": {
+        "en": "Establishes the permanent rule that English is the default language of Dare Software Center across Setup, installation completion, and first launch regardless of country or Windows OS locale, while preserving all 27 languages and existing user language preferences.",
+        "sr": "Uvedeno trajno pravilo da je engleski jezik podrazumevani jezik programa Dare Software Center tokom instalacije, završnog ekrana i prvog pokretanja bez obzira na državu ili jezik Windows-a, uz očuvanje svih 27 jezika i postojećih korisničkih podešavanja."
+      },
+      "entries": [
+        {
+          "category": "added",
+          "en": "Added permanent English-default policy across installation, finish screen, and first launch, plus a new English User Guide (USER_GUIDE.txt) shown at the end of Setup.",
+          "sr": "Uvedeno trajno pravilo engleskog podrazumevanog jezika za instalaciju, završni ekran i prvo pokretanje, uz novo englesko korisničko uputstvo (USER_GUIDE.txt) na kraju instalacije."
+        },
+        {
+          "category": "changed",
+          "en": "Windows Setup installer (Inno Setup) now always starts and finishes in English (including the post-install English User Guide and Start Menu shortcuts), regardless of Windows language or country.",
+          "sr": "Instalacioni program (Setup) sada uvek počinje i završava se na engleskom jeziku (uključujući završno uputstvo USER_GUIDE.txt i prečice u Start meniju), bez obzira na jezik Windows-a ili državu."
+        },
+        {
+          "category": "changed",
+          "en": "On first launch (when no existing settings.json specifies another language), Dare Software Center automatically starts in English (en).",
+          "sr": "Prilikom prvog pokretanja (kada ne postoji sačuvano korisničko podešavanje drugog jezika), Dare Software Center automatski postavlja engleski jezik (en) kao aktivni."
+        },
+        {
+          "category": "changed",
+          "en": "All 27 interface languages remain available in Settings -> General -> Language with English listed first as default; existing saved user language preferences are strictly preserved.",
+          "sr": "Svih 27 jezika ostaju dostupni u Podešavanja -> Opšta podešavanja -> Jezik sa engleskim na prvom mestu; postojeća sačuvana korisnička podešavanja jezika se u potpunosti čuvaju."
+        }
+      ]
+    },
+    {
       "version": "4.3",
       "releaseDate": "2027-01-01",
       "title": {

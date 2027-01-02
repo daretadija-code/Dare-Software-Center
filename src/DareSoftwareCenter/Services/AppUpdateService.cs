@@ -139,7 +139,7 @@ public sealed class PostUpdateVerificationResult
 /// </summary>
 public sealed class AppUpdateService : IDisposable
 {
-    public const string AppVersion = "4.3";
+    public const string AppVersion = "4.4";
     public const string RepoOwner = "daretadija-code";
     public const string RepoName = "Dare-Software-Center";
     public const string OfficialRepoUrl = "https://github.com/daretadija-code/Dare-Software-Center";
@@ -1926,7 +1926,7 @@ public sealed class AppUpdateService : IDisposable
             {
                 UpdateDeliveryMode.PortableZip => PrepareAndLaunchArchiveUpdate(verifiedPackagePath, newVersion, isOverlayPatch: false, userBackupDir, progress),
                 UpdateDeliveryMode.SmallPatchZip => PrepareAndLaunchArchiveUpdate(verifiedPackagePath, newVersion, isOverlayPatch: true, userBackupDir, progress),
-                _ => PrepareAndLaunchSilentInstallerUpdate(verifiedPackagePath, newVersion, languageCode ?? "sr-Latn", userBackupDir, progress)
+                _ => PrepareAndLaunchSilentInstallerUpdate(verifiedPackagePath, newVersion, languageCode ?? "en", userBackupDir, progress)
             };
         }
         finally

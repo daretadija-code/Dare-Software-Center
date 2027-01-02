@@ -1,5 +1,5 @@
 ﻿# ============================================================================
-# Dare Software Center 4.3 — Complete Release Build Script
+# Dare Software Center 4.4 — Complete Release Build Script
 # Builds self-contained x64 app, Portable.zip, Inno Setup Setup.exe,
 # SHA256SUMS.txt, and update-manifest.json (aligned with Dare World Radio)
 # ============================================================================
@@ -34,7 +34,7 @@ if ($NoRestore) { $pubArgs += "--no-restore" }
 & dotnet @pubArgs
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed!" }
 
-foreach ($doc in @("LICENSE", "README.md", "UPUTSTVO_ZA_KORISNIKE.txt", "CHANGELOG.md", "VERSION.txt")) {
+foreach ($doc in @("LICENSE", "README.md", "USER_GUIDE.txt", "UPUTSTVO_ZA_KORISNIKE.txt", "CHANGELOG.md", "VERSION.txt")) {
     $srcDoc = Join-Path $ProjectRoot $doc
     if (Test-Path $srcDoc) { Copy-Item $srcDoc -Destination $PayloadDir -Force }
 }
@@ -82,7 +82,7 @@ $portableSize = (Get-Item $ZipPath).Length
 $ghSetupName    = $SetupFileName -replace ' ', '.'
 $ghPortableName = $ZipFileName   -replace ' ', '.'
 $publishedAtUtc = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
-$releaseNotes   = "Dare Software Center ${AppVersion}: sistem od 30 kartica u podešavanjima po uzoru na Dare World Radio, četiri nove opšte kartice (Ažuriranja, Šta je novo i izmenjeno sa dugmetom Kopiraj, Statistika preuzimanja i odvojena Statistika ažuriranja), stvarna ispravka greške sa ponavljanjem istih ažuriranja (Visual C++ Redistributable x64/x86, WinRAR i drugi programi), proverljive informacije o pristupačnosti za NVDA/JAWS, podrška za Audacity 3.7.9 uz 4.0 sa upozorenjem i potvrdom, kao i zvanični legalni Microsoft Office 2021/2024 paketi putem Microsoft ODT."
+$releaseNotes   = "Dare Software Center ${AppVersion}: English is now the primary and permanent default language across the entire installation, finish screen, and first launch regardless of Windows locale or country, while preserving all 27 languages and any existing user language preference."
 
 $shaContent = @(
     "$setupHash  $ghSetupName"
